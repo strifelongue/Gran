@@ -1,0 +1,13 @@
+Грань 0.0.1 · Windows x64
+Copyright © 2026 Автор и участники проекта «Грань»
+
+Исходный код «Грани» распространяется по GNU General Public License версии 3 (GPL-3.0-only).
+Программу можно использовать, изменять и распространять на условиях файла LICENSE.
+Она предоставляется без гарантий в пределах, допускаемых законом.
+Дополнительное разрешение для Microsoft WebView2 приведено в WEBVIEW2-EXCEPTION.txt.
+Сторонние компоненты сохраняют свои лицензии. См. THIRD-PARTY-NOTICES.txt и licenses.
+Импорт STEP использует Open CASCADE Technology и occt-import-js.
+Исходники, способы сборки и замены модулей описаны в SOURCES.md.
+
+Gran is free software under GNU GPL version 3 only, without warranty.
+See LICENSE, WEBVIEW2-EXCEPTION.txt and SOURCES.md.

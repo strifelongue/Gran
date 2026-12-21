@@ -1,0 +1,12 @@
+Additional permission under GNU GPL version 3, section 7
+
+For the Gran source code carrying a reference to this file, the copyright
+holders grant permission to link or combine that code with the unmodified
+Microsoft Edge WebView2 SDK (Core, WinForms and Loader) and WebView2 Runtime,
+and to convey the resulting work. The Corresponding Source need not include
+the source of those Microsoft components. Their distribution remains subject
+to their own terms. All other requirements of GNU GPL version 3 continue
+to apply to the covered work, including modifications to Gran itself.
+
+This permission does not change the license of any third-party code and
+may be removed as provided in section 7 of GNU GPL version 3.

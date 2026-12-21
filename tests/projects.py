@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Isolated Windows integration test. Start by file name and send two Explorer-style opens."""
+from pathlib import Path
+import tempfile, shutil, subprocess, sys
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root))
+import build
+run=build.run
+folder=Path(tempfile.mkdtemp(prefix='tabs-',dir=root/'build')).resolve()
+profile=folder/'session'
+profile.mkdir()
+shutil.copytree(root/'dist/app',folder/'app')
+exe=folder/'Грань.exe'
+for p in (root/'src').glob('*.cs'):
+    source=build.read(p)
+    if p.name=='ProjectLaunch.cs':
+        source=source.replace('MessageBox.Show("Не удалось связаться с открытой «Гранью». Повторите открытие через Ctrl+O в её окне.","Грань");','File.WriteAllText("failure",e.ToString());')
+    if p.name=='Gran4540.cs':
+        source=source.replace('root=test?', 'root=args!=null?').replace('if(!test) MessageBox.Show','if(test) MessageBox.Show')
+    if p.name=='Tabs454.cs':
+        source=source.replace('Test442();StartChecks();','Test442();')
+        source=source.replace('if(Boot.test){StartPosition','if(!Boot.test){StartPosition')
+        source=source.replace('if(Boot.test)Boot.Log(msg);','if(!Boot.test)File.WriteAllText("failure",msg);')
+        source=source.replace('partial void Test442();',r'''async void Test442(){
+            try{
+                for(int i=0;i<320;i++){
+                    await Task.Delay(100);
+                    if(File.Exists("end"))break;
+                    if(Current==null||Current.File442==null||!Current.Loaded442.IsCompleted)continue;
+                    var state=await Current.Inspect442();
+                    if(state==null||state.home||state.busy)continue;
+                    string status=Docs.Count+" "+Path.GetFileName(Current.File442);
+                    File.WriteAllText("tabs",status);
+                }
+            }catch(Exception e){File.WriteAllText("failure",e.ToString());}
+            finally{closing=true;Close();}
+        }''')
+    (folder/p.name).write_text(source,encoding='utf-8-sig')
+
+def compile_test(*args):
+    if '/target:winexe' in args:
+        run(*[('/out:'+str(exe)) if str(x).startswith('/out:') else (folder/x.name if isinstance(x,Path) and x.suffix=='.cs' else x) for x in args])
+build.run=compile_test
+build.build()
+a,b=profile/'Вид номер 1.gran',profile/'Профиль №2.GRAN'
+shutil.copyfile(root/'examples/Flange.gran',a)
+shutil.copyfile(root/'examples/Plate-A3.gran',b)
+def wait_for(status):
+    import time
+    for _ in range(110):
+        if (profile/'failure').exists():raise RuntimeError(build.read(profile/'failure'))
+        if (profile/'tabs').exists() and build.read(profile/'tabs')==status:
+            print('OK',status,flush=True)
+            return
+        time.sleep(.1)
+    raise RuntimeError('Expected '+status)
+def launch(path):
+    return subprocess.Popen([exe,'--no-splash',path],cwd=profile,creationflags=subprocess.CREATE_NO_WINDOW)
+first=launch(a)
+try:
+    wait_for('1 '+a.name)
+    for project in [b,a]:
+        assert launch(project).wait(timeout=12)==0,(profile/'failure').read_text('utf8')
+        wait_for('2 '+project.name)
+finally:
+    (profile/'end').touch()
+    first.wait(timeout=12)

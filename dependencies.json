@@ -1,0 +1,38 @@
+{
+  "acadsharp.3.8.67.nupkg": {
+    "url": "https://api.nuget.org/v3-flatcontainer/acadsharp/3.8.67/acadsharp.3.8.67.nupkg",
+    "sha256": "c4d64485ed78044338c0a92766735719fbdd13b345c7e4b4c5fe302d593653bd"
+  },
+  "system.buffers.4.6.1.nupkg": {
+    "url": "https://api.nuget.org/v3-flatcontainer/system.buffers/4.6.1/system.buffers.4.6.1.nupkg",
+    "sha256": "b00451e91d016fbec091ad1e361f3a7015e1d91d4047f7e48a74455b2a673d79"
+  },
+  "system.memory.4.6.3.nupkg": {
+    "url": "https://api.nuget.org/v3-flatcontainer/system.memory/4.6.3/system.memory.4.6.3.nupkg",
+    "sha256": "26078aeb758c9ae985e8bf851f973026061da6a5eb4837204d0c2d2204c72955"
+  },
+  "system.numerics.vectors.4.6.1.nupkg": {
+    "url": "https://api.nuget.org/v3-flatcontainer/system.numerics.vectors/4.6.1/system.numerics.vectors.4.6.1.nupkg",
+    "sha256": "2bc500a86dcb02f2032d6d877f9e2d6e9e4a79080e57239b4198679d4031f2c7"
+  },
+  "system.runtime.compilerservices.unsafe.6.1.2.nupkg": {
+    "url": "https://api.nuget.org/v3-flatcontainer/system.runtime.compilerservices.unsafe/6.1.2/system.runtime.compilerservices.unsafe.6.1.2.nupkg",
+    "sha256": "5f6a7f53af3465f92beb6da873ebe0e496206c313313b98badee4355a6b25937"
+  },
+  "wv.zip": {
+    "url": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.2365.46/microsoft.web.webview2.1.0.2365.46.nupkg",
+    "sha256": "1b0146d842344b8462520fb38ad8eff46e52031c19b955376c227bec619faefd"
+  },
+  "occt.tgz": {
+    "url": "https://registry.npmjs.org/occt-import-js/-/occt-import-js-0.0.23.tgz",
+    "sha256": "eaab9ca7bf02799360d8fc70468dc8bf78eb2073c3fafb1ff982006e558fc1f3"
+  },
+  "pdf.tgz": {
+    "url": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+    "sha256": "11402926f38e7d5c71e63f4c3fdcfcb9172afd5bd202900994cecfa8ee7a98c4"
+  },
+  "wrapper.tgz": {
+    "url": "https://codeload.github.com/kovacsv/occt-import-js/tar.gz/refs/tags/0.0.23",
+    "sha256": "89d1b75def80be77cec271da46cefced9614add5448d3408c705f2f440083dde"
+  }
+}
