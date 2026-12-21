@@ -6,7 +6,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Windows.Forms;
 [assembly: AssemblyTitle("Удаление Грани")]
-[assembly: AssemblyVersion("0.0.1.0")]
+[assembly: AssemblyVersion("0.0.2.0")]
 
 namespace GranSetup {
 static class Remove {

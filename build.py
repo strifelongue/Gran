@@ -54,7 +54,14 @@ def assets():
         entry['src'] = 'data:image/png;base64,' + b64((src / entry.pop('image')).read_bytes())
     notices = '\n\n'.join(read(n) for n in ('NOTICE.txt','WEBVIEW2-EXCEPTION.txt','LICENSE','THIRD-PARTY-NOTICES.txt'))
     html = read(src/'gran.html')
-    for key, value in dict(LOGODARK=read('brand/logo-dark.svg'), LOGOLIGHT=read('brand/logo-light.svg'),
+    css=''
+    for letter in 'AB':
+        file=Path('fonts')/f'OpenGostType{letter}-Regular.ttf'
+        css+=('@font-face{font-family:"OpenGost Type '+letter+' TT";font-style:normal;font-weight:400;'
+              'font-display:block;src:url(data:font/ttf;base64,'+b64(file.read_bytes())+') format("truetype")}')
+    ofl=read('licenses/OpenGost-OFL.txt')
+    notices+='\n'+ofl
+    for key, value in dict(OPENFONTS=css, OFL=js(ofl), LOGODARK=read('brand/logo-dark.svg'), LOGOLIGHT=read('brand/logo-light.svg'),
                            ASSEMBLY=read('brand/assembly.svg'), PDFJS=pdf, WORKER=b64(worker), GALLERY=js(gallery),
                            RUST=b64((obj/'core.wasm').read_bytes()), NOTICES=js(notices)).items():
         token = '@@' + key + '@@'
@@ -64,6 +71,10 @@ def assets():
     (dist/'app/gran.html').write_bytes(html.encode())
     for name in ('LICENSE','NOTICE.txt','THIRD-PARTY-NOTICES.txt','WEBVIEW2-EXCEPTION.txt','README.md','SOURCES.md','CONTRIBUTING.md','CHANGELOG.md'):
         shutil.copyfile(name,dist/name)
+    for letter in 'AB':
+        file=Path('fonts')/f'OpenGostType{letter}-Regular.ttf'
+        (dist/'fonts').mkdir(exist_ok=True)
+        shutil.copyfile(file,dist/file)
     shutil.copytree('licenses', dist/'licenses', dirs_exist_ok=True)
     for folder in ('brand','examples'):
         (dist/folder).mkdir(exist_ok=True)
@@ -105,11 +116,15 @@ def build():
         for lib in ('Core','WinForms'):
             dll(z,'lib/net45/Microsoft.Web.WebView2.'+lib+'.dll')
         dll(z,'build/native/x64/WebView2Loader.dll',False)
-    run(csc,'/nologo','/platform:x64','/target:winexe','/out:dist/Грань 0.0.1.exe',
+    run(csc,'/nologo','/platform:x64','/target:winexe','/out:dist/Грань.exe',
         '/win32icon:src/app.ico','/resource:brand/splash.png,splash.png','/reference:System.IO.Compression.dll','/reference:System.Web.Extensions.dll',
         *refs,*resources,'/resource:build/GranReader.exe,GranReader.exe',
         '/resource:build/GranEdge417.dll,GranEdge417.dll',
         *sorted(p for p in src.glob('*.cs') if p.name!='Reader4270.cs'))
+    names = [p for p in sorted(dist.rglob('*')) if p.is_file() and p.name!='Gran.portable' and
+             (p.relative_to(dist).parts[0] in ('app','fonts','licenses','brand','examples') or
+              p.name in ('Грань.exe','INSTALL.md','CHANGELOG.md','LICENSE','CONTRIBUTING.md','README.md','WEBVIEW2-EXCEPTION.txt','THIRD-PARTY-NOTICES.txt','NOTICE.txt','SOURCES.md'))]
+    (dist/'Gran.portable').write_text('\n'.join(str(p.relative_to(dist))+'|'+hashlib.sha256(p.read_bytes()).hexdigest() for p in names),encoding='utf8')
     print('OK',dist.resolve())
 
 if __name__ == '__main__':

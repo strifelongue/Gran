@@ -134,7 +134,7 @@ partial class Workbench442:Form {
     readonly Strip442 strip;
     bool checking,closing;
     public Workbench442(){
-        Text="Грань 0.0.1"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань 0.0.2"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Size=new Size(1420,930);MinimumSize=new Size(930,678);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else WindowState=FormWindowState.Maximized;
@@ -151,7 +151,7 @@ partial class Workbench442:Form {
     partial void Test442();
     public void Update442(){
         if(IsDisposed||closing)return;
-        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   Грань 0.0.1";
+        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   Грань 0.0.2";
         strip.Invalidate();
     }
     public Studio FindFile(string path,Studio except){
@@ -191,6 +191,13 @@ partial class Workbench442:Form {
             case "help451":
                 var topic=strip.Help451(strip.PointToClient(Cursor.Position));
                 t.Eval442("window.stripGuide451('"+topic+"')");
+                break;
+            case "fonts":
+                if(MessageBox.Show(this,"Установить OpenGost Type A TT и Type B TT для текущего пользователя Windows? В Грани они уже доступны. Шрифты останутся в системе после удаления программы.","Шрифты для AutoCAD",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)break;
+                try{
+                    int installed=OpenGost.Install(AppDomain.CurrentDomain.BaseDirectory);
+                    Notify442((installed==0?"Шрифты уже установлены.":"Оба шрифта установлены.")+" Перезапустите AutoCAD. В списке шрифтов выберите OpenGost Type A TT или OpenGost Type B TT.");
+                }catch(Exception ex){Notify442("Не удалось установить шрифты. "+ex.Message);}
                 break;
             case "releases":UpdateDialog();break;
             case "next":Step442(1);break;

@@ -29,6 +29,8 @@ for p in (root/'src').glob('*.cs'):
                     if(Current==null||Current.File442==null||!Current.Loaded442.IsCompleted)continue;
                     var state=await Current.Inspect442();
                     if(state==null||state.home||state.busy)continue;
+                    var fonts=await Current.Eval442("['A','B'].every(t=>Array.from(document.fonts).some(f=>f.family.includes('OpenGost Type '+t+' TT')&&f.status==='loaded'))");
+                    if(fonts!="true")continue;
                     string status=Docs.Count+" "+Path.GetFileName(Current.File442);
                     File.WriteAllText("tabs",status);
                 }

@@ -17,7 +17,7 @@ internal sealed class Deployment {
     const string Classes=@"Software\Classes\", Ext=Classes+".gran", Project=Classes+ProgId;
     const string Cap=@"Software\GranStudio\Capabilities", Registered=@"Software\RegisteredApplications";
     const string State="Gran.install";
-    internal const string Release="0.0.1";
+    internal const string Release="0.0.2";
     internal static readonly string DefaultFolder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Gran");
     internal static readonly Assembly Assembly=typeof(Deployment).Assembly;
     internal static string Hash(string path){
@@ -85,7 +85,7 @@ internal sealed class Deployment {
         if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
             throw new IOException("Выберите обычную папку без ссылок или перенаправлений.");
     }
-    internal static string Validate(string value){
+    internal static string Validate(string value,bool portable=false){
         string path=value.Trim().Trim('"');
         if(path.Length<3||path[1]!=':'||path[2]!='\\'||path.IndexOfAny(Path.GetInvalidPathChars())>=0)
             throw new IOException("Укажите полный путь на локальном диске.");
@@ -93,6 +93,12 @@ internal sealed class Deployment {
         if(root.Length<4||root.Length>175||root.Split('\\').Skip(1).Any(n=>n.EndsWith(".")||n.EndsWith(" ")||n.IndexOfAny(Path.GetInvalidFileNameChars())>=0))
             throw new IOException("Выберите другую папку с более коротким именем.");
         if(File.Exists(root))throw new IOException("Это файл. Выберите папку.");
+        if(portable){
+            if(!File.Exists(Path.Combine(root,"Gran.portable"))||File.Exists(Path.Combine(root,State)))
+                throw new IOException("Не найдена портативная сборка. Скачайте полный ZIP.");
+            CheckLink(root);
+            return root;
+        }
         if(Installed&&!Same(root,InstallPath))throw new IOException("Сначала удалите предыдущую установку через параметры Windows или выберите её папку.");
         if(Directory.Exists(root)){
             CheckLink(root);
@@ -184,8 +190,8 @@ internal sealed class Deployment {
         return Text("files").Split(new[]{'\n','\r'},StringSplitOptions.RemoveEmptyEntries);
     }
     // Never use a path from the installed manifest as a deletion target.
-    static Dictionary<string,string> Previous(string root){
-        string path=Path.Combine(root,State);
+    static Dictionary<string,string> Previous(string root,string manifest){
+        string path=Path.Combine(root,manifest);
         var all=new Dictionary<string,string>();
         if(File.Exists(path)){
             CheckLink(path);
@@ -202,13 +208,15 @@ internal sealed class Deployment {
             if(Directory.Exists(d))CheckLink(d);
         return path;
     }
-    internal int Apply(string destination,bool desktop,bool associate,bool remove,Action<int> progress){
-        string root=Validate(destination);
+    internal int Apply(string destination,bool desktop,bool associate,bool remove,Action<int> progress,bool portable=false,Action<string> restart=null){
+        if(portable&&remove)throw new InvalidOperationException();
+        string root=Validate(destination,portable);
+        string manifest=portable?"Gran.portable":State;
         if(remove&&(!Installed||!Same(root,InstallPath)))throw new IOException("Установка не найдена.");
         CheckRunning(root);
-        var old=Previous(root);
+        var old=Previous(root,manifest);
         var hashes=new List<string>();
-        var paths=Names();
+        var paths=Names().Where(n=>!portable||n!=Uninstaller).ToArray();
         int kept=0;
         long bytes=0;
         try{
@@ -236,20 +244,23 @@ internal sealed class Deployment {
                     progress(++i*80/paths.Length);
                 }
             }
-            string state=Path.Combine(root,State);
+            string state=Path.Combine(root,manifest);
             Backup(state);
             if(!remove){
                 undo.Push(()=>File.Delete(state));
                 File.WriteAllLines(state,hashes);
             }
             progress(86);
-            MakeLink(root,false,!remove);
-            MakeLink(root,true,!remove&&desktop);
-            Register(root,!remove&&associate,remove,bytes);
+            if(!portable){
+                MakeLink(root,false,!remove);
+                MakeLink(root,true,!remove&&desktop);
+                Register(root,!remove&&associate,remove,bytes);
+            }
 #if QA
             if(FailCommit)throw new IOException("QA rollback");
 #endif
             progress(100);
+            if(restart!=null)restart(Path.Combine(root,App));
         }catch{
             bool error=false;
             while(undo.Count!=0)try{undo.Pop()();}catch{error=true;}
@@ -262,7 +273,7 @@ internal sealed class Deployment {
             var folders=paths.Select(n=>Path.GetDirectoryName(Path.Combine(root,n))).Distinct().OrderByDescending(s=>s.Length);
             foreach(var dir in folders)try{Directory.Delete(dir,false);}catch(IOException){}catch(UnauthorizedAccessException){}
         }
-        Refresh();
+        if(!portable)Refresh();
         return kept;
     }
 }

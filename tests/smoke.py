@@ -67,7 +67,7 @@ def smoke(folder, mode):
 })(window.occtimportjs)
 """)
     before = module.read_bytes(),wasm.read_bytes()
-    subprocess.run([app/'Грань 0.0.1.exe','--smoke'],cwd=work,timeout=65,
+    subprocess.run([app/'Грань.exe','--smoke'],cwd=work,timeout=65,
                    creationflags=subprocess.CREATE_NO_WINDOW,check=True)
     text = (work/'selftest.log').read_text('utf8')
     check('passed 9 STEP OK '+mode in text, text)

@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Грань")]
 [assembly: AssemblyProduct("Грань")]
-[assembly: AssemblyVersion("0.0.1.0")]
+[assembly: AssemblyVersion("0.0.2.0")]
 
 namespace GranSetup {
 sealed class Wizard {
@@ -141,6 +141,10 @@ sealed class Wizard {
             }
             Btn("OK").Content="Открыть Грань  →";
             Btn("License").Content="Закрыть";
+            if(Option("Fonts").IsChecked==true){
+                try{OpenGost.Install(folder);Label("Result").Text+=" Шрифты установлены. Перезапустите AutoCAD.";}
+                catch(Exception ex){Error(new IOException("Грань установлена. Шрифты можно установить позже в настройках. "+ex.Message));}
+            }
             if(kept>0)Label("Warning").Text="Изменённые примеры сохранены.";
             if(!HasWebView()){
                 Label("Warning").Text="Для запуска нужен Microsoft Edge WebView2 Runtime. Установите его с сайта Microsoft.";
@@ -168,11 +172,38 @@ sealed class Wizard {
         if(!finished)throw new IOException("Installation screen failed: "+Label("Warning").Text);
     }
 #endif
+    internal static void Upgrade(string folder,bool portable,Action<string> restart){
+        folder=Deployment.Validate(folder,portable);
+        if(!portable&&(!Deployment.Installed||!String.Equals(Deployment.InstallPath,folder,StringComparison.OrdinalIgnoreCase)))
+            throw new IOException("Папка текущей установки не найдена.");
+        var exe=Path.Combine(folder,Deployment.App);
+        if(!File.Exists(exe))throw new IOException("Программа не найдена.");
+        var version=AssemblyName.GetAssemblyName(exe).Version;
+        if(version>=typeof(Wizard).Assembly.GetName().Version)
+            throw new IOException("Эта или более новая версия уже установлена.");
+        new Deployment().Apply(folder,!portable&&Deployment.Desktop,!portable&&Deployment.Association,false,x=>{},portable,restart);
+    }
+    static bool FromFeed(){
+        var path=new FileInfo(Assembly.GetExecutingAssembly().Location);
+        var cache=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GranStudio","Updates");
+        Guid id;
+        return path.Directory.Parent!=null&&String.Equals(path.Directory.Parent.FullName,cache,StringComparison.OrdinalIgnoreCase)
+            &&Guid.TryParseExact(path.Directory.Name,"N",out id)&&path.Name=="Gran-"+Deployment.Release+"-Setup-x64.exe";
+    }
     [STAThread] static int Main(string[] args){
         try{
             int parent;
-            if(args.Length==2&&args[0]=="--wait-for-gran"&&Int32.TryParse(args[1],out parent)){
-                try{using(var app=Process.GetProcessById(parent))app.WaitForExit(15000);}catch(ArgumentException){}
+            bool updating=(args.Length==2||args.Length==4)&&args[0]=="--wait-for-gran"&&FromFeed();
+            string origin=null;
+            if(updating){
+                if(args.Length==4&&args[2]!="--portable"&&args[2]!="--installed")throw new IOException("Неизвестный режим установки.");
+                if(!Int32.TryParse(args[1],out parent)||parent<=0)throw new IOException("Неизвестный процесс.");
+                try{
+                    using(var app=Process.GetProcessById(parent)){
+                        try{origin=app.MainModule.FileName;}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
+                        if(!app.WaitForExit(30000))throw new IOException("Грань не закрылась. Повторите обновление позже.");
+                    }
+                }catch(ArgumentException){}
             }
             bool first;
             using(var mutex=new Mutex(true,@"Local\GranSetup457",out first)){
@@ -180,6 +211,22 @@ sealed class Wizard {
 #if QA
                 Test.Run();
 #else
+                if(updating){
+                    bool portable=args.Length==4&&args[2]=="--portable";
+                    string folder=args.Length==4?args[3]:Deployment.InstallPath;
+                    bool legacyPortable=args.Length==2&&(!Deployment.Installed||
+                        (origin!=null&&!String.Equals(origin,Path.Combine(folder,Deployment.App),StringComparison.OrdinalIgnoreCase)));
+                    if(!legacyPortable){
+                        if(folder==null||(origin!=null&&!String.Equals(origin,Path.Combine(folder,Deployment.App),StringComparison.OrdinalIgnoreCase)))
+                            throw new IOException("Путь к программе изменился. Запустите обновление заново.");
+                        Upgrade(folder,portable,exe=>{
+                            using(var child=Process.Start(new ProcessStartInfo(exe,"--no-splash"){WorkingDirectory=folder,UseShellExecute=false})){
+                                if(child==null)throw new IOException("Не удалось перезапустить Грань.");
+                            }
+                        });
+                        return 0;
+                    }
+                }
                 new Wizard().Show();
 #endif
             }

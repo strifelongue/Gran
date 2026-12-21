@@ -14,16 +14,17 @@ def main():
     future=sys.argv[1] if len(sys.argv)>1 else current
     if len(sys.argv)>1 and number(future)<=number(current):raise SystemExit('Choose a higher version')
     # Only files with release labels. Project coordinates and file formats never participate.
-    files={'build.py':1,'INSTALL.md':4,'NOTICE.txt':1,'README.md':5,'SOURCES.md':6,
+    files={'INSTALL.md':3,'NOTICE.txt':1,'README.md':5,'SOURCES.md':6,
         'THIRD-PARTY-NOTICES.txt':1,'brand/draw.py':2,'installer/app.manifest':1,
-        'installer/build_setup.py':2,'installer/Deployment.cs':1,'installer/Remove.cs':1,
-        'installer/Setup.cs':1,'src/gran.html':5,'src/Gran4540.cs':2,'src/Tabs454.cs':2,'tests/smoke.py':1}
+        'installer/build_setup.py':1,'installer/Deployment.cs':1,'installer/Remove.cs':1,
+        'installer/Setup.cs':1,'src/gran.html':5,'src/Gran4540.cs':2,'src/Tabs454.cs':2}
     updates={}
     for name,count in files.items():
         path=root/name
         data=path.read_bytes()
-        if data.count(current.encode())!=count:raise SystemExit('Review version markers in '+name)
-        updates[path]=data.replace(current.encode(),future.encode())
+        pattern=rb'(?<![0-9])'+re.escape(current.encode())+rb'(?![0-9])'
+        if len(re.findall(pattern,data))!=count:raise SystemExit('Review version markers in '+name)
+        updates[path]=re.sub(pattern,future.encode(),data)
     if current!=future:
         for path,data in updates.items():path.write_bytes(data)
         print('Update CHANGELOG.md, rebuild artwork via brand/draw.py, refresh screenshots and test before release.')

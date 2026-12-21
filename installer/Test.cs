@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Collections.Generic;
 namespace GranSetup {
 static class Test {
@@ -17,10 +18,21 @@ static class Test {
         string t=Path.Combine(Environment.CurrentDirectory,"Проверка "+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(t);
         Deployment.TestFolder=t;
+        OpenGost.TestPath=Path.Combine(t,"LocalFonts");
         var ui=Path.Combine(t,"Тест кнопки");
         new Wizard().Preview("preview.png",ui);
         Check(Deployment.Installed&&Deployment.InstallPath==ui,"wizard install");
+        Check(OpenGost.Registered.Count==0,"no system install by default");
+        Directory.CreateDirectory(OpenGost.TestPath);
+        var conflict=Path.Combine(OpenGost.TestPath,"OpenGostTypeB-Regular.ttf");
+        File.WriteAllText(conflict,"other font");
+        ExpectError(()=>OpenGost.Install(ui));
+        Check(File.ReadAllText(conflict)=="other font"&&OpenGost.Registered.Count==0&&Directory.GetFiles(OpenGost.TestPath).Length==1,"font conflict rollback");
+        File.Delete(conflict);
+        Check(OpenGost.Install(ui)==2&&OpenGost.Install(ui)==0&&OpenGost.Registered.Count==2,"fonts and repeat");
         new Deployment().Apply(ui,false,false,true,p=>{});
+        Check(Directory.GetFiles(OpenGost.TestPath).Length==2,"fonts kept");
+        Console.WriteLine("OK TTF hashes, simulated per-user install, conflict, repeat and uninstall");
         Check(!Directory.Exists(ui)&&Deployment.Mock.Count==0,"wizard uninstall");
         Console.WriteLine("OK WPF install button");
         string dir=Path.Combine(t,"Грань Проект 01"),exe=Path.Combine(dir,Deployment.App),link=Path.Combine(t,@"Desktop\Грань.lnk");
@@ -44,6 +56,52 @@ static class Test {
         var smoke=new ProcessStartInfo(exe,"--smoke"){WorkingDirectory=t,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden};
         using(var process=Process.Start(smoke)){
             Check(process.WaitForExit(35000)&&process.ExitCode==0&&File.ReadAllText(Path.Combine(t,"selftest.log")).Contains("passed 9"),"installed application");
+        }
+        ExpectError(()=>Wizard.Upgrade(dir,false,x=>{throw new Exception("same build started");}));
+        string old=Environment.GetEnvironmentVariable("GRAN_TEST_OLD");
+        if(!String.IsNullOrEmpty(old)){
+            string portable=Path.Combine(t,"Portable");
+            Directory.CreateDirectory(portable);
+            File.WriteAllText(doc,"project");
+            foreach(string home in new[]{dir,portable}){
+                bool zip=home==portable;
+                string main=Path.Combine(home,Deployment.App);
+                string manifest=Path.Combine(home,zip?"Gran.portable":"Gran.install");
+                string payload=Environment.GetEnvironmentVariable("GRAN_TEST_PAYLOAD");
+                if(!zip&&!String.IsNullOrEmpty(payload)){
+                    var rows=new List<string>();
+                    using(var stream=File.OpenRead(payload))
+                    using(var archive=new ZipArchive(stream,ZipArchiveMode.Read)){
+                        foreach(var entry in archive.Entries){
+                            var name=entry.FullName.Replace('/','\\');
+                            var full=Path.GetFullPath(Path.Combine(home,name));
+                            if(!full.StartsWith(home+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException();
+                            Directory.CreateDirectory(Path.GetDirectoryName(full));
+                            using(var input=entry.Open())using(var output=File.Create(full))input.CopyTo(output);
+                            rows.Add(name+"|"+Deployment.Hash(full));
+                        }
+                    }
+                    foreach(string name in Deployment.Names())if(!rows.Any(line=>line.StartsWith(name+"|")))File.Delete(Path.Combine(home,name));
+                    File.WriteAllLines(manifest,rows);
+                    Check(!File.Exists(Path.Combine(home,"fonts","OpenGostTypeA-Regular.ttf"))&&Deployment.Hash(old)==Deployment.Hash(main),"previous package");
+                    Console.WriteLine("OK previous installer payload "+rows.Count+" files");
+                }else File.Copy(old,main,true);
+                string hash=Deployment.Hash(main);
+                File.WriteAllLines(manifest,(zip?new string[0]:File.ReadAllLines(manifest)).Where(x=>!x.StartsWith(Deployment.App+"|")).Concat(new[]{Deployment.App+"|"+hash}).ToArray());
+                ExpectError(()=>Wizard.Upgrade(home,zip,x=>{throw new IOException("rollback restart");}));
+                Check(Deployment.Hash(main)==hash,"restart rollback");
+                int count=0;
+                Wizard.Upgrade(home,zip,x=>{
+                    Check(x==main&&Deployment.Hash(x)!=hash,"updated path");
+                    Check(File.Exists(Path.Combine(home,"fonts","OpenGostTypeA-Regular.ttf")),"new fonts after update");
+                    var start=new ProcessStartInfo(x,"--smoke"){WorkingDirectory=t,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden};
+                    using(var child=Process.Start(start))Check(child.WaitForExit(30000)&&child.ExitCode==0,"restart");
+                    count++;
+                });
+                Check(count==1&&File.ReadAllText(doc)=="project"&&Deployment.Desktop&&Deployment.Association&&Deployment.InstallPath==dir,"preserve");
+                Check(!zip||!File.Exists(Path.Combine(home,Deployment.Uninstaller)),"portable only");
+                Console.WriteLine("OK upgrade and restart "+(zip?"portable":"installed"));
+            }
         }
         var previous=Deployment.Hash(exe);
         File.WriteAllText(doc,"project");

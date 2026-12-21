@@ -1,4 +1,4 @@
-Грань 0.0.1 · Сторонние компоненты
+Грань 0.0.2 · Сторонние компоненты
 Импорт STEP использует Open CASCADE Technology 7.6.1 (OCCT) через occt-import-js 0.0.23.
 This software uses Open CASCADE Technology 7.6.1.
 Copyright (c) Open CASCADE SAS.
@@ -1017,3 +1017,11 @@ That's all there is to it!
 
 Rust 1.100.1 · Additional notices for the standard library are provided in licenses/RUST-COPYRIGHT.html.
 LLVM-MinGW (UCRT x64) · see licenses/LLVM.txt, licenses/COPYING.MinGW-w64-runtime.txt, licenses/COPYING.winpthreads.txt.
+
+OpenGost Type A TT / OpenGost Type B TT · 0.3
+Copyright (c) 2011-2012, Nikita Volchenkov. Type B also copyright (c) 2012, Valek Filippov.
+Reserved Font Names OpenGost Type A and OpenGost Type B.
+Unmodified TrueType files under the SIL Open Font License 1.1.
+Copyright and license in licenses/OpenGost-OFL.txt.
+Source https://api.opensuse.org/public/source/M17N:fonts/opengost-fonts/opengostfont-ttf-0.3.tar.xz
+Archive SHA-256 78e3030d7fe656a61fdf0354966205d99c8a116ea6d478f3c1b44819a7479f09

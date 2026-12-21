@@ -59,6 +59,10 @@ partial class Workbench442 {
             using(var input=File.Open(file,FileMode.Open,FileAccess.Read,FileShare.Read)){
                 ReleaseFeed.Verify(input,release.Installer);
                 var args="--wait-for-gran "+Process.GetCurrentProcess().Id;
+                string folder=AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+                if(!File.Exists(Path.Combine(folder,"Gran.install"))&&!File.Exists(Path.Combine(folder,"Gran.portable")))
+                    throw new InvalidOperationException("Не найден файл установки. Распакуйте полную сборку из ZIP.");
+                args+=(File.Exists(Path.Combine(folder,"Gran.install"))?" --installed ":" --portable ")+"\""+folder+"\"";
                 using(var child=Process.Start(new ProcessStartInfo(file,args){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(file)})){
                     if(child==null)throw new IOException();
                 }
@@ -127,7 +131,7 @@ sealed class UpdatesWindow:Form {
         release=value;
         bool newer=value!=null;
         title.Text=newer?"Доступна Грань "+value.Number:"У вас последняя версия";
-        status.Text=newer?(installed?"После загрузки Грань закроется и откроет мастер обновления. Папка и настройки установки сохранятся.":"Вы используете портативную версию. Мастер установит Грань отдельно. Портативная копия сохранится."):"Установлена Грань "+ReleaseFeed.Local+". Новых стабильных выпусков на GitHub нет.";
+        status.Text=newer?(installed?"Грань обновится и перезапустится автоматически. Сохраните изменения во всех проектах.":"Грань обновится в текущей папке и перезапустится. Сохраните изменения во всех проектах."):"Установлена Грань "+ReleaseFeed.Local+". Новых стабильных выпусков на GitHub нет.";
         details.Text=newer?(value.body??"").Replace("\r","").Replace("\n","\r\n"):"При появлении новой версии вверху окна появится её номер. Можно сразу установить последнюю версию. Загрузка начнётся только по вашему выбору.";
         go.Text=newer?"Обновить  ·  "+(value.Installer.size/1048576d).ToString("0.#")+" МБ":"Проверить ещё раз";
         go.Enabled=true;

@@ -125,7 +125,7 @@ def hero(splash=False):
     s+=text(79,448,'и 3D-иллюстраций',34,'#c7e4ff',400,.1)
     s+=line('M80 553h36','#ff713a',4,1)
     s+=text(136,560,'ЗАГРУЗКА' if splash else 'WINDOWS  x64',18,'#8bd9ff',600,2)
-    s+=text(329,560,'0.0.1' if splash else 'GPL 3.0',18,'#9bbbdc',500,2)
+    s+=text(329,560,'0.0.2' if splash else 'GPL 3.0',18,'#9bbbdc',500,2)
     return s
 def lockup():
     return mark()+g(147,22,word('#f6fbff'))
@@ -141,7 +141,7 @@ def poster():
     s+=line('M556 264h54','#ff7544',6,1)
     s+=g(362,590,assembly(),1.039)
     s+=text(68,992,'WINDOWS  x64',22,'#bbd5ec',500,2)
-    s+=text(486,992,'0.0.1',24,'#81daff',600,2,'Consolas')
+    s+=text(486,992,'0.0.2',24,'#81daff',600,2,'Consolas')
     return s
 def cover():
     import re
