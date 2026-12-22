@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Грань — Аксонометрия")]
 [assembly: AssemblyProduct("Грань")]
-[assembly: AssemblyVersion("0.0.2.0")]
+[assembly: AssemblyVersion("0.0.3.0")]
 class Boot {
     public static bool test;
     public static string root, assets;
@@ -64,7 +64,7 @@ partial class Studio:Form {
     const string home="https://gran.example/gran.html";
     public Studio(Workbench442 parent=null){
         host442=parent;
-        Text="Грань   /   Аксонометрия     0.0.2"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань   /   Аксонометрия     0.0.3"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Width=1420; Height=900; MinimumSize=new Size(930,640);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else if(parent==null)WindowState=FormWindowState.Maximized;
@@ -185,12 +185,13 @@ partial class Studio:Form {
         string message443=a.TryGetWebMessageAsString()??"";
         const string prefix="diagnostic454:";
         if(message443.StartsWith(prefix,StringComparison.Ordinal)){Diagnostic454.Receive(this,message443.Substring(prefix.Length));return;}
-        if(saving)return;
+        // Unrelated WebView messages must not reset a pending file transfer.
+        if(saving||message443.Length==0||message443.StartsWith("recent422:")||message443.StartsWith("obj411:")||message443.StartsWith("part416:"))return;
         if(message443.StartsWith("tabs442:",StringComparison.Ordinal)||message443.StartsWith(Prefix443,StringComparison.Ordinal))return;
         try{if((a.TryGetWebMessageAsString()??"").StartsWith("recover430:",StringComparison.Ordinal))return;}catch{return;}
         saving=true;string tmp=null;bool stream416=false,zip417=false;string result416="cancel";
         try{
-            string raw=a.TryGetWebMessageAsString();if(raw==null||raw.StartsWith("recent422:")||raw.StartsWith("obj411:")||raw.StartsWith("part416:"))return;
+            string raw=message443;
             if(raw.StartsWith("zip417:")){zip417=stream416=true;raw=raw.Substring(7);if(!raw.EndsWith(".zip"))throw new IOException("ZIP");}
             else if(raw.StartsWith("dxf416:")){stream416=true;raw=raw.Substring(7);if(!raw.EndsWith(".dxf"))throw new IOException("DXF");}string file=Path.GetFileName(raw),ext=Path.GetExtension(file).ToLowerInvariant(),target=null;
             if(!zip417&&ext!=".png"&&ext!=".svg"&&ext!=".pdf"&&ext!=".gran"&&ext!=".clip"&&ext!=".dxf")return;
@@ -410,7 +411,7 @@ public sealed class Import56 {
 
   var si=new System.Diagnostics.ProcessStartInfo(
    Path.Combine(Boot.assets,"GranReader.exe"),
-   format=="dwg"?"dwg session":"dxf session"
+   format=="sat"?"sat session":format=="dwg3"?"dwg3 session":format=="dwg"?"dwg session":"dxf session"
   ){
    UseShellExecute=false,
    CreateNoWindow=true,
@@ -467,6 +468,11 @@ public sealed class Import56 {
  }
  public string Error56(){
   return job.Exception==null?"Импорт прерван":job.Exception.GetBaseException().Message;
+ }
+ public string Geometry003(int pos){
+  var chunks=job.Result;
+  var data=chunks[pos];chunks[pos]=null;
+  return Convert.ToBase64String(data);
  }
  public string Part56(int pos){
   var data=job.Result;

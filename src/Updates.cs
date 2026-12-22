@@ -52,7 +52,7 @@ partial class Workbench442 {
             var docs=Docs.ToArray();
             foreach(var t in docs){
                 var info=await t.Inspect442();
-                if(info==null||t.Saving442||t.Loading442!=null||info.busy||info.dirty)
+                if(info==null||t.Saving442||t.Loading442!=null||info.busy||info.dirty||(!info.home&&String.IsNullOrEmpty(t.File442)))
                     throw new InvalidOperationException("Сначала завершите работу и сохраните изменения в проекте «"+t.Label442+"». Затем повторите обновление.");
             }
             if(projects.Count>0||Docs.Count!=docs.Length||!Docs.SequenceEqual(docs))throw new InvalidOperationException("Дождитесь открытия проектов.");
@@ -63,9 +63,14 @@ partial class Workbench442 {
                 if(!File.Exists(Path.Combine(folder,"Gran.install"))&&!File.Exists(Path.Combine(folder,"Gran.portable")))
                     throw new InvalidOperationException("Не найден файл установки. Распакуйте полную сборку из ZIP.");
                 args+=(File.Exists(Path.Combine(folder,"Gran.install"))?" --installed ":" --portable ")+"\""+folder+"\"";
-                using(var child=Process.Start(new ProcessStartInfo(file,args){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(file)})){
-                    if(child==null)throw new IOException();
-                }
+                var token=ProjectLaunch.PrepareResume(release.Number,Current==null?null:Current.File442,
+                    docs.Select(t=>t.File442).Where(p=>!String.IsNullOrEmpty(p)).ToArray());
+                if(token!=null)args+=" "+token;
+                try{
+                    using(var child=Process.Start(new ProcessStartInfo(file,args){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(file)})){
+                        if(child==null)throw new IOException();
+                    }
+                }catch{ProjectLaunch.Forget(token);throw;}
             }
             closing=true;
             BeginInvoke(new Action(()=>{

@@ -134,7 +134,7 @@ partial class Workbench442:Form {
     readonly Strip442 strip;
     bool checking,closing;
     public Workbench442(){
-        Text="Грань 0.0.2"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань 0.0.3"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Size=new Size(1420,930);MinimumSize=new Size(930,678);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else WindowState=FormWindowState.Maximized;
@@ -151,7 +151,7 @@ partial class Workbench442:Form {
     partial void Test442();
     public void Update442(){
         if(IsDisposed||closing)return;
-        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   Грань 0.0.2";
+        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   Грань 0.0.3";
         strip.Invalidate();
     }
     public Studio FindFile(string path,Studio except){
@@ -184,7 +184,7 @@ partial class Workbench442:Form {
     public void Step442(int delta){
         if(Docs.Count>0)Activate442(Docs[(Docs.IndexOf(Current)+Docs.Count+delta)%Docs.Count]);
     }
-    public const string Filter447="Все поддерживаемые файлы|*.gran;*.obj;*.stp;*.step;*.dwg;*.dxf;*.pdf;*.png;*.jpg;*.jpeg|Проекты Грань|*.gran|Модели|*.obj;*.step;*.stp|Чертежи|*.dwg;*.dxf;*.pdf|Изображения|*.png;*.jpg;*.jpeg";
+    public const string Filter447="Все поддерживаемые файлы|*.gran;*.obj;*.glb;*.stl;*.igs;*.iges;*.sat;*.stp;*.step;*.dwg;*.dxf;*.pdf;*.png;*.jpg;*.jpeg|Проекты Грань|*.gran|Модели|*.obj;*.glb;*.stl;*.igs;*.iges;*.sat;*.step;*.stp|Чертежи|*.dwg;*.dxf;*.pdf|Изображения|*.png;*.jpg;*.jpeg";
     public void Command442(Studio t,string cmd,List<string> files=null){
         if(checking||closing||(t!=Current&&cmd!="open"))return;
         switch(cmd){

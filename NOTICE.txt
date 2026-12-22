@@ -1,4 +1,4 @@
-Грань 0.0.2 · Windows x64
+Грань 0.0.3 · Windows x64
 Copyright © 2026 Автор и участники проекта «Грань»
 
 Исходный код «Грани» распространяется по GNU General Public License версии 3 (GPL-3.0-only).

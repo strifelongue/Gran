@@ -16,6 +16,7 @@ __pycache__/
 *.step
 *.stp
 *.obj
+!examples/Assembly.obj
 *.exe
 *.dll
 *.pfx

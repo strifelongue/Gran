@@ -45,7 +45,36 @@ def native():
     params = (dbl*5)(math.cos(az),math.sin(az),math.cos(el),math.sin(el),math.cos(math.radians(28)))
     result = execute(dll.Run411,mesh,12,params,0,2,0)
     check(result[2]==9,result[:6])
-    print('Native OK, square area 10000, cube edges',int(result[2]))
+    # A joint between two distinct coplanar faces must survive occlusion,
+    # while the exact same edge inside one face is a triangulation diagonal.
+    dll.Step003.argtypes = dll.Run411.argtypes
+    dll.Step003.restype = c.c_longlong
+    class Pair(c.Structure):
+        _fields_ = [('xyz',dbl*18), ('faces',c.c_uint32*2)]
+    pair=Pair((dbl*18)(0,0,0, 1,0,0, 1,1,0, 0,0,0, 1,1,0, 0,1,0),(c.c_uint32*2)(1,2))
+    above=(dbl*5)(1,0,0,1,math.cos(math.radians(28)))
+    check(execute(dll.Step003,c.byref(pair),2,above,0,2,0)[2]==5,'STEP joint')
+    pair.faces[1]=1
+    check(execute(dll.Step003,c.byref(pair),2,above,0,2,0)[2]==4,'STEP internal diagonal')
+    # A narrow, almost edge-on rib cuts the plate only over its finite extent.
+    # Its extended plane must not split the rest of the plate. Swap X/Y and
+    # reverse slope to exercise both dominant projections and both signs.
+    for swap in (False, True):
+        for dx in (1e-13, -1e-13, 4e-13, -4e-13, .04, -.04):
+            xyz = [(0,0,0),(1,0,0),(0,1,0),(.31,.2,-.01),(.31+dx,.2,.01),(.31,.4,-.01)]
+            rib = (dbl*18)(*(v for x,y,z in xyz for v in ((y,-x,z) if swap else (x,-y,z))))
+            data = execute(dll.Run411,rib,2,above,0,2,0)
+            spans = []
+            for j in range(6,6+4*int(data[2]),4):
+                x,y,u,v = [(k-14)/1540 for k in data[j:j+4]]
+                if swap:
+                    x,y,u,v = y,x,v,u
+                if max(abs(x-.31-dx/2),abs(u-.31-dx/2))<1e-6:
+                    spans.append((min(y,v),max(y,v)))
+            check(all(a>=.19999 and b<=.40001 for a,b in spans),('phantom edge',dx,swap,spans))
+            if abs(dx)>.01:
+                check(any(a<.25<b for a,b in spans),('missing intersection',dx,swap,spans))
+    print('Native OK, grazing faces, STEP joint, square area 10000, cube edges',int(result[2]))
 
 def smoke(folder, mode):
     app = folder/'program'

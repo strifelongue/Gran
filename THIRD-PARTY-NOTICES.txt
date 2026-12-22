@@ -1,4 +1,4 @@
-Грань 0.0.2 · Сторонние компоненты
+Грань 0.0.3 · Сторонние компоненты
 Импорт STEP использует Open CASCADE Technology 7.6.1 (OCCT) через occt-import-js 0.0.23.
 This software uses Open CASCADE Technology 7.6.1.
 Copyright (c) Open CASCADE SAS.

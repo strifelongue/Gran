@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Diagnostics;
@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Грань")]
 [assembly: AssemblyProduct("Грань")]
-[assembly: AssemblyVersion("0.0.2.0")]
+[assembly: AssemblyVersion("0.0.3.0")]
 
 namespace GranSetup {
 sealed class Wizard {
@@ -193,10 +193,12 @@ sealed class Wizard {
     [STAThread] static int Main(string[] args){
         try{
             int parent;
-            bool updating=(args.Length==2||args.Length==4)&&args[0]=="--wait-for-gran"&&FromFeed();
+            Guid key=Guid.Empty;
+            bool resume=args.Length==5&&Guid.TryParseExact(args[4],"N",out key);
+            bool updating=(args.Length==2||args.Length==4||resume)&&args[0]=="--wait-for-gran"&&FromFeed();
             string origin=null;
             if(updating){
-                if(args.Length==4&&args[2]!="--portable"&&args[2]!="--installed")throw new IOException("Неизвестный режим установки.");
+                if(args.Length>=4&&args[2]!="--portable"&&args[2]!="--installed")throw new IOException("Неизвестный режим установки.");
                 if(!Int32.TryParse(args[1],out parent)||parent<=0)throw new IOException("Неизвестный процесс.");
                 try{
                     using(var app=Process.GetProcessById(parent)){
@@ -212,15 +214,15 @@ sealed class Wizard {
                 Test.Run();
 #else
                 if(updating){
-                    bool portable=args.Length==4&&args[2]=="--portable";
-                    string folder=args.Length==4?args[3]:Deployment.InstallPath;
+                    bool portable=args.Length>=4&&args[2]=="--portable";
+                    string folder=args.Length>=4?args[3]:Deployment.InstallPath;
                     bool legacyPortable=args.Length==2&&(!Deployment.Installed||
                         (origin!=null&&!String.Equals(origin,Path.Combine(folder,Deployment.App),StringComparison.OrdinalIgnoreCase)));
                     if(!legacyPortable){
                         if(folder==null||(origin!=null&&!String.Equals(origin,Path.Combine(folder,Deployment.App),StringComparison.OrdinalIgnoreCase)))
                             throw new IOException("Путь к программе изменился. Запустите обновление заново.");
                         Upgrade(folder,portable,exe=>{
-                            using(var child=Process.Start(new ProcessStartInfo(exe,"--no-splash"){WorkingDirectory=folder,UseShellExecute=false})){
+                            using(var child=Process.Start(new ProcessStartInfo(exe,"--no-splash"+(resume?" --resume="+key.ToString("N"):"")){WorkingDirectory=folder,UseShellExecute=false})){
                                 if(child==null)throw new IOException("Не удалось перезапустить Грань.");
                             }
                         });

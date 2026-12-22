@@ -26,12 +26,18 @@ for p in (root/'src').glob('*.cs'):
                 for(int i=0;i<320;i++){
                     await Task.Delay(100);
                     if(File.Exists("end"))break;
-                    if(Current==null||Current.File442==null||!Current.Loaded442.IsCompleted)continue;
-                    var state=await Current.Inspect442();
-                    if(state==null||state.home||state.busy)continue;
-                    var fonts=await Current.Eval442("['A','B'].every(t=>Array.from(document.fonts).some(f=>f.family.includes('OpenGost Type '+t+' TT')&&f.status==='loaded'))");
-                    if(fonts!="true")continue;
+                    // Opening another file may activate a new WebView while Inspect442 awaits.
+                    var doc=Current;
+                    if(doc==null||doc.File442==null||!doc.Loaded442.IsCompleted)continue;
+                    var state=await doc.Inspect442();
+                    if(doc!=Current||state==null||state.home||state.busy)continue;
+                    var fonts=await doc.Eval442("['A','B'].every(t=>Array.from(document.fonts).some(f=>f.family.includes('OpenGost Type '+t+' TT')&&f.status==='loaded'))");
+                    if(doc!=Current||fonts!="true")continue;
                     string status=Docs.Count+" "+Path.GetFileName(Current.File442);
+                    if(!openingProjects&&Docs.Count==2&&Current==Docs[0]&&!File.Exists("token")){
+                        var token=ProjectLaunch.PrepareResume(ReleaseFeed.Local,Current.File442,new[]{Docs[0].File442,Docs[1].File442});
+                        File.WriteAllText("token",token);
+                    }
                     File.WriteAllText("tabs",status);
                 }
             }catch(Exception e){File.WriteAllText("failure",e.ToString());}
@@ -67,3 +73,20 @@ try:
 finally:
     (profile/'end').touch()
     first.wait(timeout=12)
+
+# The updater forwards only a single-use token, never the project names.
+token=(profile/'token').read_text('utf8')
+manifest=profile/'wvtest'/('Resume-'+token+'.txt')
+assert manifest.exists()
+(profile/'end').unlink()
+(profile/'tabs').unlink()
+resumed=launch('--resume='+token)
+try:
+    wait_for('2 '+a.name)
+    assert not manifest.exists()
+    assert launch(b).wait(timeout=12)==0
+    wait_for('2 '+b.name)
+    print('OK restored two tabs, focus and single use')
+finally:
+    (profile/'end').touch()
+    resumed.wait(timeout=12)

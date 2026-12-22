@@ -160,6 +160,7 @@ void assemble(Job& job){
  for(auto group:{&skin,&g.rings})for(auto& a:*group){
   out.insert(out.end(),{double(a.xy.size()),a.area,a.x,a.y});out.insert(out.end(),a.xy.begin(),a.xy.end());
  }
+ out.insert(out.end(),{x,y,scale});
  job.stage=8;
 }
 }

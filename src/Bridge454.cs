@@ -15,6 +15,7 @@ sealed class Accel411 {
  [DllImport(dll)] static extern void Cancel411(IntPtr j);
  [DllImport(dll)] static extern int Stage411(IntPtr j);
  [DllImport(dll)] static extern long Run411(IntPtr j,IntPtr input,long n,double[] a,int up,int nt,int res);
+ [DllImport(dll)] static extern long Step003(IntPtr j,IntPtr input,long n,double[] a,int up,int nt,int res);
  [DllImport(dll)] static extern long Rings417(IntPtr j,IntPtr input,long n,int nt);
  [DllImport(dll)] static extern int Copy411(IntPtr j,IntPtr output,long n);
  readonly CoreWebView2 w;
@@ -25,7 +26,7 @@ sealed class Accel411 {
   public IntPtr ptr;
   public int id,state;
   public long count;
-  public bool busy;
+  public bool busy,step;
   public CoreWebView2SharedBuffer data;
   public void Clear(){if(data!=null)data.Close();data=null;}
   public void Free(){Clear();if(ptr!=IntPtr.Zero)Del411(ptr);ptr=IntPtr.Zero;}
@@ -59,10 +60,10 @@ sealed class Accel411 {
   if(a.Length<3||!int.TryParse(a[1],out id))return;
   string cmd=a[2];Job j=active;bool owner=false;
   try{
-   if(cmd=="start"){
-    Stop();j=new Job(){id=id};active=j;j.ptr=New411();if(j.ptr==IntPtr.Zero)throw new OutOfMemoryException();
+   if(cmd=="start"||cmd=="step"){
+    Stop();j=new Job(){id=id,step=cmd=="step"};active=j;j.ptr=New411();if(j.ptr==IntPtr.Zero)throw new OutOfMemoryException();
     j.count=long.Parse(a[3]);if(j.count<1)throw new InvalidDataException();
-    j.data=env.CreateSharedBuffer(checked((ulong)j.count*72+64));j.state=1;
+    j.data=env.CreateSharedBuffer(checked((ulong)j.count*(cmd=="step"?80UL:72UL)+64));j.state=1;
     Share(j,"mesh",true);return;
    }
    if(j==null||j.id!=id)return;
@@ -74,7 +75,7 @@ sealed class Accel411 {
     int nt=Math.Max(1,Math.Min(Environment.ProcessorCount,(int)values[6])),res=values[7]>0?4096:0;
     var addr=IntPtr.Add(j.data.Buffer,64);
     owner=j.busy=true;timer.Start();
-    long n=await Task.Run(()=>cmd=="rings"?Rings417(j.ptr,addr,j.count,nt):Run411(j.ptr,addr,j.count,values,(int)values[5],nt,res));
+    long n=await Task.Run(()=>cmd=="rings"?Rings417(j.ptr,addr,j.count,nt):j.step?Step003(j.ptr,addr,j.count,values,(int)values[5],nt,res):Run411(j.ptr,addr,j.count,values,(int)values[5],nt,res));
     if(active!=j)return;
     timer.Stop();j.Clear();if(n<=0)throw new InvalidDataException();
     Send(j,"stage:"+Stage411(j.ptr));

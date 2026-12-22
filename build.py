@@ -78,9 +78,10 @@ def assets():
     shutil.copytree('licenses', dist/'licenses', dirs_exist_ok=True)
     for folder in ('brand','examples'):
         (dist/folder).mkdir(exist_ok=True)
-    for picture in ('banner.png','start.png','editor.png','sheet.png','installer.png'):
+    for picture in ('banner.png','start.png','editor.png','sheet.png','installer.png','parts.png','import.png'):
         shutil.copyfile(Path('brand')/picture,dist/'brand'/picture)
     shutil.copyfile('brand/README.md',dist/'brand/README.md')
+    shutil.copyfile('examples/Assembly.obj',dist/'examples/Assembly.obj')
     shutil.copyfile('examples/Flange.gran',dist/'examples/Flange.gran')
     shutil.copyfile('examples/Plate-A3.gran',dist/'examples/Plate-A3.gran')
     shutil.copyfile('INSTALL.md',dist/'INSTALL.md')
@@ -110,7 +111,7 @@ def build():
                 dll(z,path)
     run(csc,'/nologo','/platform:x64','/target:exe','/out:build/GranReader.exe',*refs,
         '/reference:System.Drawing.dll','/reference:Microsoft.CSharp.dll',
-        '/reference:System.Web.Extensions.dll','src/Reader4270.cs')
+        '/reference:System.Web.Extensions.dll','src/Reader4270.cs','src/native/Dwg3.cs')
     run(obj/'GranReader.exe','test')
     with zipfile.ZipFile(cache/'wv.zip') as z:
         for lib in ('Core','WinForms'):

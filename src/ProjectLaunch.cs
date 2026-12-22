@@ -49,9 +49,45 @@ static class ProjectLaunch {
         }
     }
     static string title;
+    static string resumeTab;
+    static string Manifest(string id){
+        return Path.Combine(Boot.root,"Resume-"+id+".txt");
+    }
+    internal static string PrepareResume(string version,string active,string[] files){
+        if(files.Length==0)return null;
+        if(files.Any(path=>!File.Exists(path)))throw new IOException("Один из открытых файлов недоступен. Сохраните проект перед обновлением.");
+        string id=Guid.NewGuid().ToString("N");
+        Directory.CreateDirectory(Boot.root);
+        try{
+            File.WriteAllLines(Manifest(id),new[]{version,active??""}.Concat(files),Encoding.UTF8);
+            return id;
+        }catch{Forget(id);throw;}
+    }
+    internal static void Forget(string id){
+        if(id!=null)try{File.Delete(Manifest(id));}catch(Exception e){Diagnostic454.Error("resume",e);}
+    }
+    internal static string[] Resume(string[] args){
+        string arg=args.FirstOrDefault(x=>x.StartsWith("--resume=",StringComparison.Ordinal));
+        Guid key;
+        if(arg==null||!Guid.TryParseExact(arg.Substring(9),"N",out key))return new string[0];
+        string id=key.ToString("N"),file=Manifest(id);
+        try{
+            if(!File.Exists(file))return new string[0];
+            var lines=File.ReadAllLines(file,Encoding.UTF8);
+            if(lines.Length>=3&&lines[0]==ReleaseFeed.Local){
+                var files=lines.Skip(2).Where(p=>Path.IsPathRooted(p)&&p.EndsWith(".gran",StringComparison.OrdinalIgnoreCase)&&File.Exists(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                resumeTab=files.FirstOrDefault(p=>String.Equals(p,lines[1],StringComparison.OrdinalIgnoreCase));
+                if(files.Length!=lines.Length-2)Diagnostic454.Error("resume",new IOException("Часть проектов недоступна после обновления."));
+                return files;
+            }
+        }catch(Exception e){Diagnostic454.Error("resume",e);}
+        finally{Forget(id);}
+        return new string[0];
+    }
     public static bool Start(string[] args){
         startup=args.Where(p=>p.Length>0&&!p.StartsWith("--")&&p.EndsWith(".gran",StringComparison.OrdinalIgnoreCase))
             .Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        startup=Resume(args).Concat(startup).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         using(var sha=System.Security.Cryptography.SHA256.Create()){
             string key=WindowsIdentity.GetCurrent().User.Value+"|"+Process.GetCurrentProcess().SessionId+"|"+Application.ExecutablePath.ToUpperInvariant();
             title="GranProject-"+BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(key))).Replace("-","");
@@ -89,13 +125,13 @@ static class ProjectLaunch {
     public static void Listen(Workbench442 main){
         if(title==null)return;
         receiver=new Receiver(main,title);
-        if(startup.Length>0)main.RequestProjects(startup);
+        if(startup.Length>0)main.RequestProjects(startup,resumeTab);
     }
 }
 partial class Workbench442 {
     readonly System.Collections.Generic.Queue<string> projects=new System.Collections.Generic.Queue<string>();
     bool openingProjects;
-    public async void RequestProjects(string[] items){
+    public async void RequestProjects(string[] items,string restore=null){
         if(IsDisposed||closing)return;
         if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Maximized;
         Activate();
@@ -110,6 +146,10 @@ partial class Workbench442 {
                 string path=projects.Dequeue();
                 if(!File.Exists(path)){Notify442("Файл не найден или недоступен.\r\n"+path);continue;}
                 await OpenPaths442(new[]{path},current);
+            }
+            if(restore!=null&&!closing&&!IsDisposed){
+                var tab=FindFile(restore,null);
+                if(tab!=null)Activate442(tab);
             }
         }catch(Exception e){Diagnostic454.Error("open",e);if(!IsDisposed)Notify442("Не удалось открыть проект. "+e.Message);}
         finally{openingProjects=false;}

@@ -39,9 +39,21 @@ struct Box{
 struct Node{Box b;Id l,r,left,right;};
 struct Seg{double x,y,u,v;};
 struct Clip{double l=0,r=1;bool opp=false,same=false;};
+// Only screen occlusion is clipped in XY. For a point on the triangle
+// plane use its largest projection to avoid degeneracy at grazing angles.
+template<bool intersection=false>
 inline bool clip(const Tri& t,Pt a,Pt b,Clip& c){
+ const int axis=intersection&&max(abs(t.u),abs(t.v))>1?(abs(t.u)>=abs(t.v)?0:1):2;
  for(int i=0;i<3;i++){
   Pt x=t.p[i],y=t.p[(i+1)%3];double h=side(x,y,a),g=side(x,y,b);
+  if constexpr(intersection){
+   if(axis!=2){
+    const double sign=axis==0?copysign(1.,-t.u):copysign(1.,t.v);
+    const double du=axis==0?y.y-x.y:y.x-x.x,dz=y.z-x.z;
+    h=sign*(du*(a.z-x.z)-dz*(axis==0?a.y-x.y:a.x-x.x));
+    g=sign*(du*(b.z-x.z)-dz*(axis==0?b.y-x.y:b.x-x.x));
+   }
+  }
   if(abs(h)<eps)h=0;if(abs(g)<eps)g=0;
   if(h<0&&g<0)return false;
   if(!h&&!g){if((b.x-a.x)*(y.x-x.x)+(b.y-a.y)*(y.y-x.y)<0)c.opp=true;else c.same=true;}
@@ -50,6 +62,7 @@ inline bool clip(const Tri& t,Pt a,Pt b,Clip& c){
  return true;
 }
 struct Job{
+ const uint32_t* faceIds=nullptr;
  vector<double> packed;
  int threads=1;
  atomic<bool> cancel{false};atomic<int> stage{0},gpu{0};
@@ -93,6 +106,7 @@ struct Job{
     Id slot=(h[k]+h[(k+1)%3])&(sz-1);
     for(Id j=heads[slot];j;j=next[j-1]){
      Id u=(j-1)/3,l=(j-1)%3;auto& q=T[u];
+     if(faceIds&&faceIds[i]!=faceIds[u])continue;
      if(p[k]==q.p[(l+1)%3]&&p[(k+1)%3]==q.p[l]&&1+t.u*q.u+t.v*q.v>=limit*t.n*q.n){
       skip[i]|=1<<k;skip[u]|=1<<l;break;
      }
@@ -145,7 +159,7 @@ struct Job{
    Clip c;if(!clip(q,a,b,c))return false;
    double l=c.l,r=c.r;
    if(abs(x)<eps&&abs(y)<eps){
-    if(other!=UINT_MAX||c.same||(!c.opp&&abs(t.u-q.u)+abs(t.v-q.v)>eps)||1+t.u*q.u+t.v*q.v<limit*t.n*q.n)return false;
+    if(other!=UINT_MAX||c.same||(faceIds&&faceIds[i]!=faceIds[j])||(!c.opp&&abs(t.u-q.u)+abs(t.v-q.v)>eps)||1+t.u*q.u+t.v*q.v<limit*t.n*q.n)return false;
    }else{
     if(c.opp||max(x,y)<=eps)return false;
     if(x<0)l=max(l,x/(x-y));if(y<0)r=min(r,x/(x-y));
@@ -166,10 +180,10 @@ struct Job{
   scan(B[i],[&](Id j){
    if(j<=i||hidden[j])return false;auto& q=T[j];
    double d[3]={q.dz(p[0]),q.dz(p[1]),q.dz(p[2])};
-   if(min({d[0],d[1],d[2]})>=-eps||max({d[0],d[1],d[2]})<=eps)return false;
+   if(min({d[0],d[1],d[2]})>=-eps*q.n||max({d[0],d[1],d[2]})<=eps*q.n)return false;
    Pt s[3];int cnt=0;
    for(int k=0;k<3;k++){int h=(k+1)%3;if(d[k]==0)s[cnt++]=p[k];if(d[k]*d[h]<0)s[cnt++]=ler(p[k],p[h],d[k]/(d[k]-d[h]));}
-   Clip c;if(cnt>=2&&clip(q,s[0],s[1],c))edge(ler(s[0],s[1],c.l),ler(s[0],s[1],c.r),i,j,out);
+   Clip c;if(cnt>=2&&clip<true>(q,s[0],s[1],c))edge(ler(s[0],s[1],c.l),ler(s[0],s[1],c.r),i,j,out);
    return false;
   });
  }
@@ -196,7 +210,8 @@ struct Job{
    for(;i<end;i++){
     auto& q=T[i];for(auto& a:q.p){a.x=(a.x-l)*k;a.y=(a.y-t)*k;a.z=(a.z-mid)*k;}
     auto [a,b,c]=q.p;double D=side(a,b,c);
-    if(abs(D)<1e-8)continue;
+    // A numerically edge-on strip must not occlude its own silhouette.
+    if(abs(D)<1e-8||abs(D)<1e-9*max({abs(b.x-a.x),abs(b.y-a.y),abs(c.x-a.x),abs(c.y-a.y),abs(c.x-b.x),abs(c.y-b.y)}))continue;
     q.u=((b.z-a.z)*(c.y-a.y)-(c.z-a.z)*(b.y-a.y))/D;
     q.v=((c.z-a.z)*(b.x-a.x)-(b.z-a.z)*(c.x-a.x))/D;
     q.n=hypot(q.u,q.v,1.0);if(D<0)swap(q.p[1],q.p[2]);
@@ -242,6 +257,11 @@ API void Cancel411(Job* p){p->cancel=true;}
 API int Stage411(Job* p){auto s=p->stage.load();return s*1000+(p->gpu+1)*100+(s==5?int(p->count*99/p->total):0);}
 API long long Run411(Job* p,const Pt* src,size_t n,double* args,int up,int threads,int res){
  try{p->run(src,n,args,up,threads,res);planar::assemble(*p);return p->packed.size();}catch(...){return -1;}
+}
+API long long Step003(Job* p,const Pt* src,size_t n,double* args,int up,int threads,int res){
+ static_assert(sizeof(Pt)==3*sizeof(double));
+ p->faceIds=reinterpret_cast<const uint32_t*>(src+3*n);
+ return Run411(p,src,n,args,up,threads,res);
 }
 API int Copy411(Job* p,void* dest,size_t n){
  if(n!=p->packed.size())return 0;

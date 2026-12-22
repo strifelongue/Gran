@@ -11,7 +11,7 @@
 | Обложка репозитория | banner.png · 1280 × 640 |
 | Заставка | splash.png · 1280 × 640 |
 | Установщик | setup.svg, setup.png, installer.png |
-| Рабочие области | assembly.svg, start.png, editor.png, sheet.png |
+| Рабочие области | assembly.svg, start.png, editor.png, sheet.png, import.png, parts.png |
 
 Сохраняйте пропорции знака. Оставляйте свободное пространство шириной хотя бы в одну оранжевую грань. При ширине меньше 96 пикселей используйте знак без надписи.
 

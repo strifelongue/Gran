@@ -36,6 +36,7 @@ class Reader56 {
 
  static int Main(string[] args){
   try{
+   if(args.Length>1&&(args[0]=="dwg3"||args[0]=="sat")){new DwgMesh003().Serve(args[0]=="sat");return 0;}
    if(args.Length>1){new Cad55().Serve(args[0]=="dwg");return 0;}
    if(args[0]=="test"){
     Check(false);

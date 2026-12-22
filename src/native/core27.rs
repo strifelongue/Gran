@@ -128,8 +128,24 @@ pub extern "C" fn depth(w:usize,h:usize)->*const f32{
    let top=y.min(t[4]).min(t[7]).ceil() as usize;
    let bottom=(y.max(t[4]).max(t[7]) as usize).min(h-1);
 
+   // Thin diagonal faces can have almost empty bounding boxes. Intersect
+   // each row with the three expanded half-planes, leaving a pixel of
+   // guard space. Keep the final barycentric and depth tests unchanged.
+   let sign=det.signum();
+   let slack=det.abs()*1.1e-7;
    for row in top..=bottom{
-    for col in left..=right{
+    let (mut begin,mut end)=(left,right);
+    if right>left+24 {
+     let dy=row as f64-y;
+     for (slope,bias) in [(e,-dy*d),(-b,dy*a),(b-e,det+dy*(d-a))] {
+      let m=slope*sign;
+      if m.abs()<1e-6 {continue}
+      let bound=x-(bias*sign+slack)/m;
+      if m>0.0 {begin=begin.max((bound-1.0) as usize);}
+      else {end=end.min((bound+1.0) as usize);}
+     }
+    }
+    for col in begin..=end{
      let (dx,dy)=(col as f64-x,row as f64-y);
      let r=(dx*e-dy*d)/det;
      let s=(dy*a-dx*b)/det;
