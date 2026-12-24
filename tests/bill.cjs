@@ -48,3 +48,19 @@ resize(.5)
 near(right.x*400,250)
 assert.equal(JSON.stringify(fixed),saved)
 console.log('BOM grouping, wrapped names, columns, escaped text, scaling, clipping and manual placement OK')
+
+const splitBill=new Function('billSize003',functions('billChunks12','linkedTables12')+'return billChunks12')(table.billSize003)
+const rows=Array.from({length:317},(_,i)=>[1000-i,'Деталь '+i+' '+ 'X'.repeat(i%140),i+2])
+for(const width of [105,171,258,381,554]){
+ const limit=164
+ const pages=splitBill({bill003:{rows,limit},f:1},width)
+ assert(pages.length>1)
+ assert.deepEqual(pages.flat(),rows)
+ for(const page of pages){
+  const m=table.billSize003({bill003:{rows:page,limit},f:1})
+  assert(page.length&&m.w<=width&&m.b<=limit)
+ }
+}
+assert.deepEqual(splitBill(n,104),[])
+assert.deepEqual(splitBill({bill003:{rows:[[27,'X'.repeat(500),1]],limit:45},f:1},258),[])
+console.log('Multi-sheet BOM pagination, numbering, dimensions and overflow OK')

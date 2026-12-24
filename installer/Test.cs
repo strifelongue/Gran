@@ -83,7 +83,10 @@ static class Test {
                     }
                     foreach(string name in Deployment.Names())if(!rows.Any(line=>line.StartsWith(name+"|")))File.Delete(Path.Combine(home,name));
                     File.WriteAllLines(manifest,rows);
-                    Check(!File.Exists(Path.Combine(home,"fonts","OpenGostTypeA-Regular.ttf"))&&Deployment.Hash(old)==Deployment.Hash(main),"previous package");
+                    Check(Deployment.Hash(old)==Deployment.Hash(main),"previous package");
+                    // Releases since 0.0.2 already include the fonts. Verify against the actual archive.
+                    foreach(var asset in new[]{@"fonts\OpenGostTypeA-Regular.ttf",@"fonts\OpenGostTypeB-Regular.ttf",@"examples\K-01.gran",@"examples\K-01.obj"})
+                        Check(File.Exists(Path.Combine(home,asset))==rows.Any(line=>line.StartsWith(asset+"|")),"previous files "+asset);
                     Console.WriteLine("OK previous installer payload "+rows.Count+" files");
                 }else File.Copy(old,main,true);
                 string hash=Deployment.Hash(main);
@@ -94,6 +97,7 @@ static class Test {
                 Wizard.Upgrade(home,zip,x=>{
                     Check(x==main&&Deployment.Hash(x)!=hash,"updated path");
                     Check(File.Exists(Path.Combine(home,"fonts","OpenGostTypeA-Regular.ttf")),"new fonts after update");
+                    Check(File.Exists(Path.Combine(home,"examples","K-01.gran"))&&File.Exists(Path.Combine(home,"examples","K-01.obj")),"updated examples");
                     var start=new ProcessStartInfo(x,"--smoke"){WorkingDirectory=t,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden};
                     using(var child=Process.Start(start))Check(child.WaitForExit(30000)&&child.ExitCode==0,"restart");
                     count++;
@@ -116,6 +120,7 @@ static class Test {
         install();
         Check(Deployment.OtherDefault&&Deployment.Mock[other].Equals("Example.CAD"),"prior app");
         string example=Path.Combine(dir,"examples","Flange.gran");
+        Check(File.Exists(Path.Combine(dir,"examples","K-01.gran"))&&File.Exists(Path.Combine(dir,"examples","K-01.obj")),"K-01 example");
         File.AppendAllText(example,"changed");
         var kept=new Deployment().Apply(dir,false,false,true,p=>{});
         Check(kept==1&&File.ReadAllText(doc)=="project"&&File.Exists(example),"user files");

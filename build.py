@@ -39,7 +39,36 @@ def restore():
         if source == tmp:
             tmp.replace(target)
 
+def model_assets():
+    root=dist/'app/models'
+    root.mkdir(exist_ok=True)
+    lib=root/'lib'
+    lib.mkdir(exist_ok=True)
+    with tarfile.open(cache/'three-0.180.0.tgz') as t:
+        for name in ['build/three.core.js','build/three.module.js','examples/jsm/loaders/FBXLoader.js',
+                     'examples/jsm/curves/NURBSCurve.js','examples/jsm/curves/NURBSUtils.js','examples/jsm/libs/fflate.module.js']:
+            data=t.extractfile('package/'+name).read().decode('utf8')
+            data=data.replace("from 'three';","from './three.module.js';").replace("from '../libs/","from './").replace("from '../curves/","from './")
+            if name.endswith('FBXLoader.js'):
+                data=data.replace(r".replace( /\s/, '_' )",r".replace( /^Lcl\s/, 'Lcl_' )")
+                # Static CAD geometry only. Do not fetch any model-supplied textures.
+                data=data.replace('this.parseImages();','{};').replace('this.parseTextures( images );','new Map();').replace('this.parseMaterials( textures );','new Map();')
+                data=data.replace('new AnimationParser().parse();','[];').replace('window.innerWidth','1').replace('window.innerHeight','1')
+                data=data.replace('return sceneGraph;',"""sceneGraph.userData.unit10 = fbxTree.GlobalSettings?.UnitScaleFactor?.value;
+        sceneGraph.userData.axis10 = fbxTree.GlobalSettings?.UpAxis?.value;
+        sceneGraph.userData.sign10 = fbxTree.GlobalSettings?.UpAxisSign?.value;
+        return sceneGraph;""")
+                assert 'this.parseImages();' not in data and '.unit10 =' in data
+            (lib/Path(name).name).write_text(data,encoding='utf8')
+    with tarfile.open(cache/'web-ifc-0.0.81.tgz') as t:
+        for name in ['web-ifc-api.js','web-ifc.wasm']:
+            (lib/name).write_bytes(t.extractfile('package/'+name).read())
+    html=read(src/'gran.html')
+    split=html[html.index('function finishSoup003('):html.index('async function parseObj410(')]
+    (root/'import.js').write_text(read(src/'models10.js')+'\n'+split,encoding='utf8')
+
 def assets():
+    model_assets()
     with tarfile.open(cache/'occt.tgz') as t:
         for ext in ('js','wasm'):
             name = 'occt-import-js.' + ext
@@ -78,9 +107,11 @@ def assets():
     shutil.copytree('licenses', dist/'licenses', dirs_exist_ok=True)
     for folder in ('brand','examples'):
         (dist/folder).mkdir(exist_ok=True)
-    for picture in ('banner.png','start.png','editor.png','sheet.png','installer.png','parts.png','import.png'):
+    for picture in ('banner.png','start.png','editor.png','sheet.png','installer.png','parts.png','import.png','exploded.png'):
         shutil.copyfile(Path('brand')/picture,dist/'brand'/picture)
     shutil.copyfile('brand/README.md',dist/'brand/README.md')
+    for demo in ('examples/K-01.obj','examples/K-01.gran'):
+        shutil.copyfile(demo,dist/demo)
     shutil.copyfile('examples/Assembly.obj',dist/'examples/Assembly.obj')
     shutil.copyfile('examples/Flange.gran',dist/'examples/Flange.gran')
     shutil.copyfile('examples/Plate-A3.gran',dist/'examples/Plate-A3.gran')

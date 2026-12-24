@@ -1,4 +1,4 @@
-Грань 0.0.3 · Сторонние компоненты
+Грань 0.0.4 · Сторонние компоненты
 Импорт STEP использует Open CASCADE Technology 7.6.1 (OCCT) через occt-import-js 0.0.23.
 This software uses Open CASCADE Technology 7.6.1.
 Copyright (c) Open CASCADE SAS.
@@ -1025,3 +1025,14 @@ Unmodified TrueType files under the SIL Open Font License 1.1.
 Copyright and license in licenses/OpenGost-OFL.txt.
 Source https://api.opensuse.org/public/source/M17N:fonts/opengost-fonts/opengostfont-ttf-0.3.tar.xz
 Archive SHA-256 78e3030d7fe656a61fdf0354966205d99c8a116ea6d478f3c1b44819a7479f09
+
+three.js 0.180.0 (MIT, licenses/three.txt)
+https://github.com/mrdoob/three.js/tree/r180
+FBXLoader is adapted in build.py for local ES imports, static worker parsing, unit and axis metadata, and whitespace in ASCII numeric properties. Image, material and animation loading are disabled.
+fflate 0.8.2, as bundled with three.js (MIT, licenses/fflate.txt)
+https://github.com/101arrowz/fflate
+
+web-ifc 0.0.81 (Mozilla Public License 2.0, licenses/web-ifc.txt)
+The unmodified web-ifc-api.js and web-ifc.wasm are included in app/models/lib.
+Corresponding source code for these components is available under MPL 2.0 at
+https://github.com/ThatOpen/engine_web-ifc/tree/43189a7d65cd6e471d3fb674939dd1844ee46ac6

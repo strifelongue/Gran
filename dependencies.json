@@ -34,5 +34,17 @@
   "wrapper.tgz": {
     "url": "https://codeload.github.com/kovacsv/occt-import-js/tar.gz/refs/tags/0.0.23",
     "sha256": "89d1b75def80be77cec271da46cefced9614add5448d3408c705f2f440083dde"
+  },
+  "three-0.180.0.tgz": {
+    "url": "https://registry.npmjs.org/three/-/three-0.180.0.tgz",
+    "sha256": "ad66d724565ee29a2467277fa84daa5ed0211d6b8d446e9ef29f6bae0cd14144"
+  },
+  "web-ifc-0.0.81.tgz": {
+    "url": "https://registry.npmjs.org/web-ifc/-/web-ifc-0.0.81.tgz",
+    "sha256": "c16e089790de608d34bbe07c4a85ce115ee8877612e4ebb34632777e289a7c96"
+  },
+  "fflate-0.8.2.tgz": {
+    "url": "https://registry.npmjs.org/fflate/-/fflate-0.8.2.tgz",
+    "sha256": "61fd5061e2fc8e5e3e3129f7f2fec7bd78a313e1bf4becbf1cc1cc9998d141dc"
   }
 }

@@ -431,7 +431,7 @@ sealed class DwgMesh003 {
     if((bool)edge[10]){t=-t;u=-u;}
     if(c[0] as string=="ellipse"){
      V o=(V)c[5],m=(V)c[7],n=V.Cross((V)c[6],m)*(double)c[8];
-     int steps=strict?ArcSteps(Math.Max(Len(m),Len(n)),u-t):Math.Max(2,Math.Min(1024,(int)Math.Ceiling(Math.Abs(u-t)*Math.Max(8,Math.Sqrt(Len(m)/.12))-1e-7)));
+     int steps=strict?ArcSteps(Math.Max(Len(m),Len(n)),u-t):Math.Max(2,Math.Min(1024,(int)Math.Ceiling(Math.Abs(u-t)*Math.Max(12,Math.Sqrt(Math.Max(Len(m),Len(n))/.06))-1e-7)));
      for(int j=1;j<steps;j++){
       double angle=t+(u-t)*j/steps;
       path.Add(o+m*Math.Cos(angle)+n*Math.Sin(angle));
@@ -449,7 +449,13 @@ sealed class DwgMesh003 {
       if(c[7] as string=="ref")c=splines[(int)c[8]];
       var eval=Spline(c);
       if(Len(eval(t)-a)>.15||Len(eval(u)-b)>.15)throw new InvalidDataException();
-      for(int j=1;j<16;j++)path.Add(eval(t+(u-t)*j/16));
+      var refined=new List<V>();
+      for(int j=0;j<16;j++){
+       double from=t+(u-t)*j/16,to=t+(u-t)*(j+1)/16;
+       if(j>0)refined.Add(eval(from));
+       Curve(refined,eval,from,to,0);
+      }
+      path.AddRange(refined);
      }catch(Exception){approx++;}
     }else if(c[0] as string!="straight"){
      if(strict)throw new InvalidDataException("неподдерживаемая кривая "+c[0]);

@@ -16,7 +16,7 @@ for path in sorted(Path('dist').rglob('*')):
         if name.as_posix()=='Gran.portable':continue
         if name.parts[0] not in {'app','fonts','brand','licenses','examples',exe,'INSTALL.md','CHANGELOG.md','LICENSE','CONTRIBUTING.md','README.md','WEBVIEW2-EXCEPTION.txt','THIRD-PARTY-NOTICES.txt','NOTICE.txt','SOURCES.md'}:
             raise ValueError(name)
-        if path.suffix=='.gran' and path.name not in ('Flange.gran','Plate-A3.gran'):
+        if path.suffix.lower()=='.gran' and name.as_posix() not in ('examples/Flange.gran','examples/Plate-A3.gran','examples/K-01.gran'):
             raise ValueError(name)
         payload['Грань.exe' if path.name==exe else name.as_posix()] = path
 assert 'Грань.exe' in payload and 'app/gran.html' in payload
@@ -40,7 +40,7 @@ with zipfile.ZipFile(build/'data.zip','w',zipfile.ZIP_DEFLATED,compresslevel=8) 
 (build/'license').write_text('\n\n'.join(Path(n).read_text('utf-8-sig') for n in ('NOTICE.txt','WEBVIEW2-EXCEPTION.txt','LICENSE','THIRD-PARTY-NOTICES.txt','licenses/OpenGost-OFL.txt')),encoding='utf8')
 (build/'size').write_text(str(sum(p.stat().st_size for p in payload.values())))
 assets=dict(ui=root/'installer/Setup.xaml',art=root/'brand/setup.png',payload=build/'data.zip',license=build/'license',size=build/'size')
-output=build/'Gran-0.0.3-Setup-x64.exe'
+output=build/'Gran-0.0.4-Setup-x64.exe'
 compile(output,'Setup',assets)
 print(output)
 if '--test' in sys.argv:

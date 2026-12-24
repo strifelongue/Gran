@@ -75,6 +75,12 @@ class Cad55 {
  public List<object> rows=new List<object>();
  int count,skipped,serial,failed;
  const double Tau=2*Math.PI;
+ // Bound chord error after block and OCS transforms, including nonuniform scales.
+ static int CurveSteps004(Map t,double radius,double sweep){
+  double r=Math.Abs(radius)*Math.Sqrt(t.a*t.a+t.b*t.b+t.c*t.c+t.d*t.d);
+  double step=Math.Max(Tau/4096,Math.Min(Tau/320,Math.Sqrt(.08/Math.Max(1e-12,r))));
+  return Math.Max(4,(int)Math.Ceiling(sweep/step));
+ }
  struct Map {
   public double a,b,c,d,x,y;
   public static Map Unit {get{return new Map{a=1,d=1};}}
@@ -397,7 +403,7 @@ class Cad55 {
    var arc=ent as Arc;
    double start=arc==null?0:arc.StartAngle,sweep=arc==null?Tau:arc.EndAngle-start;
    if(sweep<=0)sweep+=Tau;
-   int n=Math.Max(4,(int)Math.Ceiling((preview?24:320)*sweep/Tau));
+   int n=preview?Math.Max(4,(int)Math.Ceiling(24*sweep/Tau)):CurveSteps004(t,circle.Radius,sweep);
    for(int i=0;i<=n;i++){
     double a=start+sweep*i/n;
     t.Add(p,circle.Center.X+circle.Radius*Math.Cos(a),circle.Center.Y+circle.Radius*Math.Sin(a));
@@ -418,7 +424,7 @@ class Cad55 {
     if(Math.Abs(b)<1e-10||i+3>=a.Count)continue;
     double dx=a[i+3]-x,dy=a[i+4]-y,f=(1/b-b)/4,u=dx/2-dy*f,v=dy/2+dx*f;
     double r=4*Math.Atan(b);
-    int n=(int)Math.Ceiling(Math.Abs(r)*(preview?16:320)/Tau);
+    int n=preview?(int)Math.Ceiling(Math.Abs(r)*16/Tau):CurveSteps004(t,Math.Sqrt(u*u+v*v),Math.Abs(r));
     for(int j=1;j<n;j++){
      double c=1-Math.Cos(r*j/n),s=Math.Sin(r*j/n);
      t.Add(p,x+u*c+v*s,y+v*c-u*s);
@@ -436,8 +442,8 @@ class Cad55 {
      if(!copy.UpdateFromFitPoints(3)){Fit(sp,t,p);Emit(layer,k,p);return;}
      sp=copy;
     }
-    foreach(var v in sp.PolygonalVertexes(320))t.Add(p,v.X,v.Y);
-   }else foreach(var v in e.PolygonalVertexes(preview?10:320))t.Add(p,v.X,v.Y);
+    foreach(var v in sp.PolygonalVertexes(512))t.Add(p,v.X,v.Y);
+   }else foreach(var v in e.PolygonalVertexes(preview?16:512))t.Add(p,v.X,v.Y);
   }else{skipped++;return;}
   Emit(layer,k,p);
  }
@@ -460,7 +466,7 @@ class Cad55 {
    y[i]=(6*((pts[i+1].Y-pts[i].Y)/b-(pts[i].Y-pts[i-1].Y)/a)-a*y[i-1])/z;
   }
   for(int i=n-2;i>0;i--){x[i]-=c[i]*x[i+1];y[i]-=c[i]*y[i+1];}
-  int steps=Math.Max(8,320/(n-1));
+  int steps=Math.Max(10,512/(n-1));
   for(int i=0;i<n-1;i++)for(int j=0;j<steps;j++){
    double b=(double)j/steps,a=1-b,m=h[i]*h[i]/6,u=(a*a*a-a)*m,v=(b*b*b-b)*m;
    t.Add(p,pts[i].X*a+pts[i+1].X*b+u*x[i]+v*x[i+1],pts[i].Y*a+pts[i+1].Y*b+u*y[i]+v*y[i+1]);
