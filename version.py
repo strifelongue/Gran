@@ -14,7 +14,7 @@ def main():
     future=sys.argv[1] if len(sys.argv)>1 else current
     if len(sys.argv)>1 and number(future)<=number(current):raise SystemExit('Choose a higher version')
     # Only files with release labels. Project coordinates and file formats never participate.
-    files={'INSTALL.md':3,'NOTICE.txt':1,'README.md':5,'SOURCES.md':6,
+    files={'INSTALL.md':3,'NOTICE.txt':1,'README.md':14,'SOURCES.md':6,
         'THIRD-PARTY-NOTICES.txt':1,'brand/draw.py':2,'installer/app.manifest':1,
         'installer/build_setup.py':1,'installer/Deployment.cs':1,'installer/Remove.cs':1,
         'installer/Setup.cs':1,'src/gran.html':5,'src/Gran4540.cs':2,'src/Tabs454.cs':2}

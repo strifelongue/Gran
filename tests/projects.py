@@ -33,6 +33,18 @@ for p in (root/'src').glob('*.cs'):
                     if(doc!=Current||state==null||state.home||state.busy)continue;
                     var fonts=await doc.Eval442("['A','B'].every(t=>Array.from(document.fonts).some(f=>f.family.includes('OpenGost Type '+t+' TT')&&f.status==='loaded'))");
                     if(doc!=Current||fonts!="true")continue;
+                    // Both files live in the temporary profile. A save dialog here
+                    // would leave the test waiting for the keyboard shortcut.
+                    string marker="Shortcut5-"+Docs.IndexOf(doc);
+                    if(!File.Exists(marker)){
+                        string path=doc.File442;
+                        File.SetLastWriteTimeUtc(path,new DateTime(2001,1,1));
+                        var result=await doc.Eval442("!document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyS',key:'ы',ctrlKey:true,cancelable:true,bubbles:true}))");
+                        for(int j=0;j<90 && (doc.Saving442||File.GetLastWriteTimeUtc(path).Year==2001);j++)await Task.Delay(50);
+                        if(result!="true"||doc.File442!=path||File.GetLastWriteTimeUtc(path).Year==2001)
+                            throw new Exception("Ctrl+S failed for "+path);
+                        File.WriteAllText(marker,path);
+                    }
                     string status=Docs.Count+" "+Path.GetFileName(Current.File442);
                     if(!openingProjects&&Docs.Count==2&&Current==Docs[0]&&!File.Exists("token")){
                         var token=ProjectLaunch.PrepareResume(ReleaseFeed.Local,Current.File442,new[]{Docs[0].File442,Docs[1].File442});
@@ -74,6 +86,9 @@ finally:
     (profile/'end').touch()
     first.wait(timeout=12)
 
+assert (profile/'Shortcut5-0').read_text('utf8')==str(a)
+assert (profile/'Shortcut5-1').read_text('utf8')==str(b)
+print('OK Ctrl+S in two independent projects')
 # The updater forwards only a single-use token, never the project names.
 token=(profile/'token').read_text('utf8')
 manifest=profile/'wvtest'/('Resume-'+token+'.txt')

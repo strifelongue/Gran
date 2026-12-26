@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Грань — Аксонометрия")]
 [assembly: AssemblyProduct("Грань")]
-[assembly: AssemblyVersion("0.0.4.0")]
+[assembly: AssemblyVersion("0.0.5.0")]
 class Boot {
     public static bool test;
     public static string root, assets;
@@ -64,7 +64,7 @@ partial class Studio:Form {
     const string home="https://gran.example/gran.html";
     public Studio(Workbench442 parent=null){
         host442=parent;
-        Text="Грань   /   Аксонометрия     0.0.4"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань   /   Аксонометрия     0.0.5"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Width=1420; Height=900; MinimumSize=new Size(930,640);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else if(parent==null)WindowState=FormWindowState.Maximized;
@@ -191,7 +191,9 @@ partial class Studio:Form {
         try{if((a.TryGetWebMessageAsString()??"").StartsWith("recover430:",StringComparison.Ordinal))return;}catch{return;}
         saving=true;string tmp=null;bool stream416=false,zip417=false;string result416="cancel";
         try{
-            string raw=message443;
+            bool quick=message443.StartsWith("quick5:",StringComparison.Ordinal);
+            string raw=quick?message443.Substring(7):message443;
+            if(quick&&!raw.EndsWith(".gran",StringComparison.OrdinalIgnoreCase))return;
             if(raw.StartsWith("zip417:")){zip417=stream416=true;raw=raw.Substring(7);if(!raw.EndsWith(".zip"))throw new IOException("ZIP");}
             else if(raw.StartsWith("dxf416:")){stream416=true;raw=raw.Substring(7);if(!raw.EndsWith(".dxf"))throw new IOException("DXF");}string file=Path.GetFileName(raw),ext=Path.GetExtension(file).ToLowerInvariant(),target=null;
             if(!zip417&&ext!=".png"&&ext!=".svg"&&ext!=".pdf"&&ext!=".gran"&&ext!=".clip"&&ext!=".dxf")return;
@@ -210,7 +212,13 @@ partial class Studio:Form {
                 await view.ExecuteScriptAsync("saved('clip')");
                 return;
             }
-            if(Boot.test)target=Path.Combine(Boot.root,"smoke"+ext);
+            // Only the active document supplies the destination. Never accept a path from JS.
+            if(quick&&File442!=null&&File.Exists(File442)&&String.Equals(Path.GetExtension(File442),".gran",StringComparison.OrdinalIgnoreCase)){
+                target=File442;
+                if(host442!=null&&host442.FindFile(target,this)!=null)
+                    throw new IOException("Проект уже открыт в другой вкладке.");
+            }
+            else if(Boot.test)target=Path.Combine(Boot.root,"smoke"+ext);
             else using(var dialog=new SaveFileDialog()){
                 dialog.FileName=file;dialog.AddExtension=true;dialog.OverwritePrompt=true;dialog.Filter=(zip417?"Архив с чертежом DXF":ext==".gran"?"Проект Грань":"Иллюстрация "+ext.ToUpperInvariant().Substring(1))+"|*"+ext;
                 dialog.DefaultExt=ext.Substring(1);
@@ -224,6 +232,7 @@ partial class Studio:Form {
             using(var output=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write)){
                 if(ext==".pdf" && (await view.ExecuteScriptAsync("!!window.albumPDF36"))=="true"){
     var core36=view.CoreWebView2;
+    if(File442!=null)await view.ExecuteScriptAsync("document.title="+json442.Serialize(Path.GetFileNameWithoutExtension(File442)));
     string meta=await core36.CallDevToolsProtocolMethodAsync("Page.printToPDF",
         @"{""preferCSSPageSize"":true,""printBackground"":true,""displayHeaderFooter"":false,""marginTop"":0,""marginBottom"":0,""marginLeft"":0,""marginRight"":0,""transferMode"":""ReturnAsStream""}");
     var parser=new System.Web.Script.Serialization.JavaScriptSerializer();
@@ -261,7 +270,7 @@ partial class Studio:Form {
                 }finally{if(archive!=null&&File.Exists(archive))File.Delete(archive);}
             }
             if(File.Exists(target))File.Replace(tmp,target,null);else File.Move(tmp,target);
-            tmp=null;Boot.Log("Save OK "+ext);if(ext==".gran")recent422.Remember(target);if(stream416){result416="ok:"+new FileInfo(target).Length;return;}
+            tmp=null;Boot.Log("Save OK "+ext);if(ext==".gran"){recent422.Remember(target);if(host442!=null)host442.Update442();}if(stream416){result416="ok:"+new FileInfo(target).Length;return;}
             await view.ExecuteScriptAsync("window.pdfResult417=true;saved('"+ext.Substring(1)+"')");
         }catch(Exception ex){
             Diagnostic454.Error("save",ex);Boot.Log(ex.ToString());if(stream416)result416="error:"+ex.Message;else if(!Boot.test)MessageBox.Show(this,ex.Message,"Не удалось сохранить файл");

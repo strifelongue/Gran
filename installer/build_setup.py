@@ -40,7 +40,7 @@ with zipfile.ZipFile(build/'data.zip','w',zipfile.ZIP_DEFLATED,compresslevel=8) 
 (build/'license').write_text('\n\n'.join(Path(n).read_text('utf-8-sig') for n in ('NOTICE.txt','WEBVIEW2-EXCEPTION.txt','LICENSE','THIRD-PARTY-NOTICES.txt','licenses/OpenGost-OFL.txt')),encoding='utf8')
 (build/'size').write_text(str(sum(p.stat().st_size for p in payload.values())))
 assets=dict(ui=root/'installer/Setup.xaml',art=root/'brand/setup.png',payload=build/'data.zip',license=build/'license',size=build/'size')
-output=build/'Gran-0.0.4-Setup-x64.exe'
+output=build/'Gran-0.0.5-Setup-x64.exe'
 compile(output,'Setup',assets)
 print(output)
 if '--test' in sys.argv:

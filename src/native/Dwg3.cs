@@ -25,7 +25,8 @@ sealed class DwgMesh003 {
   readonly Dictionary<int,object[]> splines=new Dictionary<int,object[]>();
   public readonly List<V> points=new List<V>();
   public readonly List<int> tags=new List<int>();
-  public int partial,approx,faces;
+  public int partial,approx=0,faces;
+  public readonly List<V> joins=new List<V>();
   static string Str(BinaryReader r,int length){
    if(length<0||length>r.BaseStream.Length-r.BaseStream.Position)throw new InvalidDataException();
    return Encoding.ASCII.GetString(r.ReadBytes(length));
@@ -83,6 +84,9 @@ sealed class DwgMesh003 {
     int old=tags.Count;faces++;
     try{Face(rec);}catch(Exception){points.RemoveRange(old*3,points.Count-old*3);tags.RemoveRange(old,tags.Count-old);}
     if(tags.Count==old)partial++;
+   }
+   for(int i=0;i<joins.Count;i++){
+    var delta=joins[i];joins[i]=x*delta.X+y*delta.Y+z*delta.Z;
    }
    for(int i=0;i<points.Count;i++){
     var p=points[i];p=origin+x*p.X+y*p.Y+z*p.Z;
@@ -393,9 +397,12 @@ sealed class DwgMesh003 {
   V Vertex(object id){return (V)Ref(Ref(id)[6])[4];}
   // Rational and non-rational intersection splines. ACIS omits one copy of each end knot.
   static Func<double,V> Spline(object[] c){
-   bool rational=c[10] as string=="nurbs";
-   if(!rational&&c[10] as string!="nubs")throw new InvalidDataException();
-   int degree=(int)c[11],n=(int)c[13],pos=14;
+   // ASM SAB stores the spline type immediately after the sequence
+   // number. Some writers insert an extra field before the type.
+   int j0=c[9] as string=="nurbs"||c[9] as string=="nubs"?9:10;
+   bool rational=c[j0] as string=="nurbs";
+   if(!rational&&c[j0] as string!="nubs")throw new InvalidDataException();
+   int degree=(int)c[j0+1],n=(int)c[j0+3],pos=j0+4;
    if(degree<1||degree>12||n<2||n>c.Length/2)throw new InvalidDataException();
    var knots=new List<double>();
    for(int i=0;i<n;i++){
@@ -431,7 +438,7 @@ sealed class DwgMesh003 {
     if((bool)edge[10]){t=-t;u=-u;}
     if(c[0] as string=="ellipse"){
      V o=(V)c[5],m=(V)c[7],n=V.Cross((V)c[6],m)*(double)c[8];
-     int steps=strict?ArcSteps(Math.Max(Len(m),Len(n)),u-t):Math.Max(2,Math.Min(1024,(int)Math.Ceiling(Math.Abs(u-t)*Math.Max(12,Math.Sqrt(Math.Max(Len(m),Len(n))/.06))-1e-7)));
+     int steps=ArcSteps(Math.Max(Len(m),Len(n)),u-t);
      for(int j=1;j<steps;j++){
       double angle=t+(u-t)*j/steps;
       path.Add(o+m*Math.Cos(angle)+n*Math.Sin(angle));
@@ -448,7 +455,15 @@ sealed class DwgMesh003 {
      try{
       if(c[7] as string=="ref")c=splines[(int)c[8]];
       var eval=Spline(c);
-      if(Len(eval(t)-a)>.15||Len(eval(u)-b)>.15)throw new InvalidDataException();
+      if(c[5] is bool&&(bool)c[5]){t=-t;u=-u;}
+      // Tolerant ACIS vertices can differ from the spline endpoints.
+      // Keep both the actual trim and the shared topological vertex.
+      double gap=Math.Max(Len(eval(t)-a),Len(eval(u)-b));
+      if(!Double.IsNaN(gap)&&gap>precision&&gap<=.15){
+       if(Len(eval(t)-a)>precision)joins.Add(eval(t)-a);
+       if(Len(eval(u)-b)>precision)joins.Add(eval(u)-b);
+      }else if(!(gap<=precision))throw new InvalidDataException("концы кривой");
+      if(Len(eval(t)-a)>precision)path.Add(eval(t));
       var refined=new List<V>();
       for(int j=0;j<16;j++){
        double from=t+(u-t)*j/16,to=t+(u-t)*(j+1)/16;
@@ -456,10 +471,10 @@ sealed class DwgMesh003 {
        Curve(refined,eval,from,to,0);
       }
       path.AddRange(refined);
-     }catch(Exception){approx++;}
+      if(Len(eval(u)-b)>precision)path.Add(eval(u));
+     }catch(Exception ex){throw new InvalidDataException("кривая пересечения",ex);}
     }else if(c[0] as string!="straight"){
-     if(strict)throw new InvalidDataException("неподдерживаемая кривая "+c[0]);
-     approx++;
+     throw new InvalidDataException("неподдерживаемая кривая "+c[0]);
     }
    }
    path.Add(b);edges[id]=path;return path;
@@ -496,8 +511,7 @@ sealed class DwgMesh003 {
    };
    double start=angle(a[0]),end=angle(b[0]),arc=Wrap(end-start);
    if(a.Any(p=>Math.Abs(Wrap(angle(p)-start))>1e-4)||b.Any(p=>Math.Abs(Wrap(angle(p)-end))>1e-4))return false;
-   int count=strict?ArcSteps(minor,arc):Math.Max(1,(int)Math.Ceiling(Math.Abs(arc)*Math.Max(5,Math.Sqrt(minor/.12))));
-   if(!strict&&count>256)return false;
+   int count=ArcSteps(minor,arc);
    var previous=new List<V>(a);
    for(int i=1;i<count;i++){
     double t=start+arc*i/count,r=major+minor*Math.Cos(t),h=minor*Math.Sin(t);
@@ -544,7 +558,7 @@ sealed class DwgMesh003 {
    }
    if(loops.Count==0)return;
    if(type=="plane"){Tess.Fill(loops,(V)s[6],Tri);return;}
-   if(strict&&type=="sphere"){
+   if(type=="sphere"){
     V center=(V)s[5];double radius=(double)s[6];
     V normal=new V();
     foreach(var a in loops[0])normal+=a-center;
@@ -612,8 +626,7 @@ sealed class DwgMesh003 {
     Tess.Fill(paths,new V(0,0,1),(a,b,c)=>Tri(original[(int)a.Z],original[(int)b.Z],original[(int)c.Z]),true);
     return;
    }
-   if(strict)throw new InvalidDataException("неподдерживаемая поверхность "+type);
-   approx++;Tess.Fill(loops,new V(),Tri);
+   throw new InvalidDataException("неподдерживаемая поверхность "+type);
   }
  }
 
@@ -671,9 +684,11 @@ sealed class DwgMesh003 {
  readonly Dictionary<string,int> layers=new Dictionary<string,int>();
  readonly List<object> bodies=new List<object>();
  readonly List<double> data=new List<double>();
- int bad,partial,count,faces,approx;
+ int bad,partial,count,faces,approx,joins; double maxJoin;
+ int nextInstance;
  void Walk(BlockRecord block,Func<V,V> world,string inherited,HashSet<ulong> visited){
   if(visited.Count>48||!visited.Add(block.Handle))throw new InvalidDataException("Вложенность блоков");
+  int insert=++nextInstance;
   foreach(var e in block.Entities){
    if(e.IsInvisible||e.Layer!=null&&(!e.Layer.IsOn||((int)e.Layer.Flags&1)!=0))continue;
    var layer=e.Layer==null||e.Layer.Name=="0"?inherited:e.Layer.Name;
@@ -697,11 +712,17 @@ sealed class DwgMesh003 {
     cache[e.Handle]=mesh;
    }
    if(mesh==null||mesh.tags.Count==0){bad++;continue;}
+   if(mesh.joins.Count!=0){
+    V zero=world(new V());
+    foreach(var delta in mesh.joins){
+     maxJoin=Math.Max(maxJoin,Len(world(delta)-zero));joins++;
+    }
+   }
    count++;partial+=mesh.partial;approx+=mesh.approx;
    if(!layers.ContainsKey(layer))layers[layer]=0;
    layers[layer]++;
    // One range per instance, even when ten inserts share a solid handle.
-   bodies.Add(new{layer,blockName=visited.Count>1?block.Name:"",
+   bodies.Add(new{layer,insert,blockName=visited.Count>1?block.Name:"",
     handle=body.Handle.ToString("X"),start=data.Count/10,n=mesh.tags.Count,
     firstFace=faces+1,faces=mesh.faces,partial=mesh.partial,approx=mesh.approx});
    for(int i=0;i<mesh.tags.Count;i++){
@@ -736,7 +757,7 @@ sealed class DwgMesh003 {
      int u=(int)doc.Header.InsUnits;double scale=u>=0&&u<scales.Length?scales[u]:1;
      Walk(doc.ModelSpace,p=>p*scale,"0",new HashSet<ulong>());
     }
-    var json=new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=int.MaxValue}.Serialize(new{count,bad,partial,approx,faces,layers,bodies,n=data.Count/10});
+    var json=new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=int.MaxValue}.Serialize(new{count,bad,partial,approx,joins,maxJoin,faces,layers,bodies,n=data.Count/10});
     var header=Encoding.UTF8.GetBytes(json);output.Write(header.Length);output.Write(header);
     var chunk=new double[100000];
     for(int i=0;i<data.Count;i+=chunk.Length){

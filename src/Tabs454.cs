@@ -15,6 +15,7 @@ partial class Studio {
     readonly Workbench442 host442;
     readonly JavaScriptSerializer json442=new JavaScriptSerializer();
     public string File442,Loading442;
+    public bool Dark5;
     public bool Released442,First442;
     public class State442 {
         public bool home{get;set;}
@@ -108,6 +109,12 @@ window.addEventListener('keydown',e=>{
             string msg=e.TryGetWebMessageAsString();
             if(msg==null||!msg.StartsWith("tabs442:",StringComparison.Ordinal))return;
             string cmd=msg.Substring(8);
+            if(cmd=="unbind5"){File442=null;host442.Update442();return;}
+            if(cmd=="theme5:dark"||cmd=="theme5:light"){
+                Dark5=cmd=="theme5:dark";
+                if(host442.Current==this)host442.Update442();
+                return;
+            }
             if(cmd.StartsWith("state:")){
                 Info=json442.Deserialize<State442>(cmd.Substring(6));
                 host442.Update442();
@@ -134,7 +141,7 @@ partial class Workbench442:Form {
     readonly Strip442 strip;
     bool checking,closing;
     public Workbench442(){
-        Text="Грань 0.0.4"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань 0.0.5"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Size=new Size(1420,930);MinimumSize=new Size(930,678);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else WindowState=FormWindowState.Maximized;
@@ -149,9 +156,18 @@ partial class Workbench442:Form {
         FormClosing+=(s,e)=>{if(!closing){e.Cancel=true;if(!checking)BeginInvoke(new Action(()=>Close442(null)));}};
     }
     partial void Test442();
+    bool darkCaption5;
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr window,int attribute,ref int value,int size);
     public void Update442(){
         if(IsDisposed||closing)return;
-        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   Грань 0.0.4";
+        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   Грань 0.0.5";
+        bool dark=Current!=null&&Current.Dark5;
+        if(IsHandleCreated&&darkCaption5!=dark){
+            int mode=dark?1:0;
+            if(DwmSetWindowAttribute(Handle,20,ref mode,4)!=0)DwmSetWindowAttribute(Handle,19,ref mode,4);
+            darkCaption5=dark;
+        }
         strip.Invalidate();
     }
     public Studio FindFile(string path,Studio except){

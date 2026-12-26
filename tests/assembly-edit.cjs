@@ -14,7 +14,7 @@ assert.equal(pick(model,16,0),6)
 assert.equal(pick({...model,pickE:model.mm,mm:null},2,0),8)
 assert.equal(pick(model,55,0),undefined)
 const B={c:[2,3,0,0]}
-const target=Function('B','W','H','clamp',block('function target(p,r)','function handle(e)')+';return target')(B,420,297,(x,l,r)=>Math.max(l,Math.min(x,r)))
+const target=Function('B','W','H','clamp',block('function eskd5(b)','function syncStampForm5()')+block('function target(p,r)','function handle(e)')+';return target')(B,420,297,(x,l,r)=>Math.max(l,Math.min(x,r)))
 assert.deepEqual(target([30,266],21),[42,266])
 assert.deepEqual(target([310,280],21),[310,215])
 assert.deepEqual(target([200,100],20),[200,100])

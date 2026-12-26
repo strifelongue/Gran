@@ -28,7 +28,7 @@ const env={W:420,H:297,A:[25,10,385,223],legacy445:()=>false,empty420:()=>false,
 const items=Array.from({length:36},(_,i)=>({numbered003:true,text:String(i+1),id004:i,a:(i%9-4)*25,b:30*(Math.floor(i/9)-1.5)}))
 const view={x:.5,y:.5,exploded005:true,bodyNotes003:{items,f:3,k:1,c:'#ff0000',h:2.5}}
 const B={c:[2,3,0,0],v:[view]}
-const layout=new Function('B',...Object.keys(env),functions('wraps003','notes30')+'return layoutNotes003')(B,...Object.values(env))
+const layout=new Function('B',...Object.keys(env),functions('eskd5','syncStampForm5')+functions('wraps003','notes30')+'return layoutNotes003')(B,...Object.values(env))
 function check(){
  assert.equal(layout(),0)
  const notes=B.notes30
@@ -70,7 +70,7 @@ for(let edges11=1;edges11<15;edges11++){
 const mm={a:126,b:126,s:1,owner004:[0,1,2],rows:Array.from({length:120},(_,j)=>j<59?[0,240,2]:[0,240,1])}
 const e={...env,doc31:()=>({model:{W:240,H:120,mm}})}
 B.v=[{x:.5,y:.5,exploded005:true,edges11:3,bodyNotes003:{items:[{...items[0],a:0,b:0}],f:1,k:1,c:'#005739',h:3}}];B.notes30=[]
-new Function('B',...Object.keys(e),functions('wraps003','notes30')+'layoutNotes003()')(B,...Object.values(e))
+new Function('B',...Object.keys(e),functions('eskd5','syncStampForm5')+functions('wraps003','notes30')+'layoutNotes003()')(B,...Object.values(e))
 assert(B.notes30[0].y*297>181.5)
 const inherit=new Function('B',functions('style11','pending004')+'return inherited11')(B)
 const style=inherit(B.v[0],0)

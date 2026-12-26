@@ -33,7 +33,7 @@ const env={W:420,H:297,A:[25,10,385,223],legacy445:()=>false,empty420:()=>false,
  measureNote003:()=>({w:35,b:7})}
 const items=Array.from({length:10},(_,i)=>({text:'Part '+i,a:i%2?25:-25,b:i*5-24}))
 const B={c:[2,3,0,0],v:[{x:.5,y:.5,bodyNotes003:{items,f:3,k:3,c:'#ff0000',h:2.5}}]}
-const layout=new Function('B',...Object.keys(env),functions('wraps003','notes30')+'return layoutNotes003')(B,...Object.values(env))
+const layout=new Function('B',...Object.keys(env),functions('eskd5','syncStampForm5')+functions('wraps003','notes30')+'return layoutNotes003')(B,...Object.values(env))
 layout()
 assert.equal(B.notes30.length,10)
 const boxes=[[254,75,309,120]]
