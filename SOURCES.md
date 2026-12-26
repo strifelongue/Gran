@@ -59,7 +59,25 @@ python -X utf8 installer/build_setup.py --test
 
 Запустите `python tests/updates.py` для локальных проверок перехода через версии, отбрасывания предварительных выпусков, проверки адреса установщика, размера, SHA-256 и отмены. После публикации `python tests/updates.py --live` дополнительно скачивает установщик из последнего стабильного релиза для проверки и удаляет его без запуска.
 
-Для стабильного выпуска подготовьте архивы, установщик и файл SHA-256 в отдельной папке. Проверьте номер через python version.py, зафиксируйте исходники в main и поставьте тег vX.Y.Z. Команда python publish.py ПАПКА ЗАМЕТКИ.md публикует файлы через GitHub CLI и Git. Настройте удалённые репозитории github и gitverse и авторизуйтесь на обеих площадках. Параметр --only gitverse позволяет выпустить обновление независимо от доступности GitHub.
+### Публикация на двух площадках
+
+Подготовьте архивы, установщик и файл SHA-256 в отдельной папке. Проверьте номер через `python version.py`, зафиксируйте исходники в `main` и поставьте тег `vX.Y.Z`. Настройте HTTPS-репозитории `github` и `gitverse`. Для GitHub выполните `gh auth login`. Если GitHub CLI не входит в PATH, укажите полный путь к нему через `git config --local gran.githubCli "C:/путь/к/gh.exe"`.
+
+Для [входа в GitVerse через Git Credential Manager](https://gitverse.ru/docs/collaborative/authentification/git-credential-manager) выполните в репозитории следующие команды и подтвердите доступ в браузере один раз.
+
+```sh
+git config --local credential.https://gitverse.ru.provider auto
+git config --local credential.https://gitverse.ru.oauthAuthorizeEndpoint /signin/oauth/authorize
+git config --local credential.https://gitverse.ru.oauthScopes write:repository
+git config --local credential.https://gitverse.ru.useHttpPath true
+git push --dry-run gitverse main
+```
+
+В Windows Git Credential Manager использует диспетчер учётных данных. Для CI можно передать секрет `GITVERSE_TOKEN` с правом записи в репозиторий. Не добавляйте токен в файлы проекта или адрес удалённого репозитория.
+
+Запустите `python tests/publish_release.py` для локальной проверки без публикации. Команда `python publish.py ПАПКА ЗАМЕТКИ.md` выпускает версию сразу на обеих площадках. Параметры `--only gitverse` и `--only github` позволяют публиковать независимо.
+
+На GitVerse скрипт создаёт черновик, прикрепляет ZIP с установщиком и готовый портативный ZIP, проверяет размеры и открывает релиз. Затем он скачивает оба вложения без авторизации и сверяет SHA-256. Только после успешной проверки обновляется ветка `downloads`. Если передача прервётся, повторите команду с тем же комплектом и `--only gitverse`. Скрипт пропустит уже загруженные файлы и остановится при несовпадении. Ручное создание релиза через сайт скрипт не запускает.
 
 Для GitHub используется обычный стабильный выпуск с признаком Latest. На GitVerse версия, ссылки, размер и SHA-256 публикуются вместе с файлами в отдельной ветке downloads. Манифест latest.json содержит данные только о стабильном выпуске. Для восстановления архива upstream из трёх частей скачайте все части в одну папку и выполните в cmd команду copy /b имя.zip.001+имя.zip.002+имя.zip.003 имя.zip с настоящим именем архива. Проверьте SHA-256 собранного файла.
 
