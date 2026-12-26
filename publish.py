@@ -186,7 +186,13 @@ def prepare(folder, notes, tag, dest):
         if digest.hexdigest() != digests[upstream]:
             raise ValueError("Check upstream archive parts")
         return files
-    target.mkdir()
+    # A previous push may have transferred some batches but not latest.json.
+    # Never replace already-published bytes with a different build.
+    if target.exists():
+        existing = {p.name: sha(p) for p in target.iterdir()}
+    else:
+        target.mkdir()
+        existing = {}
     links = []
     for path in files:
         if path.name.endswith("-upstream.zip"):
@@ -204,6 +210,8 @@ def prepare(folder, notes, tag, dest):
         else:
             shutil.copyfile(path, target / path.name)
             links.append(path.name)
+    if any(n not in links or sha(target / n) != digest for n, digest in existing.items()):
+        raise ValueError("Conflicting files in unfinished GitVerse upload")
     body = notes.read_text("utf8").strip()
     asset = dict(name=installer, size=(folder / installer).stat().st_size,
                  digest="sha256:" + digests[installer], browser_download_url=BASE + tag + "/" + installer)
@@ -215,6 +223,21 @@ def prepare(folder, notes, tag, dest):
     index += "\n[Сборка из исходников и объединение частей upstream](https://gitverse.ru/strifelongue/Gran/content/main/SOURCES.md)\n"
     (dest / "README.md").write_text(index, "utf8")
     return files
+
+def publish_downloads(dest, tag, git, push):
+    # Each upstream part already fits the server's request limit. A combined
+    # pack of them can still trigger HTTP 413. Publish the feed last.
+    def batch(*paths):
+        git("add", "--", *paths)
+        if git("diff", "--cached", "--name-only"):
+            git("commit", "-m", tag + " · " + paths[0])
+            push()
+
+    for path in sorted((dest / tag).glob("*.zip.???")):
+        batch(tag + "/" + path.name)
+    batch(tag)
+    batch("latest.json", "README.md")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -261,10 +284,8 @@ def main():
             archives = (setup, portable)
             if any(p.stat().st_size > 100_000_000 for p in archives):
                 raise ValueError("GitVerse attachment exceeds 100 MB")
-            git("add", "latest.json", "README.md", tag)
-            changed = git("diff", "--cached", "--name-only")
-            if changed:
-                git("-c", "user.name="+run("git", "config", "user.name"), "-c", "user.email="+run("git", "config", "user.email"), "commit", "-m", tag)
+            for key in ("user.name", "user.email"):
+                git("config", key, run("git", "config", key))
             verse_git(token, "push", url, "main", "refs/tags/"+tag)
             file_base = BASE + tag + "/Gran-" + tag[1:] + "-"
             body = ("Во вложениях выберите Setup-x64 для установки или windows-x64 для запуска из папки. "
@@ -273,8 +294,7 @@ def main():
                     "[SHA-256 установщика EXE и портативного ZIP](" + file_base + "SHA256.txt)")
             verse_release(token, tag, body, archives)
             # Advance auto-update only after both published files are verified.
-            if changed:
-                verse_git(token, "push", url, "downloads", cwd=dest)
+            publish_downloads(dest, tag, git, lambda: verse_git(token, "push", url, "downloads", cwd=dest))
         if args.only != "gitverse":
             run("git", "push", "github", "main", "refs/tags/"+tag)
             print(run(gh, "release", "create", tag, *files, "--repo", REPO, "--verify-tag",

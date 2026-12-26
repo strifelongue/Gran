@@ -116,6 +116,34 @@ class GitVerseTests(unittest.TestCase):
             self.assertTrue(kw["headers"]["Content-Type"].startswith("multipart/form-data;"))
             conn.close.assert_called_once()
 
+    def test_batch_resume_and_feed_last(self):
+        def git(*args):
+            return p.run("git", *args, cwd=self.root)
+        git("init", "-q", "-b", "downloads")
+        git("config", "user.name", "Gran Test")
+        git("config", "user.email", "test@example.invalid")
+        git("config", "commit.gpgsign", "false")
+        tag = "v1.0.0"
+        target = self.root / tag
+        target.mkdir()
+        for i in range(1, 4):
+            (target / f"upstream.zip.{i:03d}").write_bytes(bytes([i]))
+        (target / "installer.exe").write_bytes(b"test")
+        for name in ("latest.json", "README.md"):
+            (self.root / name).write_bytes(b"new")
+        batches = []
+        def push():
+            batches.append(git("show", "--format=", "--name-only", "HEAD").splitlines())
+            if len(batches) == 2:
+                raise TimeoutError()
+        with self.assertRaises(TimeoutError):
+            p.publish_downloads(self.root, tag, git, push)
+        self.assertNotIn("latest.json", git("ls-tree", "-r", "--name-only", "HEAD"))
+        for _ in range(2):
+            p.publish_downloads(self.root, tag, git, push)
+        self.assertEqual(batches, [[tag + f"/upstream.zip.{i:03d}"] for i in range(1, 4)]
+                         + [[tag + "/installer.exe"], ["README.md", "latest.json"]])
+
 
 if __name__ == "__main__":
     unittest.main()
