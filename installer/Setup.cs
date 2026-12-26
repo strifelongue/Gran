@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Грань")]
 [assembly: AssemblyProduct("Грань")]
-[assembly: AssemblyVersion("0.0.6.0")]
+[assembly: AssemblyVersion("0.0.61.0")]
 
 namespace GranSetup {
 sealed class Wizard {

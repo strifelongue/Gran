@@ -16,7 +16,7 @@ const api=Function('B','list36','at36','keep36','touch29','draw29',
  block('let prefs37=read37()','const keys37=')+
  block('function reorder5(','function move36(')+
  block('function alignment5(','function setVertical6(')+
- 'return {coverStyles6,normalizeSheet5,form5,frameRight5,stampHeight5,newStamp5,read37,set37,value37,alignment5,vertical6,reorder5,index:()=>at36,save:()=>JSON.stringify(prefs37)}'
+ 'return {authorLayout7,coverStyles6,normalizeSheet5,form5,frameRight5,stampHeight5,newStamp5,read37,set37,value37,alignment5,vertical6,reorder5,index:()=>at36,save:()=>JSON.stringify(prefs37)}'
 )(mech,list,1,()=>{},()=>{},()=>{})
 for(const style of [0,1,2,3,4])for(const orientation of [0,1]){
  const c=[2,4,orientation,style]
@@ -86,6 +86,26 @@ assert.ok(opts.options[5].hidden&&!opts.options[2].hidden)
 assert.equal(opts.options[1].textContent,'Авторский · СПДС')
 for(const size of [0,1,2,3,4])for(const orientation of [0,1]){
  assert.deepEqual(api.normalizeSheet5([1,size,orientation,5]),[1,size,orientation,5])
- assert.deepEqual(api.normalizeSheet5([1,size,orientation,1]),[1,3,orientation,1])
+ assert.deepEqual(api.normalizeSheet5([1,size,orientation,1]),[1,size,orientation,1])
  assert.deepEqual(api.normalizeSheet5([2,size,orientation,5]),[2,size,orientation,1])
+}
+
+const setup=Function(block('function setup445(b)','function addOnTitle445()')+'return setup445')()
+const prior={cover445:true,c:[1,4,1,1]}
+setup(prior)
+assert.equal(prior.c[1],3)
+prior.c[1]=4
+setup(prior)
+assert.equal(prior.c[1],4)
+const params=Function('$','window',block('function params29(id,C)',"params29('a29',[")+'return params29')
+const sizes=[[841,1189],[594,841],[420,594],[297,420],[210,297]]
+for(const size of sizes.keys())for(const portrait of [0,1]){
+ const controls=Array.from({length:4},()=>({options:Array.from({length:6},()=>({}))}))
+ const cfg=[1,size,portrait,1]
+ assert.deepEqual(params(id=>controls[+id.at(-1)],api)('b29',cfg),cfg)
+ assert.equal(controls[1].hidden,false)
+ const [W,H]=portrait?sizes[size]:sizes[size].slice().reverse()
+ const {area:[x,y,w,h]}=api.authorLayout7(W,H,portrait)
+ assert(x>0&&y>0&&w>0&&h>0&&x+w<W&&y+h<H)
+ if(size===3)assert.deepEqual([x,y,w,h],portrait?[13,169,271,222]:[196,33,216,237])
 }

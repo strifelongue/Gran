@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Грань — Аксонометрия")]
 [assembly: AssemblyProduct("Грань")]
-[assembly: AssemblyVersion("0.0.6.0")]
+[assembly: AssemblyVersion("0.0.61.0")]
 class Boot {
     public static bool test;
     public static string root, assets;
@@ -64,7 +64,7 @@ partial class Studio:Form {
     const string home="https://gran.example/gran.html";
     public Studio(Workbench442 parent=null){
         host442=parent;
-        Text="Грань   /   Аксонометрия     0.0.6"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань   /   Аксонометрия     0.0.61"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Width=1420; Height=900; MinimumSize=new Size(930,640);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else if(parent==null)WindowState=FormWindowState.Maximized;

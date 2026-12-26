@@ -2,7 +2,7 @@
 
 **Грань** — бесплатный редактор чертежей для Windows 10 и 11 x64. Выберите ракурс сборки, расставьте размеры и позиции, оформите спецификацию и выпустите альбом в PDF. Проекты остаются на вашем компьютере.
 
-## Скачать Грань 0.0.6
+## Скачать Грань 0.0.61
 
 | Windows x64 | GitHub | GitVerse |
 | --- | --- | --- |
@@ -40,7 +40,7 @@
 
 [![Учебный механизм К-01 в тёмной теме. На листе ЕСКД показаны обозначения шероховатости, базы и допуска](brand/parts.png)](brand/parts.png)
 
-**К-01** — учебный кривошипно-шатунный механизм. Откройте [готовый альбом](examples/K-01.gran) или [модель OBJ](examples/K-01.obj) из папки examples. В версии 0.0.6 можно открыть этот альбом и изменить оформление. Значения допусков условные.
+**К-01** — учебный кривошипно-шатунный механизм. Откройте [готовый альбом](examples/K-01.gran) или [модель OBJ](examples/K-01.obj) из папки examples. В версии 0.0.61 можно открыть этот альбом и изменить оформление. Значения допусков условные.
 
 ## Взрыв-схема
 
@@ -54,7 +54,7 @@
 
 ## Титул для проекта или презентации
 
-В группе **Лист** выберите **Титул**, затем нужное оформление. Прежняя обложка теперь называется **Авторский**. Её макет А3 сохранён и в ранее созданных проектах.
+В группе **Лист** выберите **Титул**, затем нужное оформление. Прежняя обложка теперь называется **Авторский**. Для всех титулов доступны форматы А0–А4 и обе ориентации. Старые презентационные обложки открываются на А3, затем формат можно изменить.
 
 | Титульный лист | Какой вариант выбрать |
 | :---: | :--- |
@@ -162,9 +162,9 @@
 
 [Сообщить об ошибке или помочь проекту](CONTRIBUTING.md)　 · 　[GPL-3.0-only](LICENSE)　 · 　[Разрешение для WebView2](WEBVIEW2-EXCEPTION.txt)　 · 　[Сторонние компоненты](THIRD-PARTY-NOTICES.txt)
 
-[gh-exe]: https://github.com/strifelongue/Gran/releases/download/v0.0.6/Gran-0.0.6-Setup-x64.exe
-[gh-zip]: https://github.com/strifelongue/Gran/releases/download/v0.0.6/Gran-0.0.6-windows-x64.zip
-[gh-sum]: https://github.com/strifelongue/Gran/releases/download/v0.0.6/Gran-0.0.6-SHA256.txt
-[gv-exe]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.0.6/Gran-0.0.6-Setup-x64.exe
-[gv-zip]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.0.6/Gran-0.0.6-windows-x64.zip
-[gv-sum]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.0.6/Gran-0.0.6-SHA256.txt
+[gh-exe]: https://github.com/strifelongue/Gran/releases/download/v0.0.61/Gran-0.0.61-Setup-x64.exe
+[gh-zip]: https://github.com/strifelongue/Gran/releases/download/v0.0.61/Gran-0.0.61-windows-x64.zip
+[gh-sum]: https://github.com/strifelongue/Gran/releases/download/v0.0.61/Gran-0.0.61-SHA256.txt
+[gv-exe]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.0.61/Gran-0.0.61-Setup-x64.exe
+[gv-zip]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.0.61/Gran-0.0.61-windows-x64.zip
+[gv-sum]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.0.61/Gran-0.0.61-SHA256.txt
