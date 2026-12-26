@@ -15,8 +15,8 @@ const api=Function('B','list36','at36','keep36','touch29','draw29',
  block('function eskd5(b)','function syncStampForm5()')+
  block('let prefs37=read37()','const keys37=')+
  block('function reorder5(','function move36(')+
- block('function alignment5(','function setAlignment5(')+
- 'return {normalizeSheet5,form5,frameRight5,stampHeight5,newStamp5,read37,set37,value37,alignment5,reorder5,index:()=>at36,save:()=>JSON.stringify(prefs37)}'
+ block('function alignment5(','function setVertical6(')+
+ 'return {coverStyles6,normalizeSheet5,form5,frameRight5,stampHeight5,newStamp5,read37,set37,value37,alignment5,vertical6,reorder5,index:()=>at36,save:()=>JSON.stringify(prefs37)}'
 )(mech,list,1,()=>{},()=>{},()=>{})
 for(const style of [0,1,2,3,4])for(const orientation of [0,1]){
  const c=[2,4,orientation,style]
@@ -46,6 +46,8 @@ assert.equal(api.value37('num',api.index()),2)
 assert.equal(api.alignment5({numbered003:true}),1)
 assert.equal(api.alignment5({}),0)
 assert.equal(api.alignment5({align5:2}),2)
+assert.equal(api.vertical6({}),0)
+assert.equal(api.vertical6({vertical6:1}),1)
 // Exercise the ribbon with a minimal select, including sheet and family changes.
 const picker={dataset:{},replaceChildren(...items){this.options=items},
  get selectedOptions(){return this.options.filter(o=>o.value===this.value)}}
@@ -72,3 +74,18 @@ for(const c of [[1,3,0,3],[2,3,0,2],[0,3,0,1]]){
 }
 assert.equal(edits,2)
 console.log('OK forms, A4 orientation, tab moves, local and shared stamp fields, text alignment')
+
+const opts={options:Array.from({length:6},()=>({})),selectedIndex:1}
+api.coverStyles6(opts,true)
+assert.equal(opts.options[1].textContent,'Авторский')
+assert.ok(opts.options[2].hidden&&!opts.options[5].hidden)
+opts.selectedIndex=5
+api.coverStyles6(opts,false)
+assert.equal(opts.selectedIndex,1)
+assert.ok(opts.options[5].hidden&&!opts.options[2].hidden)
+assert.equal(opts.options[1].textContent,'Авторский · СПДС')
+for(const size of [0,1,2,3,4])for(const orientation of [0,1]){
+ assert.deepEqual(api.normalizeSheet5([1,size,orientation,5]),[1,size,orientation,5])
+ assert.deepEqual(api.normalizeSheet5([1,size,orientation,1]),[1,3,orientation,1])
+ assert.deepEqual(api.normalizeSheet5([2,size,orientation,5]),[2,size,orientation,1])
+}

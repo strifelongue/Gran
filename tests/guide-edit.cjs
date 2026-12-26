@@ -54,4 +54,23 @@ for(const yaw of [32,68,130,-50]){
   assert(Math.hypot(z.dx-r.dx,z.dy-r.dy)>50)
  }
 }
-console.log('Guide rebinding, spacing, axis override, circular and square fills, and rail brackets OK')
+const {repeats6,trailsE}=Function(h.slice(h.indexOf('function guidePointE('),h.indexOf('async function renderExplosionE('))+'return {repeats6,trailsE}')()
+const panel={scale:1,parts:[],names:[],linksE:[]}
+for(let i=0;i<20;i++){
+ const x=(i%2)*100,y=Math.floor(i/2)*50
+ panel.parts.push({id:i,layer:i%2,box:[x,y,x+10,y+10]})
+ panel.names.push((i%2?'Rail':'Tile')+'.'+String(i).padStart(3,'0'))
+ if(i%2)panel.linksE.push([[i-1,0,0],[i,0,0]])
+}
+panel.repeats6=repeats6(panel)
+assert.equal(panel.repeats6.length,8)
+const count=()=>trailsE(panel,{s:1,a:126,b:126,rows:[]}).length
+const all=count()
+panel.sparse6=true
+const reduced=count()
+assert(reduced>0&&reduced<all)
+panel.linksE.push([[1,0,0],[18,0,0]])
+assert(count()>reduced)
+panel.sparse6=false
+assert(count()>all)
+console.log('Guide rebinding, repeated guides, spacing, axis override, circular and square fills, and rail brackets OK')

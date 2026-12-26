@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Грань — Аксонометрия")]
 [assembly: AssemblyProduct("Грань")]
-[assembly: AssemblyVersion("0.0.5.0")]
+[assembly: AssemblyVersion("0.0.6.0")]
 class Boot {
     public static bool test;
     public static string root, assets;
@@ -64,7 +64,7 @@ partial class Studio:Form {
     const string home="https://gran.example/gran.html";
     public Studio(Workbench442 parent=null){
         host442=parent;
-        Text="Грань   /   Аксонометрия     0.0.5"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань   /   Аксонометрия     0.0.6"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Width=1420; Height=900; MinimumSize=new Size(930,640);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else if(parent==null)WindowState=FormWindowState.Maximized;
@@ -300,6 +300,8 @@ partial class Studio:Form {
 public sealed class Import56 {
  MemoryStream buf;
  System.Diagnostics.Process child;
+ volatile int geometryPercent6;
+ public int GeometryPercent6(){return geometryPercent6;}
  Task<System.Collections.Generic.List<byte[]>> job;
 
  public void Reset56(){
@@ -431,6 +433,13 @@ public sealed class Import56 {
   };
 
   var p=child=System.Diagnostics.Process.Start(si);
+  geometryPercent6=0;
+  p.ErrorDataReceived+=(sender,e)=>{
+   int value;
+   if(child==p&&e.Data!=null&&e.Data.StartsWith("GRAN_PCT ",StringComparison.Ordinal)
+      &&int.TryParse(e.Data.Substring(9),out value)&&value>geometryPercent6&&value<=90)
+    geometryPercent6=value;
+  };
   var b=buf;
   buf=null;
 

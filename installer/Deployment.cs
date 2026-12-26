@@ -17,7 +17,7 @@ internal sealed class Deployment {
     const string Classes=@"Software\Classes\", Ext=Classes+".gran", Project=Classes+ProgId;
     const string Cap=@"Software\GranStudio\Capabilities", Registered=@"Software\RegisteredApplications";
     const string State="Gran.install";
-    internal const string Release="0.0.5";
+    internal const string Release="0.0.6";
     internal static readonly string DefaultFolder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Gran");
     internal static readonly Assembly Assembly=typeof(Deployment).Assembly;
     internal static string Hash(string path){

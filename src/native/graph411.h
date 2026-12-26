@@ -153,7 +153,30 @@ void assemble(Job& job){
  }
  if(skin.empty()||lines.empty())throw runtime_error("silhouette");
  job.stage=7;vector<Tri>().swap(job.T);vector<Box>().swap(job.B);vector<Node>().swap(job.nodes);
- Graph g(job);for(auto p:lines)g.add(p);g.compute();
+ // Weld only endpoints connected by a micro-segment in the fill graph.
+ // Keep the original linework intact for dimensions, snapping and export.
+ Graph g(job);
+ {
+  unordered_map<Key,Key> parent;
+  auto key=[](double x,double y){return Graph::key(int(floor(x*1e5+.5)),int(floor(y*1e5+.5)));};
+  auto root=[&](Key id){
+   auto p=parent.find(id);
+   while(p!=parent.end()){id=p->second;p=parent.find(id);}
+   return id;
+  };
+  for(auto p:lines)if(abs(p.x-p.u)<.0005&&abs(p.y-p.v)<.0005){
+   auto a=root(key(p.x,p.y)),b=root(key(p.u,p.v));
+   if(a!=b)parent[b]=a;
+  }
+  auto weld=[&](double& x,double& y){
+   auto id=root(key(x,y));x=Id(id>>32)/1e5;y=Id(id)/1e5;
+  };
+  for(auto p:lines){
+   if(!parent.empty()){weld(p.x,p.y);weld(p.u,p.v);}
+   g.add(p);
+  }
+ }
+ g.compute();
  auto& out=job.packed;
  out={ceil((r-x)*scale)+28,ceil((b-y)*scale)+28,double(lines.size()),double(skin.size()),double(g.rings.size()),double(job.culled.load())};
  for(auto p:lines)out.insert(out.end(),{p.x,p.y,p.u,p.v});

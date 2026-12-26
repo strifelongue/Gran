@@ -107,7 +107,7 @@ def assets():
     shutil.copytree('licenses', dist/'licenses', dirs_exist_ok=True)
     for folder in ('brand','examples'):
         (dist/folder).mkdir(exist_ok=True)
-    for picture in ('banner.png','start.png','editor.png','sheet.png','installer.png','parts.png','import.png','exploded.png'):
+    for picture in ('banner.png','start.png','editor.png','sheet.png','installer.png','parts.png','import.png','exploded.png','automatic.png','title-spds.png'):
         shutil.copyfile(Path('brand')/picture,dist/'brand'/picture)
     shutil.copyfile('brand/README.md',dist/'brand/README.md')
     for demo in ('examples/K-01.obj','examples/K-01.gran'):

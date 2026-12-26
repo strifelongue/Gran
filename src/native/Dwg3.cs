@@ -14,6 +14,26 @@ using ACadSharp.IO;
 using V=CSMath.XYZ;
 
 sealed class DwgMesh003 {
+ static int lastPercent;
+ static void Report(int percent){
+  if(percent<=lastPercent)return;
+  lastPercent=percent;
+  Console.Error.WriteLine("GRAN_PCT "+percent);
+ }
+ long processed,totalBodies;
+ long BodyCount(BlockRecord block,HashSet<ulong> visited){
+  if(visited.Count>48||!visited.Add(block.Handle))throw new InvalidDataException("Вложенность блоков");
+  long n=0;
+  foreach(var e in block.Entities){
+   if(e.IsInvisible||e.Layer!=null&&(!e.Layer.IsOn||((int)e.Layer.Flags&1)!=0))continue;
+   var ins=e as Insert;
+   if(ins!=null&&ins.Block!=null){
+    long copies=(long)Math.Max(1,(int)ins.RowCount)*Math.Max(1,(int)ins.ColumnCount);
+    n=checked(n+copies*BodyCount(ins.Block,visited));
+   }else if(e is Solid3D||e is CadBody)n++;
+  }
+  visited.Remove(block.Handle);return n;
+ }
  const double tau=Math.PI*2;
  static double Dot(V a,V b){return a.X*b.X+a.Y*b.Y+a.Z*b.Z;}
  static double Len(V a){return Math.Sqrt(Dot(a,a));}
@@ -88,11 +108,100 @@ sealed class DwgMesh003 {
    for(int i=0;i<joins.Count;i++){
     var delta=joins[i];joins[i]=x*delta.X+y*delta.Y+z*delta.Z;
    }
+   if(CappedShank()){
+    openings.Clear();
+    var surfaces=records.Where(rec=>rec[0] as string=="face").Select(rec=>Ref(rec[8])).ToArray();
+    int face=Enumerable.Range(0,surfaces.Length).Where(i=>surfaces[i][0] as string=="cone").OrderByDescending(i=>Len((V)surfaces[i][7])).First();
+    var shaft=surfaces[face];var center=(V)shaft[5];var axis=Unit((V)shaft[6]);
+    var u=(V)shaft[7];var v=V.Cross(axis,u);
+    double lo=double.PositiveInfinity,hi=double.NegativeInfinity;
+    bool round=true;
+    for(int j=0;j<tags.Count;j++)if(tags[j]==face+1)for(int k=0;k<3;k++){
+     var diff=points[j*3+k]-center;
+     double h=Dot(diff,axis);
+     lo=Math.Min(lo,h);hi=Math.Max(hi,h);
+     if(Math.Abs(Len(diff-axis*h)-Len(u))>precision)round=false;
+    }
+    if(round&&hi>lo)foreach(double h in new[]{lo,hi}){
+     var c=center+axis*h;openings.Add(new[]{c,c+u,c+v});
+    }
+   }
+   foreach(var ring in openings){
+    for(int j=0;j<ring.Length;j++){
+     var a=ring[j];ring[j]=origin+x*a.X+y*a.Y+z*a.Z;
+    }
+   }
    for(int i=0;i<points.Count;i++){
     var p=points[i];p=origin+x*p.X+y*p.Y+z*p.Z;
     if(!(Len(p)<1e15))throw new InvalidDataException();
     points[i]=p;
    }
+  }
+  // Store centre and two rim points. This preserves orientation through
+  // nested inserts and lets us reject non-circular scaled instances.
+  readonly List<V[]> openings=new List<V[]>();
+  void PlaneOpenings(List<List<V>> loops,V normal){
+   if(loops.Count<2)return;
+   var outer=loops.OrderByDescending(path=>{
+    var a=path[0];double area=0;
+    for(int i=2;i<path.Count;i++)area+=Dot(V.Cross(path[i-1]-a,path[i]-a),normal);
+    return Math.Abs(area);
+   }).First();
+   foreach(var path in loops){
+    int n=path.Count;
+    if(n<10||path==outer)continue;
+    V p=path[0],u=path[n/3]-p,v=path[2*n/3]-p,w=V.Cross(u,v);
+    if(Len(w)<1e-10)continue;
+    V c=p+(V.Cross(v,w)*Dot(u,u)+V.Cross(w,u)*Dot(v,v))/(2*Dot(w,w));
+    double r=Len(p-c);
+    if(!(r>precision)||path.Any(q=>Math.Abs(Len(q-c)-r)>Math.Max(1e-6,r*1e-6)))continue;
+    double turn=0;
+    for(int i=0;i<n;i++){
+     V a=path[i]-c,b=path[(i+1)%n]-c;
+     turn+=Math.Atan2(Dot(normal,V.Cross(a,b)),Dot(a,b));
+    }
+    if(Math.Abs(Math.Abs(turn)-tau)<1e-5)openings.Add(new[]{c,p,c+V.Cross(normal,p-c)});
+   }
+  }
+  public List<double[]> Features(Func<V,V> world){
+   var result=new List<double[]>();
+   Action<V,V,V> add=(center,a,b)=>{
+    var c=world(center);var u=world(a)-c;var v=world(b)-c;
+    double r=Len(u);
+    if(!(r>1e-8)||Math.Abs(Len(v)-r)>r*1e-6||Math.Abs(Dot(u,v))>r*r*1e-6)return;
+    var normal=Unit(V.Cross(u,v));
+    result.Add(new[]{c.X,c.Y,c.Z,normal.X,normal.Y,normal.Z,2*r});
+   };
+   foreach(var q in openings)add(q[0],q[1],q[2]);
+   return result;
+  }
+  // A separate turned fastener inside a plate insert must not add another
+  // plate to the parts list. Recognise the paired caps, shank and recess,
+  // without guessing a product code or a nominal stock length.
+  public bool CappedShank(){
+   if(faces!=12||partial!=0)return false;
+   var f=records.Where(rec=>rec[0] as string=="face").Select(rec=>Ref(rec[8])).ToArray();
+   if(f.Count(a=>a[0] as string=="plane")!=4||f.Count(a=>a[0] as string=="torus")!=4)return false;
+   var shank=f.Where(a=>a[0] as string=="cone").ToArray();
+   if(shank.Length!=4)return false;
+   var radii=shank.Select(a=>Len((V)a[7])).OrderBy(v=>v).ToArray();
+   if(radii[1]>=radii[2]*.8||radii[1]-radii[0]>precision||radii[3]-radii[2]>precision)return false;
+   V o=(V)shank[0][5],axis=Unit((V)shank[0][6]);
+   return f.All(a=>Len(V.Cross(axis,(V)a[6]))<1e-6&&
+    (a[0] as string=="plane"||Len(V.Cross(axis,(V)a[5]-o))<precision));
+  }
+  // Both halves of a turned cap share a torus centre. Emit explicit face
+  // groups, excluding the planar underside, cylindrical shank and recess.
+  public int[] CapGroups(int offset){
+   var f=records.Where(rec=>rec[0] as string=="face").Select(rec=>Ref(rec[8])).ToArray();
+   var groups=new int[f.Length];
+   for(int i=0;i<f.Length;i++)if(f[i][0] as string=="torus"){
+    groups[i]=offset+i+1;
+    for(int j=0;j<i;j++)if(groups[j]!=0&&Len((V)f[i][5]-(V)f[j][5])<precision){
+     groups[i]=groups[j];break;
+    }
+   }
+   return groups;
   }
   // SAT stores topology as pointers, while the binary reader above uses
   // typed records. Normalize the fields needed by Edge and Face only.
@@ -333,6 +442,7 @@ sealed class DwgMesh003 {
    // Associate each face with its own body's placement. Shell records
    // link to the first face after the optional subshell pointer.
    strict=true;precision=.002/unit;
+   satFaces=records.Count(a=>a!=null&&a[0] as string=="face");Report(15);
    var used=new HashSet<int>();
    foreach(var b in records)if(b!=null&&b[0] as string=="body"){
     satBodies++;
@@ -350,12 +460,14 @@ sealed class DwgMesh003 {
    for(int i=0;i<records.Count;i++)if(records[i]!=null&&records[i][0] as string=="face"&&!used.Contains(i))
     SatPart(new List<int>{i},-1,unit,"Поверхности",i);
   }
+  int satFaces;
   void SatPart(List<int> list,int tr,double unit,string layer,int handle){
    int start=tags.Count,first=faces+1;
    var matrix=tr<0?null:records[tr];
    if(tr>=0&&(matrix==null||matrix[0] as string!="transform"))throw new InvalidDataException("Размещение тела SAT");
    foreach(int i in list){
     var rec=records[i];int old=tags.Count;faces++;
+    Report(15+(int)(60L*(faces-1)/Math.Max(1,satFaces)));
     try{
      var surface=Ref(rec[8]);
      if((int)rec[5]<0&&surface[0] as string=="sphere")Sphere((V)surface[5],(double)surface[6]);
@@ -428,6 +540,45 @@ sealed class DwgMesh003 {
     }
     return b[degree]/ws[degree];
    };
+  }
+  // Some ASM exporters mark a shared knife edge as illegal_geometry and
+  // put its vertices midway between two planar trims. Each coedge has its
+  // own plane. Recover that trim only when both adjacent lines corroborate
+  // its endpoints; a face-specific edge must never enter the shared cache.
+  public int planeTrims;
+  bool Knife(object[] e){
+   return !strict&&e.Length>11&&e[11] as string=="knife"&&(int)e[1]>=0&&Ref(e[1])[0] as string=="illegal_geometry";
+  }
+  V LineEnd(object[] co,bool end){
+   var edge=Ref(co[7]);var c=Ref(edge[9]);
+   if(c[0] as string!="straight")throw new InvalidDataException("смежная кривая");
+   double t=(double)edge[end!=(bool)co[8]?7:5];
+   return (V)c[5]+(V)c[6]*((bool)edge[10]?-t:t);
+  }
+  List<V> KnifeTrim(object[] co,object[] plane){
+   var edge=Ref(co[7]);var c=Ref(edge[9]);
+   var mate=Ref(co[6]);var other=Ref(Ref(Ref(mate[9])[6])[8]);
+   if(other[0] as string!="plane"||c[0] as string!="intcurve"||c[7] as string!="exact_int_cur")
+    throw new InvalidDataException("неоднозначный контур");
+   V origin=(V)plane[5],normal=Unit((V)plane[6]),second=(V)other[5];
+   if((int)mate[7]!=(int)co[7]||Math.Abs(Dot(normal,Unit((V)other[6])))<1-1e-10)throw new InvalidDataException("непараллельные плоскости");
+   Func<V,V> project=p=>p-normal*Dot(p-origin,normal);
+   var curve=Spline(c);
+   double t=(double)edge[5],u=(double)edge[7];
+   if((bool)edge[10]!=(bool)c[5]){t=-t;u=-u;}
+   var a=project(curve(t));var b=project(curve(u));
+   bool back=(bool)co[8];
+   if(Len((back?b:a)-LineEnd(Ref(co[5]),true))>precision||Len((back?a:b)-LineEnd(Ref(co[4]),false))>precision)
+    throw new InvalidDataException("стык контура");
+   for(int j=0;j<=16;j++){
+    var q=curve(t+(u-t)*j/16);
+    if(Math.Min(Math.Abs(Dot(q-origin,normal)),Math.Abs(Dot(q-second,normal)))>precision)
+     throw new InvalidDataException("кривая вне плоскости");
+   }
+   var result=new List<V>{a};
+   Curve(result,x=>project(curve(x)),t,u,0);
+   result.Add(b);planeTrims++;
+   return result;
   }
   List<V> Edge(int id){
    List<V> path;if(edges.TryGetValue(id,out path))return path;
@@ -521,6 +672,46 @@ sealed class DwgMesh003 {
    }
    Band(previous,b,true);return true;
   }
+  // Split toroidal caps have two circular rims and two meridians. A
+  // triangulation of the boundary alone cuts straight across the dome.
+  bool TorusPatch(object[] s,List<List<V>> arcs){
+   V o=(V)s[5],z=Unit((V)s[6]);
+   double major=(double)s[7],minor=Math.Abs((double)s[8]);
+   Func<V,V> radial=p=>p-o-z*Dot(p-o,z);
+   Func<V,double> angle=p=>Math.Atan2(Dot(p-o,z),Len(radial(p))-major);
+   foreach(var arc in arcs)foreach(var p in arc){
+    double h=Dot(p-o,z),r=Len(radial(p));
+    if(r<=precision||Math.Abs(Math.Sqrt((r-major)*(r-major)+h*h)-minor)>precision)return false;
+   }
+   var rims=arcs.Where(a=>a.All(p=>Math.Abs(Dot(p-a[0],z))<precision)).ToList();
+   var sides=arcs.Except(rims).Select(a=>new List<V>(a)).ToList();
+   if(rims.Count!=2||sides.Count!=2)return false;
+   var top=rims[0];var bottom=new List<V>(rims[1]);
+   if(Len(top[0]-sides[0][0])>precision&&Len(top[0]-sides[0].Last())>precision)sides.Reverse();
+   var left=sides[0];var right=sides[1];
+   if(Len(top[0]-left[0])>precision)left.Reverse();
+   if(Len(top.Last()-right[0])>precision)right.Reverse();
+   if(Len(bottom[0]-left.Last())>precision)bottom.Reverse();
+   if(left.Count!=right.Count||Len(top[0]-left[0])>precision||Len(top.Last()-right[0])>precision||
+      Len(bottom[0]-left.Last())>precision||Len(bottom.Last()-right.Last())>precision)return false;
+   foreach(var arc in sides)if(arc.Any(p=>Len(Unit(radial(p))-Unit(radial(arc[0])))>1e-5))return false;
+   if((long)top.Count*left.Count>2000000)return false;
+   var rays=top.Select(p=>Unit(radial(p))).ToArray();
+   if(bottom.Any(p=>Math.Abs(Wrap(angle(p)-angle(bottom[0])))>1e-5))return false;
+   if(top.Any(p=>Math.Abs(Wrap(angle(p)-angle(top[0])))>1e-5))return false;
+   for(int j=0;j<left.Count;j++)if(Math.Abs(Wrap(angle(left[j])-angle(right[j])))>.01)return false;
+   var previous=new List<V>(top);
+   for(int j=1;j<left.Count-1;j++){
+    var row=new List<V>();double start=angle(left[j]),delta=Wrap(angle(right[j])-start);
+    for(int i=0;i<rays.Length;i++){
+     double t=start+delta*i/(rays.Length-1);
+     row.Add(o+z*(minor*Math.Sin(t))+rays[i]*(major+minor*Math.Cos(t)));
+    }
+    row[0]=left[j];row[row.Count-1]=right[j];
+    Band(previous,row,false);previous=row;
+   }
+   Band(previous,bottom,false);return true;
+  }
   void Face(object[] face){
    var s=Ref(face[8]);var type=s[0] as string;
    var loops=new List<List<V>>();var arcs=new List<List<V>>();int steps=0;
@@ -528,13 +719,60 @@ sealed class DwgMesh003 {
     var path=new List<V>();int first=(int)records[i][5],next=first;
     do{
      if(++steps>records.Count)throw new InvalidDataException("cycle");
-     var co=records[next];var part=Edge((int)co[7]);
+     var co=records[next];var edge=Ref(co[7]);
+     var part=type=="plane"&&Knife(edge)?KnifeTrim(co,s):Edge((int)co[7]);
+     if(type=="plane"&&!strict&&Knife(Ref(Ref(co[5])[7]))){
+      // This coedge follows the repaired trim. Use its own line parameter,
+      // not the off-plane shared vertex; leave all other points unchanged.
+      part=new List<V>(part);
+      part[(bool)co[8]?part.Count-1:0]=LineEnd(co,false);
+     }
      if(part.Count>2)arcs.Add(part);
      if((bool)co[8])for(int j=part.Count-1;j>0;j--)path.Add(part[j]);
      else for(int j=0;j<part.Count-1;j++)path.Add(part[j]);
      next=(int)co[4];
     }while(next!=first);
     if(path.Count>0)loops.Add(path);
+   }
+   // An extruded spline and a two-section translated loft are ruled
+   // surfaces. Use the same sampled edges as their neighbouring faces.
+   if(type=="spline"&&s.Length>12&&loops.Count==1&&steps==4&&arcs.Count==2&&
+      (s[7] as string=="cyl_spl_sur"||s[7] as string=="skin_spl_sur"&&(int)s[12]==2)){
+    var a=arcs[0];var b=new List<V>(arcs[1]);
+    if(a.Count!=b.Count)throw new InvalidDataException("разбиение сплайна");
+    if(Len(a[0]-b.Last())<Len(a[0]-b[0]))b.Reverse();
+    var delta=b[0]-a[0];
+    if(Len(delta)<precision)throw new InvalidDataException("нулевая образующая");
+    // Confirm the two side edges really connect opposite ends. Check the
+    // support's own extrusion direction or its translated ellipse sections.
+    var sides=new List<V>();int first=(int)Ref(face[5])[5],next=first;
+    do{
+     var co=records[next];var part=Edge((int)co[7]);
+     if(part.Count==2)sides.Add(part[1]-part[0]);
+     next=(int)co[4];
+    }while(next!=first);
+    if(sides.Count!=2||sides.Any(v=>Math.Min(Len(v-delta),Len(v+delta))>precision))
+     throw new InvalidDataException("боковые рёбра сплайна");
+    if(s[7] as string=="skin_spl_sur"){
+     var ellipses=Enumerable.Range(0,s.Length).Where(i=>s[i] as string=="ellipse").ToArray();
+     if(ellipses.Length!=2)throw new InvalidDataException("сечения сплайна");
+     int left=ellipses[0],right=ellipses[1];
+     V offset=(V)s[left+1]-(V)s[right+1];
+     if(Math.Min(Len(offset-delta),Len(offset+delta))>precision||
+        Len((V)s[left+2]-(V)s[right+2])>1e-9||Len((V)s[left+3]-(V)s[right+3])>precision||
+        Math.Abs((double)s[left+4]-(double)s[right+4])>1e-10)
+      throw new InvalidDataException("поворот сечений");
+    }else{
+     int end=Array.FindIndex(s,9,z=>z as string=="}");
+     if(end<0||!(s[end+5] is V)||Len(V.Cross(Unit((V)s[end+5]),Unit(delta)))>1e-8)
+      throw new InvalidDataException("ось выдавливания");
+    }
+    for(int j=0;j<a.Count;j++)if(!(Len(b[j]-a[j]-delta)<=precision))
+     throw new InvalidDataException("непараллельные сечения");
+    for(int j=1;j<a.Count;j++){
+     Tri(a[j-1],b[j-1],a[j]);Tri(a[j],b[j-1],b[j]);
+    }
+    return;
    }
    if(type=="patch"){TrimPatch((Patch)s[4],loops);return;}
    if(strict&&type=="torus"&&loops.Count==0){
@@ -557,7 +795,7 @@ sealed class DwgMesh003 {
     return;
    }
    if(loops.Count==0)return;
-   if(type=="plane"){Tess.Fill(loops,(V)s[6],Tri);return;}
+   if(type=="plane"){Tess.Fill(loops,(V)s[6],Tri);if(!strict)PlaneOpenings(loops,Unit((V)s[6]));return;}
    if(type=="sphere"){
     V center=(V)s[5];double radius=(double)s[6];
     V normal=new V();
@@ -584,6 +822,7 @@ sealed class DwgMesh003 {
     return;
    }
    if(type=="cone"||type=="torus"){
+    if(!strict&&type=="torus"&&loops.Count==1&&steps==4&&arcs.Count==4&&TorusPatch(s,arcs))return;
     if(loops.Count==2&&type=="torus"&&Rounded(s,loops[0],loops[1]))return;
     if(strict&&type=="torus"&&loops.Count==2)throw new InvalidDataException("границы тора");
     if(loops.Count==2){Band(loops[0],loops[1],true);return;}
@@ -684,7 +923,7 @@ sealed class DwgMesh003 {
  readonly Dictionary<string,int> layers=new Dictionary<string,int>();
  readonly List<object> bodies=new List<object>();
  readonly List<double> data=new List<double>();
- int bad,partial,count,faces,approx,joins; double maxJoin;
+ int bad,partial,count,faces,approx,joins,planeTrims; double maxJoin;
  int nextInstance;
  void Walk(BlockRecord block,Func<V,V> world,string inherited,HashSet<ulong> visited){
   if(visited.Count>48||!visited.Add(block.Handle))throw new InvalidDataException("Вложенность блоков");
@@ -703,8 +942,11 @@ sealed class DwgMesh003 {
     }
     continue;
    }
-   var body=e as Solid3D;
-   if(body==null)continue;
+   // Revit exports both 3DSOLID and BODY records, including individual
+   // fasteners nested inside the same insert as their supporting plate.
+   if(!(e is Solid3D||e is CadBody))continue;
+   Report(15+(int)(60.0*processed++/Math.Max(1,totalBodies)));
+   var body=(ModelerGeometry)e;
    Sab mesh;
    if(!cache.TryGetValue(e.Handle,out mesh)){
     try{mesh=new Sab(body.AcisData);}
@@ -718,13 +960,14 @@ sealed class DwgMesh003 {
      maxJoin=Math.Max(maxJoin,Len(world(delta)-zero));joins++;
     }
    }
-   count++;partial+=mesh.partial;approx+=mesh.approx;
+   count++;planeTrims+=mesh.planeTrims;partial+=mesh.partial;approx+=mesh.approx;
    if(!layers.ContainsKey(layer))layers[layer]=0;
    layers[layer]++;
    // One range per instance, even when ten inserts share a solid handle.
-   bodies.Add(new{layer,insert,blockName=visited.Count>1?block.Name:"",
+   bool capped=mesh.CappedShank();
+   bodies.Add(new{layer,insert,acisBody=e is CadBody,capped,caps=capped?mesh.CapGroups(faces):null,rings6=mesh.Features(world),blockName=visited.Count>1?block.Name:"",
     handle=body.Handle.ToString("X"),start=data.Count/10,n=mesh.tags.Count,
-    firstFace=faces+1,faces=mesh.faces,partial=mesh.partial,approx=mesh.approx});
+    firstFace=faces+1,faces=mesh.faces,partial=mesh.partial,approx=mesh.approx,planeTrims=mesh.planeTrims});
    for(int i=0;i<mesh.tags.Count;i++){
     for(int j=0;j<3;j++){
      var p=world(mesh.points[3*i+j]);
@@ -742,6 +985,7 @@ sealed class DwgMesh003 {
   using(var output=new BinaryWriter(new BufferedStream(Console.OpenStandardOutput(),262144))){
    try{
     var bytes=input.ReadBytes(input.ReadInt32());
+    Report(6);
     if(sat){
      var mesh=new Sab(Encoding.GetEncoding(28591).GetString(bytes).TrimStart('\u00EF','\u00BB','\u00BF'));
      faces=mesh.faces;bodies.AddRange(mesh.satItems);count=bodies.Count;partial=mesh.partial;approx=mesh.approx;
@@ -753,14 +997,18 @@ sealed class DwgMesh003 {
      }
     }else using(var reader=new DwgReader(new MemoryStream(bytes))){
      var doc=reader.Read();
+     Report(14);
+     totalBodies=BodyCount(doc.ModelSpace,new HashSet<ulong>());
      double[] scales={1,25.4,304.8,1609344,1,10,1000,1000000,.0000254,.0254,914.4,1e-7,1e-6,.001,100,10000,100000,1e12,1.495978707e14,9.46073e18,3.08568e19,304.8006096012192};
      int u=(int)doc.Header.InsUnits;double scale=u>=0&&u<scales.Length?scales[u]:1;
      Walk(doc.ModelSpace,p=>p*scale,"0",new HashSet<ulong>());
     }
-    var json=new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=int.MaxValue}.Serialize(new{count,bad,partial,approx,joins,maxJoin,faces,layers,bodies,n=data.Count/10});
+    Report(75);
+    var json=new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=int.MaxValue}.Serialize(new{count,bad,partial,approx,planeTrims,joins,maxJoin,faces,layers,bodies,n=data.Count/10});
     var header=Encoding.UTF8.GetBytes(json);output.Write(header.Length);output.Write(header);
     var chunk=new double[100000];
     for(int i=0;i<data.Count;i+=chunk.Length){
+     Report(76+(int)(14L*i/data.Count));
      int n=Math.Min(chunk.Length,data.Count-i);data.CopyTo(i,chunk,0,n);
      var block=new byte[n*8];Buffer.BlockCopy(chunk,0,block,0,block.Length);
      output.Write(block.Length);output.Write(block);

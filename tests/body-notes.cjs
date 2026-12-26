@@ -46,3 +46,17 @@ for(const n of B.notes30){
 layout()
 assert.equal(B.notes30.length,10)
 console.log('Body annotations OK: names, occlusion, holes, hidden bodies, paper bounds and spacing')
+// Crowded fragment, with an existing dimension blocking its upper right.
+B.notes30=[]
+B.v[0].detailE={key:'detail'}
+B.v[0].bodyNotes003={items:items.map((z,i)=>({...z,a:11-(i%3)*9,b:i*3-18})),f:3,k:1,c:'#103958',h:2.5}
+layout()
+assert.equal(B.notes30.length,10)
+const lines=B.notes30.map(n=>{
+ const a=217.5+n.a,d=121.5+n.b,u=n.x*420
+ return [a,d,a<u?u:u+35,n.y*297+7]
+})
+const side=([a,b,c,d],x,y)=>(c-a)*(y-b)-(d-b)*(x-a)
+const passes=(s,t)=>side(s,t[0],t[1])*side(s,t[2],t[3])<0
+for(const a of lines)for(const b of lines)assert(!(passes(a,b)&&passes(b,a)))
+console.log('OK: 10 fragment leaders without crossings')

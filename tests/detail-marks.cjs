@@ -5,7 +5,7 @@ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'.
 const ctx={save(){},restore(){},measureText:s=>({width:s.length*60,actualBoundingBoxAscent:72})}
 const symbols=Function('$','face30','slant32','esc29','clamp',
  src.slice(src.indexOf('const tolerances5='),src.indexOf('let placing5'))+
- 'return {markSize5,symbolSvg5,tolerances5}')(
+ 'return {markSize5,symbolSvg5,tolerances5,kmdNote6}')(
  ()=>({getContext:()=>ctx}),()=>'',()=>'',s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;'),(x,a,b)=>Math.max(a,Math.min(x,b)))
 const variants=[
  {kind:'datum'},
@@ -25,4 +25,27 @@ for(const mark5 of variants){
   if(mark5.kind==='rough')assert(svg.includes('&lt;test&gt;'))
  }
 }
-console.log('OK',variants.length,'detail symbols, sizes and leader directions')
+const kmd=[
+ {joint:'У2',leg:'5',seam:'60',pitch:'120',loop:true,site:true,below:true},
+ {hardware:'Заклёпка',dia:'4.8',len:'12',qty:'8',spec:'<test>'},
+ {hole:'Продолговатое',slot:'22',width:'14',count:'4',step:'40'},
+ {tag:'КР-1',profile:'Уголок',steel:'С245',cut:'315',pieces:'2'}
+]
+kmd.forEach((data,i)=>{
+ const n={...symbols.kmdNote6(i,data),h:3.5}
+ assert.equal(n.error,'')
+ assert(n.text.includes(['△5','⌀4,8×12','14×22','КР-1'][i]))
+ const {w,b}=symbols.markSize5(n)
+ assert(w>0&&b>0)
+ for(const a of [10,200]){
+  const svg=symbols.symbolSvg5(n,2,40,40,'#000000',true,a,15)
+  assert(!/NaN|undefined|<test>/.test(svg))
+  assert(svg.includes('data-note="2"'))
+  assert(svg.includes(['<circle','&lt;test&gt;','Шаг 40 мм','L=315'][i]))
+ }
+})
+assert(symbols.kmdNote6(0,{...kmd[0],pitch:'30'}).error)
+assert(symbols.kmdNote6(1,{...kmd[1],qty:'2.5'}).error)
+assert(symbols.kmdNote6(2,{...kmd[2],slot:'12'}).error)
+assert(symbols.kmdNote6(3,{...kmd[3],tag:''}).error)
+console.log('OK',variants.length,'detail symbols, KMD marks, sizes and leader directions')

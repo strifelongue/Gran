@@ -141,7 +141,7 @@ partial class Workbench442:Form {
     readonly Strip442 strip;
     bool checking,closing;
     public Workbench442(){
-        Text="Грань 0.0.5"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань 0.0.6"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Size=new Size(1420,930);MinimumSize=new Size(930,678);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else WindowState=FormWindowState.Maximized;
@@ -159,13 +159,16 @@ partial class Workbench442:Form {
     bool darkCaption5;
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
     static extern int DwmSetWindowAttribute(IntPtr window,int attribute,ref int value,int size);
+    internal static void DarkTitle6(IntPtr window,bool dark){
+            int mode=dark?1:0;
+            if(DwmSetWindowAttribute(window,20,ref mode,4)!=0)DwmSetWindowAttribute(window,19,ref mode,4);
+    }
     public void Update442(){
         if(IsDisposed||closing)return;
-        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   Грань 0.0.5";
+        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   Грань 0.0.6";
         bool dark=Current!=null&&Current.Dark5;
         if(IsHandleCreated&&darkCaption5!=dark){
-            int mode=dark?1:0;
-            if(DwmSetWindowAttribute(Handle,20,ref mode,4)!=0)DwmSetWindowAttribute(Handle,19,ref mode,4);
+            DarkTitle6(Handle,dark);
             darkCaption5=dark;
         }
         strip.Invalidate();

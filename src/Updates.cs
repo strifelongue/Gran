@@ -137,6 +137,25 @@ partial class Workbench442 {
 }
 
 sealed class UpdatesWindow:Form {
+    // The system paints a white arrow even with owner-drawn list items.
+    // Keep the native keyboard, accessibility and drop-down behaviour.
+    sealed class MirrorBox:ComboBox {
+        protected override void WndProc(ref Message m){
+            base.WndProc(ref m);
+            const int WM_PAINT=0xF,WM_PRINT=0x317,WM_PRINTCLIENT=0x318;
+            if(DrawMode!=DrawMode.OwnerDrawFixed||(m.Msg!=WM_PAINT&&m.Msg!=WM_PRINT&&m.Msg!=WM_PRINTCLIENT))return;
+            using(var g=m.Msg!=WM_PAINT&&m.WParam!=IntPtr.Zero?Graphics.FromHdc(m.WParam):CreateGraphics())
+            using(var fill=new SolidBrush(BackColor))
+            using(var stroke=new Pen(ForeColor,1.5f)){
+                int w=SystemInformation.VerticalScrollBarWidth+2,x=Width-w/2,y=Height/2;
+                int r=Math.Max(3,Height/7);
+                g.FillRectangle(fill,Width-w,0,w,Height);
+                g.DrawRectangle(Focused?stroke:Pens.SlateGray,0,0,Width-1,Height-1);
+                g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.DrawLines(stroke,new[]{new Point(x-r,y-r/2),new Point(x,y+r/2),new Point(x+r,y-r/2)});
+            }
+        }
+    }
     readonly Workbench442 host;
     readonly Label title=new Label(),status=new Label();
     readonly TextBox details=new TextBox();
@@ -144,19 +163,28 @@ sealed class UpdatesWindow:Form {
     readonly CheckBox automatic=new CheckBox();
     readonly ProgressBar bar=new ProgressBar();
     readonly LinkLabel page=new LinkLabel(),versePage=new LinkLabel();
-    readonly ComboBox mirror=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Источник обновлений"};
+    readonly ComboBox mirror=new MirrorBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Источник обновлений"};
     readonly Label summary=new Label();
     int requestId;
     ReleaseFeed.Release release;
     CancellationTokenSource transfer;
     bool running;
     readonly bool installed=File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Gran.install"));
-    readonly Color ink=Color.FromArgb(12,35,65),blue=Color.FromArgb(15,102,226);
+    readonly Color muted,warning;
+    [System.Runtime.InteropServices.DllImport("uxtheme.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int SetWindowTheme(IntPtr handle,string theme,string id);
     internal UpdatesWindow(Workbench442 parent){
         host=parent;
         Font=new Font("Segoe UI",10f);
         Text="Обновления Грани";
-        BackColor=Color.White;ForeColor=ink;ShowInTaskbar=false;
+        bool dark=parent.Current!=null&&parent.Current.Dark5;
+        var ink=Color.FromArgb(12,35,65);
+        var blue=dark?Color.FromArgb(130,195,255):Color.FromArgb(15,102,226);
+        muted=dark?Color.FromArgb(173,190,209):Color.FromArgb(64,88,118);
+        warning=dark?Color.FromArgb(255,176,132):Color.FromArgb(171,59,12);
+        BackColor=dark?Color.FromArgb(29,40,54):Color.White;
+        ForeColor=dark?Color.FromArgb(230,237,247):ink;
+        ShowInTaskbar=false;
         FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=MinimizeBox=false;
         StartPosition=FormStartPosition.CenterParent;
         AutoScaleMode=AutoScaleMode.None;
@@ -164,10 +192,10 @@ sealed class UpdatesWindow:Form {
         var head=new Label{Text="     Г Р А Н Ь      /      "+ReleaseFeed.Local,TextAlign=ContentAlignment.MiddleLeft,BackColor=ink,ForeColor=Color.White,Font=new Font(Font,FontStyle.Bold)};
         head.SetBounds(0,0,504,48);
         title.Font=new Font("Segoe UI Semibold",15f);title.SetBounds(24,131,455,36);
-        status.SetBounds(25,174,456,49);status.ForeColor=Color.FromArgb(64,88,118);
+        status.SetBounds(25,174,456,49);status.ForeColor=muted;
         details.SetBounds(26,225,450,86);
         details.ReadOnly=true;details.Multiline=true;details.ScrollBars=ScrollBars.Vertical;
-        details.BorderStyle=BorderStyle.None;details.BackColor=Color.White;details.ForeColor=ink;
+        details.BorderStyle=BorderStyle.None;details.BackColor=BackColor;details.ForeColor=ForeColor;
         var caption=new Label{Text="Источник обновлений",AutoSize=true,Location=new Point(24,66)};
         mirror.SetBounds(201,62,276,30);
         mirror.Items.AddRange(new object[]{"Авто  ·  самая новая версия","GitHub","GitVerse"});
@@ -192,10 +220,34 @@ sealed class UpdatesWindow:Form {
         cancel.Text="Закрыть";cancel.SetBounds(158,394,116,39);
         go.SetBounds(283,394,195,39);
         foreach(var b in new[]{cancel,go}){b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=Color.FromArgb(203,217,235);b.Cursor=Cursors.Hand;}
-        go.BackColor=blue;go.ForeColor=Color.White;go.FlatAppearance.BorderSize=0;
+        go.BackColor=Color.FromArgb(15,102,226);go.ForeColor=Color.White;go.FlatAppearance.BorderSize=0;
         cancel.Click+=(s,e)=>Close();
         go.Click+=async(s,e)=>{if(release==null)await Check();else await Install();};
         Controls.AddRange(new Control[]{head,title,status,details,page,bar,automatic,cancel,go});
+        if(dark){
+            head.BackColor=Color.FromArgb(32,54,76);
+            cancel.FlatAppearance.BorderColor=Color.FromArgb(70,93,119);
+            cancel.FlatAppearance.MouseOverBackColor=Color.FromArgb(37,69,99);
+            go.FlatAppearance.MouseOverBackColor=Color.FromArgb(19,113,219);
+            foreach(var link in new[]{page,versePage})link.ActiveLinkColor=link.VisitedLinkColor=blue;
+            mirror.FlatStyle=FlatStyle.Flat;
+            mirror.BackColor=Color.FromArgb(21,32,46);
+            mirror.ForeColor=ForeColor;
+            mirror.DrawMode=DrawMode.OwnerDrawFixed;
+            mirror.ItemHeight=Font.Height+4;
+            mirror.DrawItem+=(sender,e)=>{
+                if(e.Index<0)return;
+                bool selected=(e.State&DrawItemState.Selected)!=0;
+                var bg=selected?Color.FromArgb(37,69,99):mirror.BackColor;
+                using(var brush=new SolidBrush(bg))e.Graphics.FillRectangle(brush,e.Bounds);
+                TextRenderer.DrawText(e.Graphics,mirror.GetItemText(mirror.Items[e.Index]),mirror.Font,e.Bounds,
+                    ForeColor,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
+                e.DrawFocusRectangle();
+            };
+            HandleCreated+=(sender,e)=>Workbench442.DarkTitle6(Handle,true);
+            foreach(var control in new Control[]{details,automatic,mirror})
+                control.HandleCreated+=(sender,e)=>SetWindowTheme(control.Handle,"DarkMode_Explorer",null);
+        }
         CancelButton=cancel;
         float scale;
         using(var dc=CreateGraphics())scale=dc.DpiX/96f;
@@ -216,7 +268,7 @@ sealed class UpdatesWindow:Form {
         int id=++requestId;
         release=null;
         summary.Text="Запрашиваем версии…";
-        status.ForeColor=Color.FromArgb(64,88,118);
+        status.ForeColor=muted;
         title.Text="Поиск обновлений…";status.Text="Проверяем стабильные выпуски.";details.Text="";
         go.Enabled=false;go.Text="Проверяем…";
         try{
@@ -228,7 +280,7 @@ sealed class UpdatesWindow:Form {
             if(IsDisposed||id!=requestId)return;
             summary.Text="";
             Diagnostic454.Error("release",ex);
-            title.Text="Проверка не завершена";
+            title.Text="Проверка не завершена";status.ForeColor=warning;
             status.Text=ex is InvalidDataException?ex.Message:"Не удалось проверить выпуск. Выберите другое зеркало или повторите позже.";
             go.Text="Повторить";go.Enabled=true;
         }
@@ -256,7 +308,7 @@ sealed class UpdatesWindow:Form {
             else{
                 Diagnostic454.Error("upgrade",ex);
                 status.Text=ex is InvalidOperationException?ex.Message:ex is InvalidDataException?"Контрольная сумма или размер не совпали. Установщик не запущен.":"Не удалось получить или запустить установщик. Проверьте соединение и права доступа.";
-                status.ForeColor=Color.FromArgb(171,59,12);
+                status.ForeColor=warning;
             }
         }finally{
             ReleaseFeed.Discard(file);
