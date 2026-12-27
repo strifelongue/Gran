@@ -78,3 +78,15 @@ assert.equal(style.overrides11[0].c,'#005739')
 B.notes30[0].c='#000000'
 assert.equal(style.overrides11[0].c,'#005739')
 console.log('Edge combinations, contiguous surfaces, inherited annotation styles OK')
+
+// A second view leaves no room. A failed layout must never erase the
+// existing automatic annotation or edit its text.
+const original=B.notes30[0]
+original.c='#005739'
+const existing={x:.5,y:.5}
+B.v=[existing,{x:.5,y:.5}]
+const crowded={...env,reflowE:new WeakSet([existing]),measureNote003:()=>({w:800,b:20})}
+retileNotes003.add(existing)
+new Function('B',...Object.keys(crowded),functions('eskd5','syncStampForm5')+functions('wraps003','notes30')+'layoutNotes003()')(B,...Object.values(crowded))
+assert.equal(B.notes30.length,1)
+assert.equal(B.notes30[0],original)

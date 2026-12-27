@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 // See WEBVIEW2-EXCEPTION.txt for the additional permission.
 using System;
 using System.Drawing;
@@ -11,7 +11,7 @@ sealed class Strip442:Control {
     readonly Font active=new Font("Segoe UI Semibold",9f);
     int first,over=-1;
     const int Plus=-2,Folder=-3,Back=-4,Forward=-5,Upgrade=-6;
-    string UpdateText{get{return "Обновиться до "+host.Available;}}
+    string UpdateText{get{return (host.English?"Update to ":"Обновиться до ")+host.Available;}}
     int UpdateWidth{get{return host.Available==null?SizeB:Math.Max(U(90),TextRenderer.MeasureText(UpdateText,active).Width+U(48));}}
     int U(int px){return (int)Math.Round(px*Font.Height/13.0);}
     int SizeB{get{return Height;}}
@@ -75,7 +75,7 @@ Cursor=hit==-1?Cursors.Default:Cursors.Hand;
         string path="";
         if(hit>=0&&hit%2==0){
             var t=host.Docs[hit/2];
-            path=(t.File442??t.Label442)+(t.Info.dirty?"\nЕсть несохранённые изменения":"");
+            path=(t.File442??t.Label442)+(t.Info.dirty?(host.English?"\nUnsaved changes":"\nЕсть несохранённые изменения"):"");
         }
         Notify452(Help451(e.Location),e.X,path);
     }
@@ -144,7 +144,7 @@ Cursor=hit==-1?Cursors.Default:Cursors.Hand;
             }
             var zone=Button(Upgrade);
             bool newer=host.Available!=null;
-            if(newer||over==Upgrade)Tile(g,over==Upgrade?hover:accent,Rectangle.Inflate(zone,-U(4),-U(5)),U(16));
+            if(newer||over==Upgrade)using(var updateBrush=new SolidBrush(over==Upgrade?Color.FromArgb(25,109,204):Color.FromArgb(12,89,181)))Tile(g,newer?updateBrush:hover,Rectangle.Inflate(zone,-U(4),-U(5)),U(16));
             int cx=zone.Left+SizeB/2,cy=Height/2;
             using(var arrow=new Pen(newer?Color.White:pale,U(2))){
                 arrow.StartCap=arrow.EndCap=LineCap.Round;

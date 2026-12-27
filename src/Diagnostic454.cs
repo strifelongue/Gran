@@ -48,15 +48,16 @@ static class Diagnostic454 {
     }
     static void Show(Form owner){
         if(owner.IsDisposed)return;
+        bool en=owner is Studio&&((Studio)owner).English;
         try{
             string body=File.Exists(FileName)?File.ReadAllText(FileName):"";
-            using(var form=new Form{Text="Журнал ошибок · время UTC",Width=850,Height=480,StartPosition=FormStartPosition.CenterParent,ShowInTaskbar=false}){
-                var box=new TextBox{ReadOnly=true,Multiline=true,WordWrap=false,ScrollBars=ScrollBars.Both,Dock=DockStyle.Fill,Text=body.Length==0?"Ошибок пока нет.":body};
+            using(var form=new Form{Text=en?"Error log · UTC":"Журнал ошибок · время UTC",Width=850,Height=480,StartPosition=FormStartPosition.CenterParent,ShowInTaskbar=false}){
+                var box=new TextBox{ReadOnly=true,Multiline=true,WordWrap=false,ScrollBars=ScrollBars.Both,Dock=DockStyle.Fill,Text=body.Length==0?(en?"No errors recorded.":"Ошибок пока нет."):body};
                 form.Controls.Add(box);
                 form.Controls.Add(new TextBox{ReadOnly=true,Dock=DockStyle.Top,Text=FileName});
                 form.Shown+=(s,e)=>{box.SelectionStart=box.TextLength;box.ScrollToCaret();};
                 form.ShowDialog(owner);
             }
-        }catch{MessageBox.Show(owner,"Не удалось открыть журнал ошибок.","Грань");}
+        }catch{MessageBox.Show(owner,en?"Could not open the error log.":"Не удалось открыть журнал ошибок.",en?"Gran":"Грань");}
     }
 }

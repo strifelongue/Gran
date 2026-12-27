@@ -177,7 +177,7 @@ sealed class Recent422 {
                 var path=found.path;
                 if(cmd=="locate"){
                     using(var d=new OpenFileDialog()){
-                        d.Filter="Проект Грань|*.gran";d.Title="Найти проект";d.FileName=Path.GetFileName(path);
+                        d.Filter=((Studio)form).English?"Gran project|*.gran":"Проект Грань|*.gran";d.Title=((Studio)form).English?"Locate project":"Найти проект";d.FileName=Path.GetFileName(path);
                         if(d.ShowDialog(form)!=DialogResult.OK){Post("error","");return;}
                         path=d.FileName;
                     }

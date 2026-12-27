@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Грань — Аксонометрия")]
 [assembly: AssemblyProduct("Грань")]
-[assembly: AssemblyVersion("0.0.61.0")]
+[assembly: AssemblyVersion("0.1.0.0")]
 class Boot {
     public static bool test;
     public static string root, assets;
@@ -64,7 +64,7 @@ partial class Studio:Form {
     const string home="https://gran.example/gran.html";
     public Studio(Workbench442 parent=null){
         host442=parent;
-        Text="Грань   /   Аксонометрия     0.0.61"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань   /   Аксонометрия     0.1.0"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Width=1420; Height=900; MinimumSize=new Size(930,640);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else if(parent==null)WindowState=FormWindowState.Maximized;
@@ -80,7 +80,7 @@ partial class Studio:Form {
         try{
             await Task.Yield();
             string dirty=await view.ExecuteScriptAsync("typeof changed!='undefined' && (changed||!!window.dirty29)");
-            if(dirty=="false"||MessageBox.Show(this,"Закрыть проект без сохранения изменений?","Грань",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes){if(recovery!=null && (dirty=="false"||dirty=="true"))recovery.Clean();confirmed=true;Close();}
+            if(dirty=="false"||MessageBox.Show(this,English?"Close project without saving changes?":"Закрыть проект без сохранения изменений?",English?"Gran":"Грань",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes){if(recovery!=null && (dirty=="false"||dirty=="true"))recovery.Clean();confirmed=true;Close();}
         }catch{confirmed=true;Close();}finally{checking=false;}
     }
     async void Ready(object sender,EventArgs e){
@@ -220,7 +220,7 @@ partial class Studio:Form {
             }
             else if(Boot.test)target=Path.Combine(Boot.root,"smoke"+ext);
             else using(var dialog=new SaveFileDialog()){
-                dialog.FileName=file;dialog.AddExtension=true;dialog.OverwritePrompt=true;dialog.Filter=(zip417?"Архив с чертежом DXF":ext==".gran"?"Проект Грань":"Иллюстрация "+ext.ToUpperInvariant().Substring(1))+"|*"+ext;
+                dialog.FileName=file;dialog.AddExtension=true;dialog.OverwritePrompt=true;dialog.Filter=(English?(zip417?"DXF archive":ext==".gran"?"Gran project":"Illustration "+ext.ToUpperInvariant().Substring(1)):zip417?"Архив с чертежом DXF":ext==".gran"?"Проект Грань":"Иллюстрация "+ext.ToUpperInvariant().Substring(1))+"|*"+ext;
                 dialog.DefaultExt=ext.Substring(1);
                 if(dialog.ShowDialog(TopLevelControl)!=DialogResult.OK){await view.ExecuteScriptAsync("status('Сохранение отменено')");return;}
                 target=dialog.FileName;

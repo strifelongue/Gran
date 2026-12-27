@@ -15,7 +15,7 @@ partial class Studio {
     readonly Workbench442 host442;
     readonly JavaScriptSerializer json442=new JavaScriptSerializer();
     public string File442,Loading442;
-    public bool Dark5;
+    public bool Dark5,English;
     public bool Released442,First442;
     public class State442 {
         public bool home{get;set;}
@@ -32,7 +32,7 @@ partial class Studio {
         get{
             string path=Loading442??File442;
             if(path!=null)return Path.GetFileNameWithoutExtension(path);
-            return Info.home?"Главная":Info.name??"Новый проект";
+            return Info.home?(English?"Home":"Главная"):Info.name??(English?"New project":"Новый проект");
         }
     }
     public Task<string> Eval442(string script){return view.ExecuteScriptAsync(script);}
@@ -110,6 +110,11 @@ window.addEventListener('keydown',e=>{
             if(msg==null||!msg.StartsWith("tabs442:",StringComparison.Ordinal))return;
             string cmd=msg.Substring(8);
             if(cmd=="unbind5"){File442=null;host442.Update442();return;}
+            if(cmd=="lang:en"||cmd=="lang:ru"){
+                English=cmd=="lang:en";
+                if(host442.Current==this)host442.Update442();
+                return;
+            }
             if(cmd=="theme5:dark"||cmd=="theme5:light"){
                 Dark5=cmd=="theme5:dark";
                 if(host442.Current==this)host442.Update442();
@@ -141,7 +146,7 @@ partial class Workbench442:Form {
     readonly Strip442 strip;
     bool checking,closing;
     public Workbench442(){
-        Text="Грань 0.0.61"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань 0.1.0"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Size=new Size(1420,930);MinimumSize=new Size(930,678);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else WindowState=FormWindowState.Maximized;
@@ -165,7 +170,7 @@ partial class Workbench442:Form {
     }
     public void Update442(){
         if(IsDisposed||closing)return;
-        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   Грань 0.0.61";
+        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   "+(English?"Gran":"Грань")+" 0.1.0";
         bool dark=Current!=null&&Current.Dark5;
         if(IsHandleCreated&&darkCaption5!=dark){
             DarkTitle6(Handle,dark);
@@ -212,11 +217,11 @@ partial class Workbench442:Form {
                 t.Eval442("window.stripGuide451('"+topic+"')");
                 break;
             case "fonts":
-                if(MessageBox.Show(this,"Установить OpenGost Type A TT и Type B TT для текущего пользователя Windows? В Грани они уже доступны. Шрифты останутся в системе после удаления программы.","Шрифты для AutoCAD",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)break;
+                if(MessageBox.Show(this,English?"Install OpenGost Type A TT and Type B TT for this Windows user? Gran already includes them. The fonts will remain installed after removing Gran.":"Установить OpenGost Type A TT и Type B TT для текущего пользователя Windows? В Грани они уже доступны. Шрифты останутся в системе после удаления программы.",English?"AutoCAD fonts":"Шрифты для AutoCAD",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)break;
                 try{
                     int installed=OpenGost.Install(AppDomain.CurrentDomain.BaseDirectory);
-                    Notify442((installed==0?"Шрифты уже установлены.":"Оба шрифта установлены.")+" Перезапустите AutoCAD. В списке шрифтов выберите OpenGost Type A TT или OpenGost Type B TT.");
-                }catch(Exception ex){Notify442("Не удалось установить шрифты. "+ex.Message);}
+                    Notify442(English?((installed==0?"Fonts already installed.":"Both fonts installed.")+" Restart AutoCAD and select OpenGost Type A TT or OpenGost Type B TT."):(installed==0?"Шрифты уже установлены.":"Оба шрифта установлены.")+" Перезапустите AutoCAD. В списке шрифтов выберите OpenGost Type A TT или OpenGost Type B TT.");
+                }catch(Exception ex){Notify442((English?"Could not install fonts. ":"Не удалось установить шрифты. ")+ex.Message);}
                 break;
             case "releases":UpdateDialog();break;
             case "next":Step442(1);break;
@@ -224,7 +229,7 @@ partial class Workbench442:Form {
             case "close":Close442(t);break;
             case "new":New442(null);break;
             case "pick":
-                using(var d=new OpenFileDialog{Title="Открыть файл",Filter=Filter447,Multiselect=true}){
+                using(var d=new OpenFileDialog{Title=English?"Open file":"Открыть файл",Filter=English?Filter447.Replace("Все поддерживаемые файлы","All supported files").Replace("Проекты Грань","Gran projects").Replace("Модели","Models").Replace("Чертежи","Drawings").Replace("Изображения","Images"):Filter447,Multiselect=true}){
                     if(d.ShowDialog(this)==DialogResult.OK)Open442(d.FileNames,t);
                 }break;
             case "open":Open442(files,t);break;
@@ -257,7 +262,7 @@ partial class Workbench442:Form {
     }
     void Notify442(string msg){
         if(Boot.test)Boot.Log(msg);
-        else MessageBox.Show(this,msg,"Грань",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        else MessageBox.Show(this,msg,English?"Gran":"Грань",MessageBoxButtons.OK,MessageBoxIcon.Information);
     }
     public async void Close442(Studio one){
         if(checking||closing||one!=null&&!Docs.Contains(one))return;
@@ -268,15 +273,15 @@ partial class Workbench442:Form {
             foreach(var t in tabs){
                 var info=await t.Inspect442();
                 if(info==null||t.Saving442||t.Loading442!=null||info.busy){
-                    Notify442("Завершите текущее действие в проекте «"+t.Label442+"» и повторите закрытие.");return;
+                    Notify442(English?"Finish the current operation in "+t.Label442+" and try closing again.":"Завершите текущее действие в проекте «"+t.Label442+"» и повторите закрытие.");return;
                 }
                 t.Info=info;
                 if(info.dirty)dirty.Add(t.Label442);
             }
             if(dirty.Count>0){
-                string text="Закрыть без сохранения изменений?\r\n\r\n"+String.Join("\r\n",dirty.Select(x=>"•  "+x));
+                string text=(English?"Close without saving changes?":"Закрыть без сохранения изменений?")+"\r\n\r\n"+String.Join("\r\n",dirty.Select(x=>"•  "+x));
                 if(Boot.test){Boot.Log("Protected "+text);return;}
-                if(MessageBox.Show(this,text,"Грань",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                if(MessageBox.Show(this,text,English?"Gran":"Грань",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             }
             if(one==null){
                 closing=true;foreach(var t in tabs)t.Release442();
@@ -287,7 +292,7 @@ partial class Workbench442:Form {
             one.Release442();checking=false;
             if(Docs.Count==0)New442(null);
             else Activate442(Current??Docs[Math.Min(i,Docs.Count-1)]);
-        }catch(Exception ex){Diagnostic454.Error("Tabs",ex);Notify442("Не удалось проверить состояние проекта. "+ex.Message);}
+        }catch(Exception ex){Diagnostic454.Error("Tabs",ex);Notify442((English?"Could not check project status. ":"Не удалось проверить состояние проекта. ")+ex.Message);}
         finally{checking=false;Update442();}
     }
 }

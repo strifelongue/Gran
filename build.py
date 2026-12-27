@@ -83,6 +83,14 @@ def assets():
         entry['src'] = 'data:image/png;base64,' + b64((src / entry.pop('image')).read_bytes())
     notices = '\n\n'.join(read(n) for n in ('NOTICE.txt','WEBVIEW2-EXCEPTION.txt','LICENSE','THIRD-PARTY-NOTICES.txt'))
     html = read(src/'gran.html')
+    for module in ('hatch10','section10'):
+        html = html.replace('/* '+module.upper()+' */',read(src/(module+'.js')))
+    start = html.index('function spread004(')
+    stop = html.index('function lineStyle004(',start)
+    version = read('installer/Deployment.cs').split('const string Release="')[1].split('"')[0]
+    server = read(src/'gran-mcp.cjs').replace('/* GRAN_LAYOUT */',html[start:stop]).replace('@@VERSION@@',version)
+    (dist/'app/gran-mcp.cjs').write_text(server,encoding='utf8')
+
     css=''
     for letter in 'AB':
         file=Path('fonts')/f'OpenGostType{letter}-Regular.ttf'
@@ -97,8 +105,9 @@ def assets():
         if html.count(token) != 1:
             raise ValueError(token)
         html = html.replace(token,value)
+    html += '<script>'+read(src/'language.js').replace('@@DICT@@',js(json.loads(read(src/'en.json'))))+'</script>'
     (dist/'app/gran.html').write_bytes(html.encode())
-    for name in ('LICENSE','NOTICE.txt','THIRD-PARTY-NOTICES.txt','WEBVIEW2-EXCEPTION.txt','README.md','SOURCES.md','CONTRIBUTING.md','CHANGELOG.md'):
+    for name in ('LICENSE','NOTICE.txt','THIRD-PARTY-NOTICES.txt','WEBVIEW2-EXCEPTION.txt','README.md','README.en.md','MCP.md','SOURCES.md','CONTRIBUTING.md','CHANGELOG.md'):
         shutil.copyfile(name,dist/name)
     for letter in 'AB':
         file=Path('fonts')/f'OpenGostType{letter}-Regular.ttf'
@@ -107,7 +116,7 @@ def assets():
     shutil.copytree('licenses', dist/'licenses', dirs_exist_ok=True)
     for folder in ('brand','examples'):
         (dist/folder).mkdir(exist_ok=True)
-    for picture in ('banner.png','start.png','editor.png','sheet.png','installer.png','parts.png','import.png','exploded.png','automatic.png','title-spds.png'):
+    for picture in ('banner.png','k01.gif','section.png','start.png','editor.png','sheet.png','installer.png','parts.png','import.png','exploded.png','automatic.png','title-spds.png'):
         shutil.copyfile(Path('brand')/picture,dist/'brand'/picture)
     shutil.copyfile('brand/README.md',dist/'brand/README.md')
     for demo in ('examples/K-01.obj','examples/K-01.gran'):
@@ -155,7 +164,7 @@ def build():
         *sorted(p for p in src.glob('*.cs') if p.name!='Reader4270.cs'))
     names = [p for p in sorted(dist.rglob('*')) if p.is_file() and p.name!='Gran.portable' and
              (p.relative_to(dist).parts[0] in ('app','fonts','licenses','brand','examples') or
-              p.name in ('Грань.exe','INSTALL.md','CHANGELOG.md','LICENSE','CONTRIBUTING.md','README.md','WEBVIEW2-EXCEPTION.txt','THIRD-PARTY-NOTICES.txt','NOTICE.txt','SOURCES.md'))]
+              p.name in ('Грань.exe','INSTALL.md','CHANGELOG.md','LICENSE','CONTRIBUTING.md','README.md','README.en.md','MCP.md','WEBVIEW2-EXCEPTION.txt','THIRD-PARTY-NOTICES.txt','NOTICE.txt','SOURCES.md'))]
     (dist/'Gran.portable').write_text('\n'.join(str(p.relative_to(dist))+'|'+hashlib.sha256(p.read_bytes()).hexdigest() for p in names),encoding='utf8')
     print('OK',dist.resolve())
 
