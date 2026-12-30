@@ -56,7 +56,7 @@ partial class Workbench442 {
         int width=Math.Max(20*h,TextRenderer.MeasureText(caption,title).Width+6*h);
         var box=notice5=new Panel{Size=new Size(width,7*h),BackColor=Color.FromArgb(24,44,68),AccessibleName=caption};
         var msg=new Label{Text=caption,Font=title,ForeColor=Color.White,AutoSize=true,Location=new Point(h,h)};
-        var close=new Button{Text="×",AccessibleName=(English?"Dismiss notification":"Закрыть уведомление"),FlatStyle=FlatStyle.Flat,ForeColor=Color.White,Bounds=new Rectangle(width-3*h,h/2,2*h,2*h),Cursor=Cursors.Hand};
+        var close=new ReleaseButton{Text="×",AccessibleName=(English?"Dismiss notification":"Закрыть уведомление"),FlatStyle=FlatStyle.Flat,ForeColor=Color.White,Bounds=new Rectangle(width-3*h,h/2,2*h,2*h),Cursor=Cursors.Hand};
         close.FlatAppearance.BorderSize=0;close.Click+=(s,e)=>DismissNotice5();
         var action=new ReleaseButton{Primary=true,Text=(English?"View update   →":"Посмотреть обновление   →"),BackColor=Color.FromArgb(15,105,203),ForeColor=Color.White,FlatStyle=FlatStyle.Flat,Bounds=new Rectangle(h,3*h,width-2*h,3*h),Cursor=Cursors.Hand};
         action.FlatAppearance.BorderSize=0;action.Click+=(s,e)=>UpdateDialog();
@@ -322,17 +322,24 @@ sealed class UpdatesWindow:Form {
 }
 
 sealed class ReleaseButton:Button {
+    readonly PressPulse10 pulse;
+    public ReleaseButton(){DoubleBuffered=true;pulse=new PressPulse10(this);}
+    protected override void OnKeyDown(KeyEventArgs e){
+        if(e.KeyCode==Keys.Space||e.KeyCode==Keys.Enter)pulse.Start(0);
+        base.OnKeyDown(e);
+    }
     public bool Primary;
     bool hover,down;
     protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);hover=true;Invalidate();}
     protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hover=down=false;Invalidate();}
-    protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);down=true;Invalidate();}
+    protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);if(e.Button==MouseButtons.Left){down=true;pulse.Start(0);Invalidate();}}
     protected override void OnMouseUp(MouseEventArgs e){base.OnMouseUp(e);down=false;Invalidate();}
     protected override void OnPaint(PaintEventArgs e){
         var g=e.Graphics;
         var bg=Parent.BackColor;
         bool dark=bg.GetBrightness()<.5;
         g.Clear(bg);
+        pulse.Paint(g,0,ClientRectangle);
         g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         int w=Width-2,h=Height-2,d=Math.Min(h,Math.Max(8,h/2));
         if(w<d||h<1)return;

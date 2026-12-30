@@ -40,7 +40,7 @@ dialog{padding:23px;border:0;border-radius:14px;box-shadow:0 12px 55px #1836484a
 #frame{margin:auto;position:relative;flex:none;box-shadow:0 4px 20px #14273620;cursor:crosshair;touch-action:none}#frame canvas{width:100%;height:100%;display:block}
 #selection,#sel{position:absolute;background:#1388ce20;border:2px solid #ff6c38;pointer-events:none}
 #layers{max-height:21vh;overflow:auto}#layers label{margin:6px 0;overflow-wrap:anywhere}#layers input{flex:none}
-#busy{position:fixed;inset:0;background:#11294055;display:grid;place-items:center;z-index:10}#busy b{padding:18px 32px;background:var(--surface5,#fff);color:var(--ink5,#1d344c);border:1px solid var(--line5,#dae3ed);box-shadow:0 10px 32px #07142435;border-radius:10px}
+#busy{position:fixed;inset:0;background:#11294055;display:grid;place-items:center;z-index:10}#busy .busyCard10{padding:18px 24px;background:var(--surface5,#fff);color:var(--ink5,#1d344c);border:1px solid var(--line5,#dae3ed);box-shadow:0 10px 32px #07142435;border-radius:10px}
 #source.busy{cursor:wait}#source.busy #work{opacity:.55;pointer-events:none}
 #outpreview{height:182px;display:flex;justify-content:center;background:repeating-conic-gradient(#52697d 0 25%,#43596c 0 50%) 0 0/24px 24px}
 #outpreview svg{max-width:100%;max-height:100%}
@@ -83,7 +83,7 @@ window.addEventListener('unhandledrejection',e=>log454('promise',e.reason))
 <section id="shape" hidden><h4>Распознавание граней</h4><div id="gapBox"></div><button id="auto" class="main wide">Раскрасить заново</button><button id="clear" class="wide">Снять все заливки</button><p>Если две грани слились, проведите линию разделения между ними. Увеличение допуска закрывает мелкие щели.</p><hr>
 <h4>Линии и акценты</h4><button id="delSeams" class="wide">Убрать разделители</button><button id="delGuides" class="wide">Убрать оси и точки</button><button id="restoreGuides" class="wide">Автоматические оси</button>
 <p>Чтобы добавить ось, проведите её по нужному ребру. Точка привяжется к ближайшему концу линии. Shift отключает привязку.</p></section></article></main>
-<footer><div class="modes433" id="modelModes433" role="group" aria-label="Режимы черчения"><label title="Орто · F8 · Горизонтальное или вертикальное направление"><input type="checkbox" id="ortho" aria-label="Орто" aria-keyshortcuts="F8"><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 2.5V17h14.5M3 10h7v7"/></svg>Орто<kbd>F8</kbd></span></label><label title="Привязки · F3 · Shift временно отключает, Shift+F3 открывает выбор целей"><input type="checkbox" id="osnap" aria-label="Привязки" aria-keyshortcuts="F3" checked><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h7v7H3zM7 14v3h10V7h-3M10 10l6 6"/></svg>Привязки<kbd>F3</kbd></span></label><label title="Цепочка отрезков · Продолжить от последнего конца. Enter или Esc завершает построение"><input type="checkbox" id="chain" aria-label="Цепочка"><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 13h4v4H2zM8 3h4v4H8zM14 11h4v4h-4zM5 13l4-6m2 0 4 4"/></svg>Цепочка</span></label></div><span id="status" class="fill"></span><span id="zoom"></span><span>Грань 0.1.0 · GPL 3.0 · Локально</span></footer>
+<footer><div class="modes433" id="modelModes433" role="group" aria-label="Режимы черчения"><label title="Орто · F8 · Горизонтальное или вертикальное направление"><input type="checkbox" id="ortho" aria-label="Орто" aria-keyshortcuts="F8"><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 2.5V17h14.5M3 10h7v7"/></svg>Орто<kbd>F8</kbd></span></label><label title="Привязки · F3 · Shift временно отключает, Shift+F3 открывает выбор целей"><input type="checkbox" id="osnap" aria-label="Привязки" aria-keyshortcuts="F3" checked><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h7v7H3zM7 14v3h10V7h-3M10 10l6 6"/></svg>Привязки<kbd>F3</kbd></span></label><label title="Цепочка отрезков · Продолжить от последнего конца. Enter или Esc завершает построение"><input type="checkbox" id="chain" aria-label="Цепочка"><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 13h4v4H2zM8 3h4v4H8zM14 11h4v4h-4zM5 13l4-6m2 0 4 4"/></svg>Цепочка</span></label></div><span id="status" class="fill"></span><span id="zoom"></span><span>Грань 0.1.1 · GPL 3.0 · Локально</span></footer>
 <input id="file" type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.obj,.fbx,.ifc,.glb,.step,.stp,.igs,.iges,.sat,.stl,.dwg,.dxf,.gran">
 <dialog id="source" aria-labelledby="srcTitle">
 <div class="srcHead5"><div id="format5"></div><div class="srcText5"><h3 id="srcTitle">Выберите вид</h3><span id="srcNote"></span></div>
@@ -94,7 +94,7 @@ window.addEventListener('unhandledrejection',e=>log454('promise',e.reason))
 <output id="mag5">100%</output>
 <button id="splus" title="Приблизить" aria-label="Приблизить">+</button>
 <button id="sfit" title="Вписать в окно" aria-label="Вписать в окно"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M8 9h8v6H8z"/></svg>Вписать</button></div>
-<button id="cancel" title="Закрыть" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+<button id="cancel" title="Отмена" aria-label="Отмена">Отмена<svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
 <div id="work"><div id="sheet"><div id="frame"><canvas id="sourceCanvas"></canvas><div id="selection" hidden></div></div></div><div><div id="importOpts"></div><div class="notice" id="summary"></div><button id="create" class="main wide">Оформить вид →</button></div></div></dialog>
 <dialog id="output"><h3>Иллюстрация для титула</h3><div id="outpreview"></div>
 <label>Формат<select id="format"><option value="png">PNG · для вставки в титульный лист</option><option value="svg">SVG · редактируемый вектор</option><option value="pdf">PDF · векторная иллюстрация</option></select></label>
@@ -175,13 +175,24 @@ window.addEventListener('unhandledrejection',e=>log454('promise',e.reason))
 #about .picture450{cursor:default}
 </style>
 <dialog id="about" aria-label="Справка Грани">
-<div class="hd449"><strong>Справка</strong><span>ГРАНЬ　0.1.0</span><input type="search" id="find449" placeholder="Поиск по справке · Ctrl+F" aria-label="Поиск по справке" autocomplete="off"><button type="button" aria-label="Закрыть" id="x449" title="Закрыть · Esc">×</button></div>
+<div class="hd449"><strong>Справка</strong><span>ГРАНЬ　0.1.1</span><input type="search" id="find449" placeholder="Поиск по справке · Ctrl+F" aria-label="Поиск по справке" autocomplete="off"><button type="button" aria-label="Закрыть" id="x449" title="Закрыть · Esc">×</button></div>
 <div class="body449"><div id="nav449" role="navigation" aria-label="Разделы"></div><div id="read449" tabindex="0"></div></div><pre id="license" hidden></pre>
 </dialog>
 
-<div id="busy" hidden><b id="task"></b></div>
+<style>
+#busy .busyCard10,.auxRead10{width:min(360px,92vw);box-sizing:border-box;overflow-wrap:anywhere;border-radius:16px}
+.fileMeter10{font-size:13px;font-weight:500;display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;margin-top:12px;color:var(--ink5)}
+.fileMeter10 progress{grid-column:1/-1;width:100%;height:10px;accent-color:var(--action5)}
+.fileMeter10 small,.fileMeter10 strong{font-variant-numeric:tabular-nums}
+.fileMeter10 strong{color:var(--accent5)}
+.fileMeter10 small{color:var(--sub5)}
+.auxRead10 .fileMeter10{margin:0}
+</style>
+<div id="busy" hidden><div class="busyCard10"><b id="task"></b>
+<div id="readMeter10" class="fileMeter10" hidden><span></span><small></small><strong></strong><progress max="100" aria-label="Чтение файла"></progress></div>
+<button type="button" id="cancelRead10">Отмена</button></div></div>
 <script>@@PDFJS@@</script><script>'use strict';const DATA={"worker":"@@WORKER@@","license":""};// Convert PDF plotting commands into polylines in displayed page coordinates.
-function extract(lib,ops,viewport,groups){
+async function extract(lib,ops,viewport,groups,active){
  const O=lib.OPS,T=lib.Util.transform
  let m=viewport.transform,stack=[],layer='Без слоя',key=0,levels=[],parts=[],paths=[],p=null,total=0
  function flush(){if(p?.length>=4)paths.push(p);p=null}
@@ -207,8 +218,14 @@ function extract(lib,ops,viewport,groups){
   }
   paths=[]
  }
- let number=0
+ let number=0,commands=0,deadline=performance.now()+24
+ async function resume(){
+  await new Promise(ok=>setTimeout(ok,0))
+  deadline=performance.now()+24
+  return active()
+ }
  for(let i=0;i<ops.fnArray.length;i++){
+  if(!(i%1024)&&performance.now()>deadline&&!await resume())return []
   let a=ops.argsArray[i],fn=ops.fnArray[i]
   switch(fn){
    case O.beginMarkedContentProps:case O.beginMarkedContent:
@@ -221,6 +238,7 @@ function extract(lib,ops,viewport,groups){
    case O.constructPath:{
     let k=0,v=a[1],read=()=>point(v[k++],v[k++])
     for(let op of a[0]){
+     if(!(++commands%2048)&&performance.now()>deadline&&!await resume())return []
      if(op===O.moveTo){flush();p=read()}
      if(op===O.lineTo){let b=read();if(p)p.push(...b);else p=b}
      if(op===O.curveTo)curve(read(),read(),read())
@@ -1330,6 +1348,26 @@ function finishSoup003(blocks,length,names,parts,stl){
  if(!stl&&parts)result.parts=parts
  postMessage(result,result.parts?[ids.buffer,parts.buffer]:[ids.buffer])
 }
+// Shared by the page and the mesh workers. Never read a second copy for progress.
+function readBytes10(file,method,report,signal){
+ signal?.throwIfAborted()
+ report(0)
+ if(typeof FileReader==='undefined')return file.arrayBuffer().then(data=>{report(100);return data})
+ return new Promise((ok,no)=>{
+  const reader=new FileReader()
+  reader.onprogress=e=>{
+   const size=e.lengthComputable?e.total:file.size
+   if(size>0)report(Math.min(99,Math.floor(100*e.loaded/size)))
+  }
+  reader.onload=()=>{report(100);ok(reader.result)}
+  reader.onerror=()=>no(reader.error)
+  const cancel=()=>reader.abort()
+  signal?.addEventListener('abort',cancel,{once:true})
+  reader.onloadend=()=>signal?.removeEventListener('abort',cancel)
+  reader.onabort=()=>no(signal?.reason||Error('Отмена'))
+  reader[method](file)
+ })
+}
 async function parseObj410(file){
  try{
   const block=65536,vertices=[],decoder=new TextDecoder(),piece=2*1024*1024
@@ -1421,7 +1459,7 @@ async function parseObj410(file){
     start=i+1
    }
    tail=text.slice(start)
-   postMessage({percent:Math.round(100*end/file.size)})
+   postMessage({percent:Math.floor(100*end/file.size)})
   }
   if(tail||continued)line(tail)
   flush()
@@ -1507,7 +1545,7 @@ async function parseSTL003(file){
 // Static glTF 2.0 scene. Decode directly into the OBJ triangle pipeline.
 async function parseGLB003(file){
  try{
-  const bytes=await file.arrayBuffer(),dv=new DataView(bytes)
+  const bytes=await readBytes10(file,'readAsArrayBuffer',reading=>postMessage({reading})),dv=new DataView(bytes)
   const check=(ok,msg='Повреждён файл GLB')=>{if(!ok)throw Error(msg)}
   const int=x=>Number.isSafeInteger(x)&&x>=0
   check(bytes.byteLength>=20&&dv.getUint32(0,true)===0x46546c67&&dv.getUint32(4,true)===2&&dv.getUint32(8,true)===bytes.byteLength,'Нужен бинарный GLB версии 2.0')
@@ -1656,11 +1694,15 @@ async function parseGLB003(file){
 }
 async function readObj410(file,stl=false,glb=false,extra10=''){
  const format=extra10?extra10.toUpperCase():glb?'GLB':stl?'STL':'OBJ'
- const url=extra10?'models/import.js':URL.createObjectURL(new Blob([finishSoup003.toString(),'\n',...(glb?[parseGLB003.toString(),'\nonmessage=e=>parseGLB003(e.data)']:stl?[parseSTL003.toString(),'\nonmessage=e=>parseSTL003(e.data)']:[face38.toString(),'\n',parseObj410.toString(),'\nonmessage=e=>parseObj410(e.data)'])],{type:'text/javascript'}))
- let worker,d=document.createElement('dialog')
+ const url=extra10?'models/import.js':URL.createObjectURL(new Blob([finishSoup003.toString(),'\n',...(glb?[readBytes10.toString(),'\n',parseGLB003.toString(),'\nonmessage=e=>parseGLB003(e.data)']:stl?[parseSTL003.toString(),'\nonmessage=e=>parseSTL003(e.data)']:[face38.toString(),'\n',parseObj410.toString(),'\nonmessage=e=>parseObj410(e.data)'])],{type:'text/javascript'}))
+ let worker,meter,d=document.createElement('dialog')
  try{
-  d.style.cssText='width:310px;max-width:90vw;height:132px;padding:18px;border:0;border-radius:12px;color:#18324a;margin:auto'
-  d.innerHTML='<b>Чтение '+format+'</b><span style="float:right">0 %</span><progress max="100" style="display:block;width:100%;margin:12px 0;height:9px"></progress><button>Остановить</button>'
+  d.style.cssText='width:355px;max-width:90vw;min-height:132px;padding:18px;border:0;border-radius:12px;color:#18324a;margin:auto'
+  d.innerHTML='<b>'+format+'</b><button style="margin-top:14px">Отмена</button>'
+  const ui=$('readMeter10').cloneNode(true)
+  ui.removeAttribute('id');d.querySelector('button').before(ui)
+  meter=meter10(ui);meter.update(0,'Чтение файла')
+  $('busy').hidden=true
   document.body.append(d);d.showModal()
   worker=new Worker(url,extra10?{type:'module'}:undefined)
   return await new Promise((resolve,reject)=>{
@@ -1673,13 +1715,18 @@ async function readObj410(file,stl=false,glb=false,extra10=''){
     if(r.info10){Object.assign(info10,r.info10);return}
     if(r.error)return reject(Error(r.error))
     if(r.data){blocks.push(r.data);return}
-    if(r.length)return resolve({obj39:true,info10,length:r.length,blocks410:blocks,parts003:r.parts,bodies003:r.bodies,bodyIds003:r.ids})
-    d.querySelector('span').textContent=r.percent+' %'
-    d.querySelector('progress').value=r.percent
+    if(r.length){
+     meter.update(100,'Геометрия готова')
+     return resolve({obj39:true,info10,length:r.length,blocks410:blocks,parts003:r.parts,bodies003:r.bodies,bodyIds003:r.ids})
+    }
+    if(r.reading!=null)return meter.update(r.reading,'Чтение файла')
+    const geometry=extra10||glb
+    meter.update(r.percent,geometry?'Чтение геометрии':'Чтение файла')
+    if(!geometry&&r.percent===100)meter.update(null,'Обработка тел')
    }
    worker.postMessage(extra10?{file,format}:file)
   })
- }finally{worker?.terminate();d.remove();if(!extra10)URL.revokeObjectURL(url)}
+ }finally{meter?.close();worker?.terminate();d.remove();if(!extra10)URL.revokeObjectURL(url)}
 }
 
 // The vector kernel uses 3184 projection units. Retain the native transform
@@ -2240,10 +2287,117 @@ function status(msg,bad=false){$('status').textContent=msg;$('status').style.col
 function fail(e,area='operation'){if(area)log454(area,e);console.error(e);let msg=e.message||String(e);status(msg,true);if($('source').open)$('summary').textContent=msg;else if($('output').open)$('exportInfo').textContent=msg}
 window.onunhandledrejection=e=>fail(e.reason,null)
 window.onerror=m=>status(m,true)
-async function busy(label,fn){
- $('task').textContent=label;$('busy').hidden=false
- try{await pause();await fn()}catch(e){fail(e)}finally{$('busy').hidden=true}
+// File progress is separate from parsing. A library may not expose its internal work.
+function meter10(root){
+ const bar=root.querySelector('progress'),pct=root.querySelector('strong'),stage=root.querySelector('span')
+ const start=performance.now(),elapsed=root.querySelector('small')
+ const tick=()=>{elapsed.textContent=Math.floor((performance.now()-start)/1000)+(document.documentElement.lang==='en'?' s':' с')}
+ tick();const clock=setInterval(tick,500)
+ root.hidden=false
+ return {
+  update(value,label){
+   if(label)stage.textContent=label
+   if(value==null){bar.removeAttribute('value');pct.textContent='';return}
+   const n=Math.floor(Math.min(100,Math.max(0,value)))
+   bar.value=n;pct.textContent=n+' %'
+  },
+  close(){clearInterval(clock);root.hidden=true}
+ }
 }
+let readingMeter10
+function beginRead10(){
+ readingMeter10?.close()
+ readingMeter10=meter10($('readMeter10'))
+ readingMeter10.update(0,'Чтение файла')
+ return readingMeter10
+}
+function endRead10(){
+ readingMeter10?.close();readingMeter10=null
+}
+async function fileRead10(file,method,stage,auxiliary=false,signal){
+ let dialog,meter
+ signal?.throwIfAborted()
+ if(auxiliary){
+  dialog=document.createElement('dialog')
+  dialog.className='auxRead10'
+  const copy=$('readMeter10').cloneNode(true)
+  copy.removeAttribute('id');dialog.append(copy);document.body.append(dialog)
+  const controller=new AbortController(),button=document.createElement('button')
+  signal=controller.signal;button.type='button';button.textContent='Отмена';dialog.append(button)
+  button.onclick=()=>controller.abort()
+  dialog.oncancel=e=>{e.preventDefault();controller.abort()}
+  dialog.showModal();meter=meter10(copy)
+ }else meter=beginRead10()
+ try{
+  const result=await readBytes10(file,method,n=>meter.update(n,'Чтение файла'),signal)
+  await pause();signal?.throwIfAborted()
+  if(!auxiliary)meter.update(null,stage)
+  return result
+ }finally{if(dialog){meter.close();dialog.remove()}}
+}
+// Each attempt owns its abort signal. A previous import cannot commit into
+// a sheet that has been reopened after cancellation.
+let activeRead10
+function beginImport10(){
+ const job=new AbortController()
+ activeRead10=job
+ $('cancelRead10').onclick=()=>job.abort()
+ return job
+}
+function finishImport10(job){
+ if(job!==activeRead10)return
+ endRead10();$('busy').hidden=true
+ $('cancelRead10').onclick=null;activeRead10=null
+}
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!activeRead10||$('busy').hidden||document.querySelector('dialog[open]'))return
+ e.preventDefault();e.stopImmediatePropagation();activeRead10.abort()
+},true)
+function interrupt10(work,signal,stop){
+ if(!signal)return work
+ return new Promise((ok,no)=>{
+  const cancel=()=>{
+   no(signal.reason)
+   try{stop?.()?.catch?.(()=>{})}catch{}
+  }
+  signal.addEventListener('abort',cancel,{once:true})
+  Promise.resolve(work).then(ok,no).finally(()=>signal.removeEventListener('abort',cancel))
+  if(signal.aborted)cancel()
+ })
+}
+async function busy(label,fn){
+ if(activeRead10)return
+ const job=beginImport10()
+ $('task').textContent=label;$('busy').hidden=false
+ try{await pause();job.signal.throwIfAborted();await fn(job.signal)}
+ catch(e){if(!job.signal.aborted)fail(e)}
+ finally{finishImport10(job)}
+}
+// Move large JSON parses off the event thread. Only commit after checking all
+// views and yielding once so a pending Cancel click wins.
+async function readProject10(buffer,signal){
+ signal.throwIfAborted()
+ let parsed
+ if(buffer.byteLength<1048576){
+  parsed=JSON.parse(new TextDecoder().decode(buffer))
+ }else{
+  const source='onmessage=e=>{try{postMessage({value:JSON.parse(new TextDecoder().decode(e.data))})}catch(err){postMessage({error:err.message})}}'
+  const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+  let worker
+  try{
+   worker=new Worker(url)
+   parsed=await interrupt10(new Promise((ok,no)=>{
+    worker.onmessage=e=>e.data.error?no(Error(e.data.error)):ok(e.data.value)
+    worker.onerror=e=>{e.preventDefault();no(Error(e.message))}
+    worker.onmessageerror=()=>no(Error('Не удалось прочитать проект Грани'))
+    worker.postMessage(buffer,[buffer])
+   }),signal)
+  }finally{worker?.terminate();URL.revokeObjectURL(url)}
+ }
+ signal.throwIfAborted()
+ return inputProject(parsed,false,signal)
+}
+
 // Estimate a readable initial pen from the smaller repeated solids.
 // Only used for a fresh CAD import. Never override an edited project.
 function cadPen6(m){
@@ -3173,8 +3327,25 @@ window.onresize=()=>{if(P)position();if($("source").open)fitSheet()}
 
 let src=null,pageData=null,box=null,mag=1,selected=null,srcDrag=null,turn=0
 function fileTitle(name){return name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').slice(0,100)||'Аксонометрия'}
-function inputProject(s,only=false){
- let q=only?s:JSON.parse(s),m=q?.model;if(m?.mm){let g=m.mm,i=q.opts?.plane;if(!Number.isFinite(g.px)||g.px<=0||!Number.isFinite(g.s)||g.s<=0||!Array.isArray(g.N)||!Array.isArray(g.rows)||i!=null&&i!==0&&!g.N[i])throw Error('Повреждены данные масштаба')}
+// Validate nested CAD data before replacing the current project, including inactive sheets.
+function checkDrawingPaths10(m,b){
+ const coords=(v,min=4)=>Array.isArray(v)&&v.length>=min&&v.length%2===0&&v.every(Number.isFinite)
+ const paths=a=>Array.isArray(a)&&a.every(v=>coords(v))
+ if(b?.draw47!=null&&(!Array.isArray(b.draw47)||!b.draw47.every(o=>coords(o?.v)&&
+   (o.ctr==null||coords(o.ctr,2)&&o.ctr.length===2)&&(o.holes==null||paths(o.holes)))))
+  throw Error('Повреждены контуры эскиза на листе')
+ if(!m)return
+ if(m.solid45!=null&&(!Array.isArray(m.solid45)||!m.solid45.every(paths)))
+  throw Error('Повреждены контуры заливок CAD')
+ const cad=m.cad46
+ if(cad!=null&&(!Array.isArray(cad.pens)||!cad.pens.every(p=>Array.isArray(p)&&typeof p[0]==='string')||
+   !Array.isArray(cad.hidden)))throw Error('Повреждены данные слоёв CAD')
+ const pen=i=>Number.isInteger(i)&&i>=0&&i<cad?.pens.length
+ if(m.notes48!=null&&(!Array.isArray(m.notes48)||!m.notes48.every(n=>pen(n?.pen)&&Array.isArray(n.parts)&&
+   n.parts.every(z=>pen(z?.pen)&&paths(z.paths)))))throw Error('Повреждены аннотации CAD')
+}
+function inputProject(s,only=false,signal){
+ let q=only||typeof s!=='string'?s:JSON.parse(s),m=q?.model;if(m?.mm){let g=m.mm,i=q.opts?.plane;if(!Number.isFinite(g.px)||g.px<=0||!Number.isFinite(g.s)||g.s<=0||!Array.isArray(g.N)||!Array.isArray(g.rows)||i!=null&&i!==0&&!g.N[i])throw Error('Повреждены данные масштаба')}
  let validColor=c=>typeof c==='string'&&/^#[a-fA-F0-9]{6}$/.test(c)
  let paths=(ps,count,min,max)=>Array.isArray(ps)&&ps.length<=count&&ps.every(p=>Array.isArray(p)&&p.length>=min&&p.length<=max&&p.length%2===0&&p.every(x=>Number.isFinite(x)&&Math.abs(x)<=100000))
  if(m?.trails004&&!paths(m.trails004,Infinity,4,4))throw Error('Повреждены направляющие схемы')
@@ -3191,7 +3362,7 @@ function inputProject(s,only=false){
  if(m?.points49&&(!Array.isArray(m.points49)||!m.points49.every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&Number.isInteger(v[2])&&m.cad46?.pens?.[v[2]])))throw Error('Повреждены точки CAD')
  if(q.version!==1||!m||![m.W,m.H].every(i=>Number.isInteger(i)&&i>=25&&i<=1800)||m.sectionHatch10!=null&&!paths(m.sectionHatch10,Infinity,4,4)||!paths(m.lines,m.skin39?Infinity:650000,4,m.skin39?Infinity:500000)||m.skin39&&!paths(m.skin39,Infinity,8,Infinity)||!paths(q.seams,5000,4,4)||!paths(q.guides,5000,4,4)||!paths(q.marks,5000,2,2)||!Array.isArray(q.tones)||!q.tones.every(validTone6)||typeof q.name!='string'||!Array.isArray(q.opts?.colors)||q.opts.colors.length!==9||!q.opts.colors.every(validColor)||!validColor(q.opts.custom))throw Error('Не удалось прочитать проект Грани')
  for(let [k,min,max] of [['weight',.5,6],['margin',0,30],['gap',1,10],['light',0,100],['angle',0,360]])if(!Number.isFinite(q.opts[k])||q.opts[k]<min||q.opts[k]>max)throw Error('Проверьте параметры проекта')
- window.check19(q);if(only)return q;window.validate29(q);return window.load417(q)
+ checkDrawingPaths10(m);window.check19(q);if(only)return q;window.validate29(q);return window.load417(q,signal)
 }
 // No inference from bounding-box size: unitless coordinates are ambiguous.
 function meshUnits003(text,stl=false){
@@ -3274,7 +3445,7 @@ function imageDensity003(buf,png){
  }
  return 0
 }
-async function photo54(f,name){
+async function photo54(f,name,signal){
  let b=new Uint8Array(await f.slice(0,8).arrayBuffer())
 
  let type=b[0]===255&&b[1]===216&&b[2]===255
@@ -3284,16 +3455,10 @@ async function photo54(f,name){
 
  if(!type)throw Error('Нужен корректный PNG или JPEG')
 
- let url=await new Promise((ok,no)=>{
-  let r=new FileReader()
-  r.onload=()=>ok(r.result)
-  r.onerror=()=>no(r.error)
-  r.readAsDataURL(f.slice(0,f.size,'image/'+type))
- })
-
+ const url=await fileRead10(f.slice(0,f.size,'image/'+type),'readAsDataURL','Подготовка изображения',false,signal)
  let im=new Image()
  im.src=url
- await im.decode()
+ await interrupt10(im.decode(),signal,()=>im.removeAttribute('src'))
 
  let k=1600/Math.max(im.naturalWidth,im.naturalHeight)
  let size=v=>Math.max(25,Math.round(k*v))
@@ -3305,6 +3470,7 @@ async function photo54(f,name){
   photo54:url
  }
  const density=imageDensity003(await f.slice(0,262144).arrayBuffer(),type==='png')
+ signal?.throwIfAborted()
  if(density&&Math.min(im.naturalWidth,im.naturalHeight)*k>=25){
   model.autoPx003=density*k;model.scaleHint003='Размер печати из DPI изображения'
  }
@@ -3436,6 +3602,12 @@ function dash46(pen,unit){
  return d
 }
 function rgb46(p){return /^#[a-f0-9]{6}$/i.test(p[1])?p[1]:'#000000'}
+// Six-field CAD pens carry the effective object style only. Keep the saved
+// array intact and resolve each missing layer property independently.
+function layerStyle46(p){
+ const color=p[7]??p[1],weight=p[8]??p[2],type=p[9]||p[3]||'Continuous'
+ return [color,weight,type,p[10]??(type===p[3]?p[4]:[])]
+}
 function rule46(a){
  if(!a.cadPen)return ''
  let pen=a.cadPen
@@ -3447,6 +3619,20 @@ window.readScale432=function(s){
  let a=String(s).replaceAll(',','.').split(':').map(Number)
  if(a.length===2&&a.every(x=>Number.isFinite(x)&&x>0)&&a[0]/a[1]>=.00001&&a[0]/a[1]<=1000)return a[0]/a[1]
  return 0
+}
+function clipFill(rings,box){
+ return rings.map(p=>{
+  for(let i=0;i<4&&p.length;i++){
+   let a=i%2,w=box[i],q=[]
+   for(let j=0,k=p.length-2;j<p.length;k=j,j+=2){
+    let x=p[k+a]-w,y=p[j+a]-w
+    if(x*y<0){let t=x/(x-y);q.push(p[k]+(p[j]-p[k])*t,p[k+1]+(p[j+1]-p[k+1])*t)}
+    if(i<2?y>=0:y<=0)q.push(p[j],p[j+1])
+   }
+   p=q
+  }
+  return p
+ }).filter(p=>p.length>=6)
 }
 async function cad55(f,name,ext,paper46){
 
@@ -3465,7 +3651,7 @@ async function cad55(f,name,ext,paper46){
   bar.max=len
   let rows=[],notes=[],meta
   for(let i=0;i<len;i++){
-   step('Подготовка модели · '+(i+1)+' / '+len)
+   step('Подготовка модели · '+Math.floor(100*i/len)+' % · '+(i+1)+' / '+len)
    let part=await run(api.Part56(i),40000)
    if(!part)throw Error('Неполный ответ')
    for(let line of part.split('\n')){
@@ -3475,12 +3661,18 @@ async function cad55(f,name,ext,paper46){
     else{r.src48=id;(id<0?notes:rows).push(r)}
    }
    bar.value=i+1
+   if(i+1===len)step('Подготовка модели · 100 %')
   }
   if(!meta)throw Error('Не получены данные слоёв')
   return [meta[0],meta[1],rows,meta[2],meta[3],notes,meta[4]]
  }
- function annotations48(data){
+ async function annotations48(data){
+  let deadline=performance.now()+24
   for(let row of data[5]){
+   if(performance.now()>deadline){
+    await run(new Promise(ok=>setTimeout(ok,0)))
+    deadline=performance.now()+24
+   }
    let [kind,text,items,pen]=row,parts=[]
    for(let r of items){
     let [pi,k,v]=r
@@ -3519,9 +3711,13 @@ async function cad55(f,name,ext,paper46){
    pens=full[4]
    cache46.clear();L=[];S.clear();all=[]
    await visible45(full[2],pens,false)
-   annotations48(full)
-   let lines=[]
+   await annotations48(full)
+   let lines=[],deadline=performance.now()+24
    for(let o of all){
+    if(performance.now()>deadline){
+     await run(new Promise(ok=>setTimeout(ok,0)))
+     deadline=performance.now()+24
+    }
     if(!selected.has(o.src48))continue
     let p=o.p,box=selected.get(o.src48)
     if(!box||p.note48||p.point49){lines.push(p);continue}
@@ -3597,7 +3793,7 @@ async function cad55(f,name,ext,paper46){
   bar.max=f.size
 
   for(let i=0;i<f.size;i+=n){
-   step('Передача файла · '+Math.floor(100*i/f.size)+'%')
+   step('Чтение файла · '+Math.floor(100*i/f.size)+' %')
 
    let b=await run(f.slice(i,i+n).arrayBuffer())
 
@@ -3605,6 +3801,7 @@ async function cad55(f,name,ext,paper46){
 
    bar.value=i+b.byteLength
   }
+  step('Чтение файла · 100 %');await pause()
 
   }
   step('Запуск модуля чтения')
@@ -3614,7 +3811,7 @@ async function cad55(f,name,ext,paper46){
 
   data=await receive48(false)
   await visible45(data[2],data[4],data[6])
-  annotations48(data)
+  await annotations48(data)
   data[2]=data[5]=null
  }catch(e){
   if(closed)return
@@ -3632,20 +3829,6 @@ async function cad55(f,name,ext,paper46){
  }
  let [unit,ignored,rows,failed,pens]=data
 
- function clipFill(rings,box){
-  return rings.map(p=>{
-   for(let i=0;i<4&&p.length;i++){
-    let a=i%2,w=box[i],q=[]
-    for(let j=0,k=p.length-2;j<p.length;k=j,j+=2){
-     let x=p[k+a]-w,y=p[j+a]-w
-     if(x*y<0){let t=x/(x-y);q.push(p[k]+(p[j]-p[k])*t,p[k+1]+(p[j+1]-p[k+1])*t)}
-     if(i<2?y>=0:y<=0)q.push(p[j],p[j+1])
-    }
-    p=q
-   }
-   return p
-  }).filter(p=>p.length>=6)
- }
  function inside(x,y,g){
   let yes=false
   for(let p of g)for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)
@@ -4098,11 +4281,18 @@ async function cad55(f,name,ext,paper46){
  cancel.onclick=()=>d.close()
  put.onclick=()=>d.close('ok')
  let copyOnly=false
- let finish46=async()=>{
-  if(data[6])try{await exact48()}catch(err){if(closed)return;throw err}finally{await api.Reset56()}
+ async function project46(){
   let {lines,x,y,a,b,r,m}=result
-  let coordinates=0
+  let coordinates=0,processed=0,deadline=performance.now()+24
+  async function progress(){
+   bar.value=processed
+   step('Подготовка вида · '+Math.floor(100*processed/bar.max)+' %')
+   await run(new Promise(ok=>setTimeout(ok,0)))
+   deadline=performance.now()+24
+  }
+  bar.max=Math.max(1,2*lines.length);bar.value=0
   for(let p of lines){
+   if(!(++processed%512)&&performance.now()>deadline)await progress()
    if(p.note48){for(let z of p.note48.parts)for(let path of z.paths)coordinates+=path.length}
    else for(let v of p.g||[p])coordinates+=v.length
   }
@@ -4111,6 +4301,7 @@ async function cad55(f,name,ext,paper46){
   let map46=p=>p.map((t,i)=>14+k*(i%2?b-(t-y):t-x))
   let solid45=[],solidPens46=[],local29=[],geo=[],notes48=[],points49=[]
   for(let p of lines){
+   if(!(++processed%512)&&performance.now()>deadline)await progress()
    if(p.point49){points49.push([...map46(p),p.pen]);continue}
    if(p.note48){
     let n=p.note48
@@ -4133,6 +4324,8 @@ async function cad55(f,name,ext,paper46){
    points49,notes48,cad46:{pens,k,hidden:[],u:k/m,r},cad55:{u30:k/m,r30:r},lines:geo}
   let opts={...defaultStyle(),theme:4,colors:themes[4].slice(1),margin:0,weight:1,grid:false,dots:false}
   let project={model,name,version:1,opts,local29,guides:[],marks:[],seams:[],tones:[]}
+  if(f)await progress()
+  if(closed)return
   if(copyOnly){
    window.buffer46=JSON.stringify(project)
    window.remember46?.('cad')
@@ -4141,6 +4334,16 @@ async function cad55(f,name,ext,paper46){
   }
   source=null
   init(model,name,project)
+ }
+ async function finish46(){
+  if(data[6])try{await exact48()}catch(err){if(closed)return;throw err}finally{await api.Reset56()}
+  if(closed)return
+  if(f){
+   wait.close();document.body.append(wait);wait.showModal()
+   step('Подготовка вида')
+  }
+  try{await project46()}catch(err){if(!closed)throw err}
+  finally{wait.remove()}
  }
  d.onkeydown=e=>{
   e.stopPropagation()
@@ -4177,6 +4380,7 @@ async function chooseDwg003(){
  finally{dialog.remove()}
 }
 async function dwg003(f,sat=false){
+ $('busy').hidden=true
  const api=window.chrome.webview.hostObjects.import56,wait=document.createElement('dialog')
  wait.innerHTML='<h3>Импорт '+(sat?'ACIS SAT':'3D DWG')+'</h3><p style="display:flex;justify-content:space-between"><span>Чтение геометрии</span><strong style="font-variant-numeric:tabular-nums">0 %</strong></p><progress aria-label="Чтение геометрии" style="width:100%" value="0" max="100"></progress><p><button>Отмена</button></p>'
  const progress=(pct,label)=>{
@@ -4193,9 +4397,12 @@ async function dwg003(f,sat=false){
   await api.Begin56()
   for(let i=0;i<f.size;i+=524288){
    check();await api.Push56(b64(new Uint8Array(await f.slice(i,i+524288).arrayBuffer())))
-   progress(5*Math.min(1,(i+524288)/f.size))
+   progress(100*Math.min(1,(i+524288)/f.size),'Чтение файла')
   }
-  check();await api.Run56(sat?'sat':'dwg3')
+  await pause();check()
+  wait.querySelector('progress').value=0
+  progress(0,'Чтение геометрии')
+  await api.Run56(sat?'sat':'dwg3')
   let count
   while((count=await api.Size56())===-1){
    check();progress(await api.GeometryPercent6());await new Promise(r=>setTimeout(r,80))
@@ -4231,7 +4438,8 @@ async function dwg003(f,sat=false){
  }catch(e){if(!cancelled)throw e}
  finally{wait.remove();await api.Reset56()}
 }
-async function loadFile(f){
+async function loadFile(f,signal){
+ signal?.throwIfAborted()
  if(!f)return
  if(!window.add29&&(changed||window.dirty29)&&!confirm('Открыть файл без сохранения текущего проекта?'))return
  let ext=f.name.split('.').at(-1).toLowerCase(),name=fileTitle(f.name),obj={ext,name}
@@ -4248,25 +4456,29 @@ async function loadFile(f){
  }
  if(ext==='dwg'||ext==='dxf')return cad55(f,name,ext).catch(e=>{log454('cad',e);alert("Импорт CAD\n"+e.message)});if(ext==='gran'){
   const adding=window.add29
-  await inputProject(await f.text())
+  await readProject10(await fileRead10(f,'readAsArrayBuffer','Проверка проекта',false,signal),signal||new AbortController().signal)
   if(!adding)window.remember422?.(f)
   return
  }
  if(ext==='pdf'){
- obj.pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,useSystemFonts:true,enableXfa:false}).promise
- obj.page=1;obj.groups=(await obj.pdf.getOptionalContentConfig()).getGroups()
- }else if(['png','jpg','jpeg'].includes(ext))return photo54(f,name)
+ const task=pdfjsLib.getDocument({data:new Uint8Array(await fileRead10(f,'readAsArrayBuffer','Подготовка страниц',false,signal)),isEvalSupported:false,useSystemFonts:true,enableXfa:false})
+ try{
+  obj.pdf=await interrupt10(task.promise,signal)
+  obj.page=1;obj.groups=(await interrupt10(obj.pdf.getOptionalContentConfig(),signal)).getGroups()
+ }catch(err){task.destroy().catch(()=>{});throw err}
+ }else if(['png','jpg','jpeg'].includes(ext))return photo54(f,name,signal)
  else if(['obj','fbx','ifc','glb','stl','stp','step','igs','iges','sat'].includes(ext)){
-  obj.mesh=['fbx','ifc'].includes(ext)?await readObj410(f,false,false,ext):ext==='sat'?await dwg003(f,true):['obj','stl','glb'].includes(ext)?await readObj410(f,ext==='stl',ext==='glb'):await stepMesh(f,ext==='igs'||ext==='iges')
+  obj.mesh=['fbx','ifc'].includes(ext)?await readObj410(f,false,false,ext):ext==='sat'?await dwg003(f,true):['obj','stl','glb'].includes(ext)?await readObj410(f,ext==='stl',ext==='glb'):await stepMesh(f,ext==='igs'||ext==='iges',signal)
   if(!obj.mesh)return
   if(ext==='stl'||['glb','ifc','fbx'].includes(ext))obj.mesh.format003=ext.toUpperCase()
   if(ext==='obj'||ext==='stl')obj.sourceUnit003=meshUnits003(await f.slice(0,ext==='stl'?80:65536).text(),ext==='stl')
   obj.params={yaw:32,alt:24,crease:28,up:obj.mesh.info10?.up||(ext==='glb'?'Y':'Z')}
  }
  else throw Error('Поддерживаются PDF, PNG, JPG, OBJ, FBX, IFC, GLB, STL, STEP, IGES, SAT, DWG, DXF и проекты .gran')
+ signal?.throwIfAborted()
  await openSource(obj)
 }
-function choose(f){busy('Открываю файл…',()=>loadFile(f))}
+function choose(f){return busy('Открываю файл…',signal=>loadFile(f,signal))}
 function open447(){if(window.host442)return chrome.webview.postMessage('tabs442:pick');$('file').value='';$('file').click()}
 function files442(list){
  if(!list?.length)return
@@ -4312,7 +4524,14 @@ $('sfit').onclick=()=>{camera5.x=camera5.y=0;mag=1;fitSheet()}
 $('sminus').onclick=()=>zoom5(mag/1.35)
 $('splus').onclick=()=>zoom5(mag*1.35)
 $('cancel').onclick=()=>$('source').close()
-$('source').onclose=()=>{stopOrbit003();turn++;src=null;pageData=null;srcDrag=null}
+const retainedPDF10=new WeakSet()
+$('source').onclose=()=>{
+ stopOrbit003();forget003();turn++
+ const pdf=src?.pdf
+ if(pdf&&!retainedPDF10.has(pdf))pdf.destroy().catch(()=>{})
+ $('source').classList.remove('busy')
+ src=null;pageData=null;srcDrag=null
+}
 // Camera-only preview. Centre before converting to float to retain local detail.
 function orbitGPU003(mesh){
  const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:true,alpha:false})
@@ -5123,6 +5342,7 @@ function orbit003(obj){
  }
 }
 async function openSource(obj){
+ $('source').classList.remove('busy')
  $('cutImport10').hidden=!obj.mesh
  $('cutImport10').onclick=()=>window.sectionTools10.importSection10(obj).catch(fail)
  src=obj;$('srcTitle').textContent=obj.name;box=null;selected=null;mag=1
@@ -5306,8 +5526,8 @@ async function displayPage(){
   let view=page.getViewport({scale:k});W=vp.width;H=vp.height
   cv.width=Math.ceil(view.width);cv.height=Math.ceil(view.height)
   const groups=src.groups
-  await Promise.all([page.getOperatorList().then(ops=>{
-   if(turn===id)parts=extract(pdfjsLib,ops,vp,groups)
+  await Promise.all([page.getOperatorList().then(async ops=>{
+   if(turn===id)parts=await extract(pdfjsLib,ops,vp,groups,()=>turn===id&&$('source').open)
   }),page.render({canvasContext:c,viewport:view}).promise])
   if(turn!==id)return
  }else{
@@ -5341,7 +5561,7 @@ async function displayPage(){
  $('raster').onchange=refreshSummary
  if(!src.pdf)$('raster').disabled=true
  fitSheet();refreshSummary()
- }catch(e){fail(e,'import');$('srcNote').textContent=e.message}
+ }catch(e){if(turn===id&&$('source').open){fail(e,'import');$('srcNote').textContent=e.message}}
  finally{if(turn===id)$('source').classList.remove('busy')}
 }
 function sheetPoint(e){
@@ -5370,7 +5590,8 @@ $('create').onclick=async()=>{
  if(src.mesh&&!src.mesh.length)return
  $('summary').textContent='Собираю вид и ищу замкнутые грани…';$('source').classList.add('busy')
  try{
- await pause();if(!src)return
+ const original=src
+ await pause();if(!src||src!==original||!$('source').open)return
  let lines,bodyNotes,pxPaper003
  if(src.mesh){
   if(src.mmPerUnit003===0){$('meshUnit003')?.focus();throw Error('Введите положительное число миллиметров в единице модели.')}
@@ -5413,6 +5634,7 @@ $('create').onclick=async()=>{
   await window.sectionTools10.rememberSection10(model,src)
   if(src!==current||src.mesh!==mesh||!$('source').open)return
  }
+ await pause();if(src!==original||!$('source').open)return
  source=src;model.fine35=!!(src.pdf||src.mesh);model.cad=!!src.mesh?.faces&&src.params.detail!==false
  if(pxPaper003){
   model.scaleHint003='Миллиметры страницы PDF · проверьте масштаб исходного чертежа'
@@ -5420,8 +5642,9 @@ $('create').onclick=async()=>{
  const inventory=src.inventory003?.()
  if(bodyNotes||inventory)plans003.set(model,{bodyNotes,inventory})
  try{init(model,src.name+(src.pdf?' · лист '+src.page:''));if(lines.engine411)status('Вид готов. '+lines.engine411)}catch(e){source=old;throw e}
+ if(src.pdf)retainedPDF10.add(src.pdf)
  $('source').close()
- }catch(e){fail(e)}finally{$('source').classList.remove('busy')}
+ }catch(e){if($('source').open)fail(e)}finally{$('source').classList.remove('busy')}
 }
 
 let outputRevision=-1,doneTest=''
@@ -5436,7 +5659,16 @@ function sendBytes(data,ext,quick=false){
  }
 }
 function saved(ext){
- if(ext==='gran'){if($('book29').open)$('hint29').textContent='Проект сохранён';window.dirty29=window.saved29!==window.rev29;savedRev=window.chrome?.webview?outputRevision:historyList[cursor].rev;changed=historyList[cursor].rev!==savedRev;window.recovery430?.manual()}
+ if(ext==='gran'){
+  window.dirty29=window.saved29!==window.rev29
+  savedRev=window.chrome?.webview?outputRevision:historyList[cursor].rev
+  changed=historyList[cursor].rev!==savedRev
+  const unsaved=changed||window.dirty29
+  const message=unsaved?'Файл записан. Остались несохранённые изменения':'Проект сохранён'
+  if($('book29').open)$('hint29').textContent=message
+  if(unsaved)return status(message)
+  window.recovery430?.manual()
+ }
  status(ext==='clip'?'PNG скопирован в буфер обмена':'Сохранено · '+ext.toUpperCase())
 }
 function save(asCopy=false){
@@ -5532,7 +5764,7 @@ themes.push(
  ['Полярная ночь','#101125','#242743','#dedfff','#fc9479','#606fb8','#414781','#b5c5fc','#2b3264','#7981a8'])
 const main=document.querySelector('main'),prior=init
 main.hidden=$('save').disabled=$('export').disabled=true
-main.insertAdjacentHTML('beforebegin','<div id="start" style="text-align:center;padding:20vh 0;background:#edf3f7;height:calc(100vh - 100px)"><h1>Грань 0.1.0</h1><p>Перетащите модель или чертёж в окно</p><div id="beginSlot447"></div><p>STEP · IGES · SAT · OBJ · GLB · STL · PDF · PNG · JPG · GRAN</p></div>')
+main.insertAdjacentHTML('beforebegin','<div id="start" style="text-align:center;padding:20vh 0;background:#edf3f7;height:calc(100vh - 100px)"><h1>Грань 0.1.1</h1><p>Перетащите модель или чертёж в окно</p><div id="beginSlot447"></div><p>STEP · IGES · SAT · OBJ · GLB · STL · PDF · PNG · JPG · GRAN</p></div>')
 status('Откройте модель, чертёж или проект')
 init=(...args)=>{
  $('start').hidden=true
@@ -5556,9 +5788,55 @@ document.addEventListener('change',e=>{
  u.value=r.value
  if(old!==r.value)for(let k of ['input','change'])r.dispatchEvent(new Event(k,{bubbles:true}))
 })
+async function stepWorker10({data}){
+ try{
+  if(data.url){
+   importScripts(data.url+'.js')
+   const wasm=await fetch(data.url+'.wasm')
+   if(!wasm.ok)throw Error('Не удалось загрузить модуль STEP')
+   self.lib=await occtimportjs({wasmBinary:new Uint8Array(await wasm.arrayBuffer())})
+   postMessage({ready:true})
+   return
+  }
+  const mesh=buildStep10(self.lib,data.buffer,data.iges,percent=>postMessage({percent}))
+  // Structured cloning a typed array drops its custom properties.
+  const {faces,total,bodies003,round5,format003}=mesh
+  postMessage({mesh,faces,total,bodies003,round5,format003},[mesh.buffer,faces.buffer])
+ }catch(e){postMessage({error:e.message||String(e)})}
+}
+// Keep the UI and elapsed timer responsive during the synchronous OCCT call.
+// Transfer the buffer only after the worker has loaded the local kernel.
+async function stepMesh(f,iges=false,signal){
+ const buffer=await fileRead10(f,'readAsArrayBuffer','Подготовка геометрии',false,signal)
+ const source=[radii5,circles5,bodyName003,buildStep10,stepWorker10,'onmessage=stepWorker10'].join('\n')
+ const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+ let worker,sent=false
+ try{
+  worker=new Worker(url)
+  return await interrupt10(new Promise((resolve,reject)=>{
+   worker.onerror=e=>{e.preventDefault();reject(Error(e.message||'Ошибка чтения геометрии'))}
+   worker.onmessageerror=()=>reject(Error('Не удалось передать сетку'))
+   worker.onmessage=({data})=>{
+    if(data.error)return reject(Error(data.error))
+    if(data.ready){
+     readingMeter10?.update(null,'Чтение геометрии')
+     try{worker.postMessage({buffer,iges},[buffer]);sent=true}catch(e){reject(e)}
+    }else if(data.percent!=null)readingMeter10?.update(data.percent,'Обработка тел')
+    else{
+     const {mesh,...meta}=data
+     for(const [k,v] of Object.entries(meta))if(v!==undefined)mesh[k]=v
+     resolve(mesh)
+    }
+   }
+   worker.postMessage({url:new URL('step/occt-import-js',document.baseURI).href})
+  }),signal)
+ }catch(e){
+  if(sent||signal?.aborted)throw e
+  return interrupt10(stepLocal10(buffer,iges,signal),signal)
+ }finally{worker?.terminate();URL.revokeObjectURL(url)}
+}
 let occt427
-async function stepMesh(f,iges=false){
- const format=iges?'IGES':'STEP'
+async function stepLocal10(buffer,iges,signal){
  const kernel=occt427??=(async()=>{
   const load=async path=>{
    const r=await fetch('step/'+path,{cache:'no-store'})
@@ -5577,9 +5855,13 @@ async function stepMesh(f,iges=false){
    return await occtimportjs({wasmBinary:new Uint8Array(await wasm.arrayBuffer())})
   }finally{URL.revokeObjectURL(url)}
  })()
- let lib,buffer
- try{[lib,buffer]=await Promise.all([kernel,f.arrayBuffer()])}
- catch(e){occt427=null;throw e}
+ let lib
+ try{lib=await kernel}catch(e){occt427=null;throw e}
+ signal?.throwIfAborted()
+ return buildStep10(lib,buffer,iges,()=>{})
+}
+function buildStep10(lib,buffer,iges,report){
+ const format=iges?'IGES':'STEP'
  const data=lib[iges?'ReadIgesFile':'ReadStepFile'](new Uint8Array(buffer),{linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:.000055,angularDeflection:.075})
  if(!data.success)throw Error('Не удалось прочитать '+format)
  let n=data.meshes.reduce((s,m)=>s+m.index.array.length,0)
@@ -5603,7 +5885,10 @@ async function stepMesh(f,iges=false){
   for(const child of node.children||[])visit(child,name?[...path,name]:path)
  }
  visit(data.root,[])
+ let last=-1
  for(const [index,m] of data.meshes.entries()){
+  const percent=Math.floor(100*index/data.meshes.length)
+  if(percent!==last){report(percent);last=percent}
   const b=k/9,c=m.index.array.length/3,first=id+1,before=a.total||0
   if(!c)continue
   if(!Number.isInteger(c))throw Error('Повреждённая сетка '+format)
@@ -5615,6 +5900,7 @@ async function stepMesh(f,iges=false){
   for(let i of m.index.array)for(let j=0;j<3;j++)a[k++]=p[3*i+j]
  }
  if(!a.every(Number.isFinite))throw Error('Некорректная геометрия '+format)
+ report(100)
  if(iges)a.format003=format
  return a
 }
@@ -8702,6 +8988,7 @@ window.rev29=0
 window.validate29=q=>{
  let b=q.book29
  if(!b||window.add29)return
+ checkDrawingPaths10(null,b)
  if(b.paperDims003!=null){
   const pair=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)
   if(!Array.isArray(b.paperDims003)||b.paperDims003.some(d=>!d||!valid31(d.st)||!pair(d.off)||
@@ -9499,8 +9786,11 @@ window.polar434=(()=>{
  const format=n=>Number(n.toFixed(5)).toString().replace('.',',')+'°'
  const valid=n=>Number.isFinite(n)&&n>=.1&&n<=180
  const pref='gran.polarStep434'
- let step=45,source=0
- try{const v=Number(localStorage.getItem(pref));if(valid(v))step=v}catch{}
+ function readStep(){
+  try{const v=Number(localStorage.getItem(pref));if(valid(v))return v}catch{}
+  return 45
+ }
+ let step=readStep(),source=0
  const ray=document.createElementNS('http://www.w3.org/2000/svg','svg')
  ray.id='ray434'
  ray.setAttribute('aria-hidden','true')
@@ -9602,6 +9892,61 @@ window.polar434=(()=>{
   dlg.style.bottom=Math.max(6,innerHeight-b.top+8)+'px'
   dlg.showModal()
  }
+ // Store directions as one choice. Shift only suspends the active constraint.
+ // Snap and chain have independent keys so tabs cannot overwrite unrelated changes.
+ function rememberModes(){
+  const prefix='gran.modes.'
+  const bars=[
+   {ortho:el('ortho'),polar:toggles[0],snap:el('osnap'),chain:el('chain')},
+   {ortho:el('ortho48'),polar:toggles[1],snap:el('snap47'),chain:el('chain47')}
+  ]
+  const defaults={direction:'free',snap:bars[0].snap.checked?'1':'0',chain:'0'}
+  const keys=Object.keys(defaults)
+  let syncing=false
+  function apply(key,value,notify){
+   // Only the active workspace may refresh a live command or its status text.
+   const active=notify?bars[+el('book29').open]:null
+   syncing=true
+   try{
+    for(const bar of bars){
+     for(const field of key==='direction'?['ortho','polar']:[key]){
+      const input=bar[field],on=key==='direction'?value===field:value==='1'
+      if(input.checked===on)continue
+      input.checked=on
+      if(bar===active)input.dispatchEvent(new Event('change',{bubbles:true}))
+     }
+    }
+   }finally{syncing=false}
+  }
+  function restore(key,notify){
+   const valid=v=>key==='direction'?['free','ortho','polar'].includes(v):v==='1'||v==='0'
+   let value
+   try{
+    value=localStorage.getItem(prefix+key)
+    if(value===null){
+     // Migrate the former per-workspace keys, preferring explicit sheet choices.
+     value=['sheet','model'].map(name=>localStorage.getItem(prefix+name+'.'+key)).find(valid)
+     if(value!=null)localStorage.setItem(prefix+key,value)
+    }
+   }catch{}
+   apply(key,valid(value)?value:defaults[key],notify)
+  }
+  function save(key,value){
+   if(syncing)return
+   apply(key,value,false)
+   try{localStorage.setItem(prefix+key,value)}catch(err){console.warn('Drawing mode storage',err)}
+  }
+  for(const key of keys)restore(key,false)
+  for(const [i,bar] of bars.entries()){
+   const direction=()=>save('direction',bar.ortho.checked?'ortho':bar.polar.checked?'polar':'free')
+   bar.ortho.addEventListener('change',direction)
+   window.addEventListener('polar434change',e=>{if(e.detail===i)direction()})
+   for(const key of ['snap','chain'])bar[key].addEventListener('change',()=>save(key,bar[key].checked?'1':'0'))
+  }
+  window.addEventListener('storage',e=>{
+   for(const key of keys)if(e.key===null||e.key===prefix+key)restore(key,true)
+  })
+ }
  function install(){
   dlg.innerHTML='<div class="top434"><strong id="title434">Шаг угла</strong><button type="button" aria-label="Закрыть" id="close434">×</button></div>'+
    '<div class="steps434">'+[5,10,15,18,22.5,30,45,60,90].map(n=>'<button type="button" data-step="'+n+'">'+format(n)+'</button>').join('')+'</div>'+
@@ -9635,7 +9980,11 @@ window.polar434=(()=>{
    menu.onclick=()=>open(i)
    ortho.addEventListener('change',()=>{if(ortho.checked){check.checked=false;hide()}},true)
   }
+  rememberModes()
   reflect()
+  window.addEventListener('storage',e=>{
+   if(e.key===pref||e.key===null){step=readStep();hide();reflect()}
+  })
   window.addEventListener('keydown',e=>{
    if(e.key!=='F10'||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||!el('start').hidden||document.querySelector('dialog[open]:not(#book29)'))return
    e.preventDefault();e.stopImmediatePropagation()
@@ -10055,14 +10404,14 @@ if(typeof ResizeObserver==='function')new ResizeObserver(schedule413).observe($(
 
 
 window.remember413=remember413
-async function warm417(p){
+async function warm417(p,signal){
  if(window.bake427.ready(p.model))return
  let m=p.model,L=m.lines,web=window.chrome?.webview
  if(!web||!window.accel411||!m.skin39||p.seams.length||L.length<10000||m.ink26?.length||p.curves23?.length||!L.every(a=>a.length===4)||hot40.has(m.skin39)||cacheFaces413.has(m))return
  if(m.fillJoints6)L=fillLines6(L)
  let id=++ticket411,key='obj411:'+id+':',recv,transfer
  try{
-  await new Promise((ok,no)=>{
+  await interrupt10(new Promise((ok,no)=>{
    recv=e=>{if(e.data===key+'error')no(Error('Контуры'))}
    transfer=e=>{
     if(e.additionalData?.job411!==id)return
@@ -10092,7 +10441,7 @@ async function warm417(p){
    web.addEventListener('message',recv)
    web.addEventListener('sharedbufferreceived',transfer)
    web.postMessage(key+'start:'+L.length)
-  })
+  }),signal)
  }catch{}finally{
   web.removeEventListener('message',recv)
   web.removeEventListener('sharedbufferreceived',transfer)
@@ -10100,15 +10449,22 @@ async function warm417(p){
  }
 }
 let loading430=false
-async function load417(q){
+async function load417(q,signal){
+ signal?.throwIfAborted()
  const docs427=x=>[x,...(x.book29?.v||[]).filter(v=>v.d).map(v=>v.d)]
  let docs=window.add29?[q]:docs427(q)
  const later=window.add29?[]:(q.album36?.others||[]).flatMap(docs427)
  for(let [i,p] of docs.entries()){
   $('task').textContent='Открытие проекта · вид '+(i+1)+' из '+docs.length
-  await window.bake427.preload(p)
-  await warm417(p)
+  readingMeter10?.update(100*i/docs.length,'Подготовка видов')
+  if(signal){await pause();signal.throwIfAborted()}
+  await interrupt10(window.bake427.preload(p),signal)
+  signal?.throwIfAborted()
+  await warm417(p,signal)
+  signal?.throwIfAborted()
+  readingMeter10?.update(100*(i+1)/docs.length,'Подготовка видов')
  }
+ if(signal){await pause();signal.throwIfAborted()}
  if(later.length)setTimeout(async()=>{
   for(const p of later)await window.bake427.preload(p)
  },80)
@@ -10559,7 +10915,7 @@ function coverE5(){
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" font-family="'+(title?'Segoe UI,Arial':face30(B.font30))+'">'+frame+'<clipPath id="crop29">'+crop30()+'</clipPath><g clip-path="url(#crop29)">'+(layout416==='pdf'?'<!--views417-->':s)+'</g><g id="sketch47">'+paper47(B)+'</g>'+(edit?'<g id="temp47"></g>':'')+'<g id="labels30">'+(layout416===true?sectionMarks10(false)+oldNotes31(false):notes30(edit))+'</g></svg>'
 }
 function fit29(){
- let d=$('desk29'),k=Z*Math.min((d.clientWidth-34)/W,(d.clientHeight-34)/H)
+ let d=$('desk29'),k=Z*Math.min((d.offsetWidth-34)/W,(d.offsetHeight-34)/H)
  page29.style.width=W*k+'px'
  page29.style.height=H*k+'px';schedule413()
 }
@@ -10612,9 +10968,12 @@ $('mainLayer47').onclick=cadButton46.onclick=()=>{
  const base=meta.original47||meta.pens
  let table=new Map(),types=new Map(),draft=new Map(meta.edits47||[])
  const defaults=[['Continuous',[]],['DASHED',[6,-3]],['CENTER',[12,-2,2,-2]],['DOTTED',[0,-2]],['DASHDOT',[8,-2,0,-2]],['HIDDEN',[3,-1.5]]]
- for(let a of base){types.set(a[9],a[10]);types.set(a[3],a[4])}
+ for(let a of base){
+  const [,,name,dash]=layerStyle46(a)
+  types.set(name,dash);types.set(a[3],a[4])
+ }
  for(let [k,d] of defaults)if(!types.has(k))types.set(k,d)
- for(let i of new Set([...(p.local29||[]).map(v=>v[4]),...original.solidPens46,...(original.points49||[]).map(v=>v[2]),...(original.notes48||[]).flatMap(n=>[n.pen,...n.parts.map(z=>z.pen)])])){
+ for(let i of new Set([...(p.local29||[]).map(v=>v[4]),...(original.solidPens46||[]),...(original.points49||[]).map(v=>v[2]),...(original.notes48||[]).flatMap(n=>[n.pen,...n.parts.map(z=>z.pen)])])){
   let a=base[i];if(a&&!table.has(a[0]))table.set(a[0],a)
  }
  const dlg=document.createElement('dialog')
@@ -10689,7 +11048,7 @@ $('mainLayer47').onclick=cadButton46.onclick=()=>{
 
  only.checked=!!meta.only47
  function sample(r){
-  let a=r.a,z=draft.get(r.name)||{},rgb=z.c||a[7],w=z.w??a[8],type=z.type||a[9]
+  const [color,weight,name]=layerStyle46(r.a),z=draft.get(r.name)||{},rgb=z.c||color,w=z.w??weight,type=z.type||name
   r.row.classList.toggle('changed',draft.has(r.name))
   r.color.value=rgb==='auto'?'#000000':rgb;r.weight.value=w;r.style.value=type
   let dash=dash46([0,0,0,0,types.get(type)||[],1],1)
@@ -10707,7 +11066,7 @@ $('mainLayer47').onclick=cadButton46.onclick=()=>{
   row.querySelector('span').textContent=name;row.title=name
   box.checked=!meta.hidden.includes(name)
   for(let k of types.keys())style.add(new Option(k,k))
-  for(let w of new Set([-3,0,5,9,13,15,18,20,25,30,35,40,50,53,60,70,80,90,100,106,120,140,158,200,211,a[8]]))weight.add(new Option(w<0?'Стандарт':(w/100).toFixed(2),w))
+  for(let w of new Set([-3,0,5,9,13,15,18,20,25,30,35,40,50,53,60,70,80,90,100,106,120,140,158,200,211,layerStyle46(a)[1]]))weight.add(new Option(w<0?'Стандарт':(w/100).toFixed(2),w))
   let r={row,name,box,color,style,weight,path,a}
   let set=(k,v)=>{draft.set(name,{...draft.get(name),[k]:v});sample(r)}
   color.oninput=()=>set('c',color.value);weight.onchange=()=>set('w',+weight.value);style.onchange=()=>set('type',style.value)
@@ -10846,9 +11205,8 @@ $('image29').onchange=async e=>{
  let f=e.target.files[0]
  if(!f)return
  if(!['image/png','image/jpeg'].includes(f.type)||f.size>8000000)return alert('Нужен PNG или JPG до 8 МБ')
- let r=new FileReader()
- r.onload=()=>{B.logo=r.result;touch29();draw29()}
- r.readAsDataURL(f)
+ try{B.logo=await fileRead10(f,'readAsDataURL','',true);touch29();draw29()}
+ catch(err){if(err.name!=='AbortError')fail(err)}
 }
 $('plus29').onclick=chooseView424
 function chooseView424(){let f=$('file29');f.accept=$('file').accept;f.value='';f.click()}
@@ -10887,18 +11245,18 @@ $('views424').onchange=e=>{
  }catch(err){fail(err)}
  finally{refreshViews424()}
 }
-async function add29(f){
+async function add29(f,signal){
  if(B.v.length>=100)return alert('До 100 видов на листе')
  modelAdd424=!dialog29.open
  if(!modelAdd424)dialog29.close()
  window.add29=true
  try{
-  if(f)await loadFile(f)
+  if(f)await loadFile(f,signal)
   else await openSource({...src29.get(B.v[J])})
- }catch(e){fail(e)}
- if(!$('source').open)finishAdd424()
+ }catch(e){if(!signal?.aborted)fail(e)}
+ if(window.add29&&!$('source').open)finishAdd424()
 }
-$('file29').onchange=e=>{if(e.target.files[0])(/\.(dwg|dxf)$/i.test(e.target.files[0].name)?add29(e.target.files[0]):busy('Добавляю вид…',()=>add29(e.target.files[0])))}
+$('file29').onchange=e=>{if(e.target.files[0])(/\.(dwg|dxf)$/i.test(e.target.files[0].name)?add29(e.target.files[0]):busy('Добавляю вид…',signal=>add29(e.target.files[0],signal)))}
 $('same29').onclick=()=>add29()
 $('source').addEventListener('close',finishAdd424)
 $('svg29').onclick=async()=>{
@@ -10925,13 +11283,15 @@ dialog29.insertAdjacentHTML('afterend',`<style>
 #note30>p{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #note30>p #color30{flex:1;min-width:40px;padding:2px;cursor:pointer}
 #note30 #dot439 label,#note30 #dot439 small{margin:0;line-height:1.45}
-#dot439:not([hidden]){display:grid;grid-template-columns:auto minmax(78px,1fr) auto 104px;gap:8px 12px;align-items:center;padding:10px 12px;background:#f3f7fc;border:1px solid #d6e2ef;border-radius:8px;margin:12px 0}
+#dot439:not([hidden]){display:grid;grid-template-columns:auto minmax(78px,1fr) auto 104px;gap:8px 12px;align-items:center;padding:10px 12px;background:var(--low5);color:var(--ink5);border:1px solid var(--key5);border-radius:8px;margin:12px 0}
 #note30 #dot439 #mode439{width:100%;height:32px;padding:0 6px}
 #note30 #dot439 #ink439{width:56px;padding:2px;cursor:pointer}
 #dot439 span{white-space:nowrap}
-#dot439 label{display:block;color:#193450;font-size:13px;font-weight:600}
-#dot439 small{font-size:11px;color:#516982}
-#note30 #dot439 input[type=range]{width:100%;min-width:65px;accent-color:#1474d6;margin:0;padding:0}
+#dot439 label{display:block;color:var(--ink5);font-size:13px;font-weight:600}
+#dot439 small{font-size:11px;color:var(--sub5)}
+#note30 #dot439 input[type=range]{width:100%;min-width:65px;accent-color:var(--accent5);margin:0;padding:0}
+html[data-ui5=dark] #note30 #dot439 input[type=range]{color-scheme:dark;background:transparent!important}
+html[data-ui5=dark] #note30 #dot439 :is(#ink439,#sample439){border-color:var(--key5)!important}
 #dot439 input[type=text]{width:56px;text-align:center;padding:4px;border:1px solid #bdcfe1;border-radius:5px}
 #dot439 input[aria-invalid=true]{border-color:#c63d24}
 #dot439 svg{grid-column:4;grid-row:1/3;display:block;border-radius:6px;background:#fff;border:1px solid #d6e2ef}
@@ -11016,7 +11376,11 @@ function ask30(title,value,tip,accept){
  $('caption30').textContent=title;f.value=value;$('msg30').textContent=tip
  $('yes30').onclick=()=>{
   let x=f.value.trim().replaceAll(',','.').replace(/\s/g,'')
-  if(!accept(x))return $('msg30').textContent='Проверьте значение. '+tip
+  const result=accept(x)
+  if(!result||typeof result==='string'){
+   $('msg30').textContent=result||'Проверьте значение. '+tip
+   f.focus();f.select();return
+  }
   d.close()
  }
  $('no30').onclick=()=>d.close()
@@ -12340,7 +12704,7 @@ function notes30(edit){return sectionMarks10(edit)+dims31(edit)+oldNotes31(edit)
    if(k===1)s+='<path d="M0 0 L'+h*1.25+' '+h*.17+' v-'+h*.34+'Z" fill="'+c+'" transform="translate('+a+' '+d+') rotate('+Math.atan2(l-d,edge-a)*180/Math.PI+')"/>'
    else s+=dotTip439(n,a,d,k,c,h)
   }
-  s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+b+'" rx="'+(k===3?1:0)+'" fill="'+(k===3?c:k===2?'#ffffff':'transparent')+'"/>'
+  s+='<rect '+(edit&&k<2&&String(n.text).trim()?'pointer-events="none" ':'')+'x="'+x+'" y="'+y+'" width="'+w+'" height="'+b+'" rx="'+(k===3?1:0)+'" fill="'+(k===3?c:k===2?'#ffffff':'transparent')+'"/>'
   if(k===2)s+='<rect x="'+x+'" y="'+y+'" width="'+h*.24+'" height="'+b+'" fill="#ff633e"/>'
   lines.forEach((v,j)=>{
    const align=alignment5(n),anchor=['start','middle','end'][align]
@@ -13386,7 +13750,7 @@ function draw31(t,d,i,j,q,edit=false){
  let s='<g stroke="'+c+'" stroke-linejoin="round" stroke-linecap="round"'+(live?'':' data-d31="'+i+','+j+'"')+'>'
  if(!live){
   let [x,y]=g.T,[a,b]=g.ends||[g.T,g.T],h=g.h
-  s+='<path d="M'+a.join(' ')+'L'+b.join(' ')+'" stroke="transparent" stroke-width="2.6"/>'
+  s+='<path d="M'+a.join(' ')+'L'+b.join(' ')+'" stroke="transparent" '+(edit?'vector-effect="non-scaling-stroke" stroke-width="9"':'stroke-width="2.6"')+'/>'
   s+='<rect x="'+(x-g.w/2)+'" y="'+(y-h*.8)+'" width="'+g.w+'" height="'+h*1.6+'" stroke="none" fill="transparent" transform="rotate('+Math.atan2(g.U[1],g.U[0])*180/Math.PI+' '+x+' '+y+')"/>'
  }
  if(m.font32)s+=text32(m,g,st,c);for(let z of make19(m,p))s+='<path d="M'+z.paths[0].map(fmt).join(' ')+(z.close?'Z':'')+'" stroke-width="'+fmt(z.sw)+'" fill="'+(z.close?c:'none')+'"/>'
@@ -14190,6 +14554,7 @@ dialog29.addEventListener('keydown',e=>{
 dialog29.addEventListener('close',()=>{if(tool31)stop30()})
 
 $('nav33').insertAdjacentHTML('beforeend','Просмотр <input id="zoom33" inputmode="decimal" title="Масштаб просмотра, 100% — лист целиком"> %')
+$('nav33').insertAdjacentHTML('beforeend','<button id="focusPick10" title="Показать выделенное / вернуться · F" disabled></button>')
 $('nav33').append($('fit29'))
 let off33=null,pan33,draw33=draw29,fit33=fit29,pick33=views33.onchange,esc33=dialog29.oncancel
 function select33(on){
@@ -14235,7 +14600,9 @@ function zoom33(z,x,y){
  d.scrollTop+=a.top-b.top+v*(a.height-b.height)
  paint413(false)
 }
-$('fit29').onclick=()=>zoom33(1)
+$('fit29').onclick=()=>{
+ flush44();delete viewport10(B).back;zoom33(1)
+}
 $('zoom33').onchange=e=>{
  let v=Number(e.target.value.replace(',','.').replace('%',''))
  zoom33(v>0&&Number.isFinite(v)?v/100:Z)
@@ -14293,11 +14660,13 @@ $('nav33').insertAdjacentHTML('afterbegin',`<style>
 
 <optgroup label="По первой надписи"><option value="left">Левый край</option><option value="center">Центры по вертикали</option><option value="right">Правый край</option>
 <option value="top">Верхний край</option><option value="middle">Центры по горизонтали</option><option value="bottom">Нижний край</option></optgroup>
-<optgroup label="Равные интервалы"><option value="gapy">По вертикали</option><option value="gapx">По горизонтали</option></optgroup></select><button id="arrangePick003" hidden title="Распределить выделенные размеры">Распределить</button><button id="pin34">Закрепить</button>`)
+<optgroup label="Равные интервалы"><option value="gapy">По вертикали</option><option value="gapx">По горизонтали</option></optgroup>
+<optgroup label="Интервал, мм"><option value="customY">По вертикали…</option><option value="customX">По горизонтали…</option></optgroup></select><button id="arrangePick003" hidden title="Распределить выделенные размеры">Распределить</button><button id="pin34">Закрепить</button>`)
 dialog29.insertAdjacentHTML('beforeend','<div id="box34" hidden></div>')
 $('arrangePick003').onclick=()=>arrange003(true,true)
 let group34=[],drag34,one34=select33,pin34=$('pin34'),box34=$('box34')
 function mark34(list){
+ $('focusPick10').disabled=!list.length
  for(let g of page29.querySelectorAll('[data-v]')){
   let t=B.v[+g.dataset.v]
   g.classList.toggle('sel34',list.includes(t))
@@ -14322,7 +14691,7 @@ function choose34(list){
   for(let id of ['scale29','ratio30','cal30'])$(id).disabled=true
  if(list.length>1)
   for(let id of ['dim31','dir31','plane32','same29'])$(id).disabled=true
- if(!action30)hint30(list.length>1?'Тяните за свободный вид · Ctrl — изменить выбор · Закреплённые останутся на месте':list.length&&t.pin34?'Вид закреплён · Для перемещения нажмите «Открепить»':'Delete — удалить · Рамка → целиком · ← пересечение · Ctrl добавить · Shift исключить · Alt + протяжка поверх вида')
+ if(!action30)hint30(list.length>1?'Тяните за свободный вид · Ctrl — изменить выбор · Закреплённые останутся на месте':list.length&&t.pin34?'Вид закреплён · Для перемещения нажмите «Открепить»':'Delete — удалить · Рамка → целиком · ← пересечение · Ctrl добавить · Shift исключить · Alt + щелчок для перебора · Alt + протяжка для рамки')
 }
 select33=on=>choose34(on&&!empty420(B.v[J])?[B.v[J]]:[])
 pin34.onclick=()=>{
@@ -14339,6 +14708,33 @@ page29.addEventListener('dblclick',e=>{
  e.preventDefault();e.stopImmediatePropagation()
  editCutMark10(v,+hit.dataset.piece)
 },true)
+// Alt-click cycles the visible stack. Keep Alt-drag for crossing windows.
+let pickedUnder34=null
+function stack34(e){
+ const labels=new Set(),views=new Set()
+ for(const el of document.elementsFromPoint(e.clientX,e.clientY)){
+  if(!page29.contains(el))continue
+  const g=el.closest('[data-note],[data-d31],[data-v]')
+  if(!g)continue
+  const t=item46(g)
+  if(g.dataset.v==null)labels.add(t)
+  else if(!empty420(t))views.add(t)
+ }
+ const q=point30(e),radius=1.5*W/page29.getBoundingClientRect().width,shapes=[]
+ for(let i=(B.draw47?.length||0)-1;i>=0;i--){
+  const o=B.draw47[i]
+  if(pickSketch420([o],q,radius))shapes.push(o)
+ }
+ return [...labels,...shapes,...views]
+}
+function cycle34(d){
+ const i=d.old.length===1?d.stack.indexOf(d.old[0]):-1
+ const index=(i+1)%d.stack.length,t=d.stack[index]
+ choose34([t])
+ pickedUnder34={x:d.x,y:d.y,t}
+ const label=document.documentElement.lang==='en'?'Alt + click to cycle':'Alt + щелчок — следующий объект'
+ hint30(label+' · '+(index+1)+' / '+d.stack.length)
+}
 function begin34(e){
  const cut=e.target.closest?.('[data-section-mark]')
  if(cut){beginSectionDrag10(e,cut);return true}
@@ -14346,8 +14742,13 @@ function begin34(e){
  if(field420(e))return true
  let v=e.target.closest('[data-v],[data-note],[data-d31]'),sketch=!v?.matches('[data-note],[data-d31]')&&page29.contains(e.target)&&B.draw47?.length&&sketch420(point30(e))
  let t=sketch||(v&&item46(v))
+ const under=pickedUnder34
+ pickedUnder34=null
+ const reuse=under&&!e.altKey&&pick46.length===1&&pick46[0]===under.t&&
+  Math.hypot(e.clientX-under.x,e.clientY-under.y)<4&&stack34(e).includes(under.t)
+ if(reuse)t=under.t
  if(t&&B.v.includes(t)&&empty420(t))t=null
- if(t&&!sketch&&!B.v.includes(t)&&!e.altKey&&!e.ctrlKey&&(!e.shiftKey||$('ortho48').checked)&&!(pick46.length>1&&pick46.includes(t))){choose34([t]);return false}
+ if(t&&!reuse&&!sketch&&!B.v.includes(t)&&!e.altKey&&!e.ctrlKey&&(!e.shiftKey||$('ortho48').checked)&&!(pick46.length>1&&pick46.includes(t))){choose34([t]);return false}
  if(e.target===desk33){
   let r=desk33.getBoundingClientRect()
   if(e.clientX-r.left>=desk33.clientWidth||e.clientY-r.top>=desk33.clientHeight)return true
@@ -14363,15 +14764,29 @@ function begin34(e){
   if(!has)choose34([t])
   if(t.pin34)return true
   d.t=t
-  d.rows=group34.filter(q=>!q.pin34).map(q=>[q,q.x,q.y,page29.querySelector('[data-v="'+B.v.indexOf(q)+'"]')])
-  d.k=W/page29.getBoundingClientRect().width;d.extra=snapshot46(d.rows)
+  Object.assign(d,selectionMove10())
+  d.k=W/page29.getBoundingClientRect().width
  }else{
+  if(e.altKey&&!d.add&&!d.sub&&page29.contains(e.target))d.stack=stack34(e)
   if(!d.add&&!d.sub)choose34([])
   d.rects=rects46()
  }
  drag34=d
  desk33.setPointerCapture(e.pointerId)
  return true
+}
+function selectionMove10(){
+ const rows=group34.filter(q=>!q.pin34).map(q=>[q,q.x,q.y,page29.querySelector('[data-v="'+B.v.indexOf(q)+'"]')])
+ return {rows,extra:snapshot46(rows)}
+}
+function movePaper10(d,x,y){
+  let dx=x/A[2],dy=y/A[3]
+  let h=B.c[0]===1||B.c[3]===2?1:(H-5-A[1])/A[3]
+  for(let [,u,v] of d.rows){
+   dx=clamp(dx,Math.min(0,-u),Math.max(0,1-u))
+   dy=clamp(dy,Math.min(0,-v),Math.max(0,h-v))
+  }
+  shift34(d,dx,dy)
 }
 function move34(e){
  let d=drag34
@@ -14382,19 +14797,17 @@ function move34(e){
  if(d.cut)return moveSectionDrag10(d,e)
  if(d.rows){
   ;[dx,dy]=window.axisDragE(dx,dy,e)
-  let h=B.c[0]===1||B.c[3]===2?1:(H-5-A[1])/A[3]
-  dx*=d.k/A[2];dy*=d.k/A[3]
-  for(let [,u,v] of d.rows){
-   dx=clamp(dx,Math.min(0,-u),Math.max(0,1-u))
-   dy=clamp(dy,Math.min(0,-v),Math.max(0,h-v))
-  }
-  shift34(d,dx,dy)
-  return
+  return movePaper10(d,dx*d.k,dy*d.k)
  }
  let l=Math.min(x,d.x),r=Math.max(x,d.x),a=Math.min(y,d.y),b=Math.max(y,d.y),cross=dx<0
  box34.hidden=false;box34.classList.toggle('cross',cross)
  box34.style.cssText='left:'+l+'px;top:'+a+'px;width:'+(r-l)+'px;height:'+(b-a)+'px'
- let hits=d.rects.filter(([,q])=>cross?q.right>=l&&q.left<=r&&q.bottom>=a&&q.top<=b:q.left>=l&&q.right<=r&&q.top>=a&&q.bottom<=b).map(([t])=>t)
+ const box=cross?[...point30({clientX:l,clientY:a}),...point30({clientX:r,clientY:b})]:null
+ let hits=d.rects.filter(([t,q,sketch])=>{
+  if(!cross)return q.left>=l&&q.right<=r&&q.top>=a&&q.bottom<=b
+  if(q.right<l||q.left>r||q.bottom<a||q.top>b)return false
+  return !sketch||crossSketch420(t,box)
+ }).map(([t])=>t)
  d.list=d.sub?d.old.filter(t=>!hits.includes(t)):d.add?[...new Set([...d.old,...hits])]:hits
  page29.classList.remove('free33')
  mark46(d.list)
@@ -14473,6 +14886,7 @@ function end34(cancel){
   if(d.rows&&d.moved)shift34(d,0,0)
   return choose34(d.old)
  }
+ if(!d.moved&&d.stack?.length)return cycle34(d)
  if(d.rows){
   if(!d.moved)return choose34([d.t])
    settle414(d)
@@ -14572,6 +14986,7 @@ init=(m,n,p)=>{
  if(p)delete p.album36
  base36(m,n,p)
  if(!adding){
+  $('queryAlbum10').value=''
   window.recovery430?.project(!loading430&&!P.model.empty35)
   prefs37=read37(s37);list36=a?a.others.map(unpack36):[]
   at36=a?a.at:0;list36.splice(at36,0,null)
@@ -14585,11 +15000,39 @@ $('nav33').insertAdjacentHTML('beforebegin',`<style>
 #bar36 button{font-size:12px;padding:5px 10px;min-height:28px;white-space:nowrap;flex:none}
 #tabs36 button{max-width:205px;text-overflow:ellipsis;overflow:hidden}
 #tabs36 .on36{background:white;color:#045fa6;font-weight:600;box-shadow:inset 0 -3px #087fea}
-</style><div id="bar36"><div id="tabs36"></div>
+</style><div id="bar36"><button id="searchAlbum10" title="Поиск по альбому · Ctrl+F"></button><div id="tabs36"></div>
 <button id="add36" title="Добавить пустой лист">＋</button>
 <button id="left36" title="Лист левее">←</button><button id="right36" title="Лист правее">→</button>
 <button id="rename36">Имя</button><button id="copy36">Копия</button><button id="drop36">Удалить лист</button>
 </div>
+<style>
+#findAlbum10{padding:0;width:min(550px,92vw);border:1px solid var(--line5);border-radius:17px;background:var(--surface5);color:var(--ink5);box-shadow:0 18px 65px #091a3440;overflow:hidden}
+#findAlbum10::backdrop{background:#09193255}
+#findAlbum10 .findBar10,#findAlbum10 .findFoot10{display:flex;align-items:center;gap:12px;padding:12px 18px}
+#findAlbum10 .findBar10{border-bottom:1px solid var(--line5);color:var(--accent5)}
+#findAlbum10 #queryAlbum10{flex:1;min-width:0;font:500 15px 'Segoe UI',sans-serif;color:var(--ink5);background:var(--low5);border:1px solid var(--line5);padding:9px 12px;border-radius:9px}
+#findAlbum10 #closeAlbum10{font:20px/1 'Segoe UI';padding:0;width:30px;height:30px;border-radius:50%}
+#hitsAlbum10{max-height:min(51vh,390px);overflow-y:auto;scrollbar-width:thin;padding:6px;overscroll-behavior:contain}
+#hitsAlbum10 [role=option]{padding:9px 13px;border-radius:10px;cursor:pointer;line-height:1.45}
+#hitsAlbum10 [role=option]:hover{background:var(--low5)}
+#hitsAlbum10 [aria-selected=true]{background:var(--wash5);box-shadow:inset 3px 0 var(--accent5)}
+#hitsAlbum10 [aria-selected=true] span{color:var(--accent5)}
+#hitsAlbum10 :is(span,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hitsAlbum10 span{font-size:14px;font-weight:600}
+#hitsAlbum10 small,#noneAlbum10,#findAlbum10 .findFoot10{font-size:12px;color:var(--sub5)}
+#noneAlbum10{margin:0;padding:16px 18px 28px;text-align:center}
+#findAlbum10 .findFoot10{justify-content:space-between;border-top:1px solid var(--line5);background:var(--low5)}
+</style>
+<dialog id="findAlbum10" aria-label="Поиск по альбому">
+ <div class="findBar10">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
+  <input id="queryAlbum10" role="combobox" aria-expanded="true" aria-controls="hitsAlbum10" aria-label="Поиск по альбому" placeholder="Лист, вид, текст или позиция…" autocomplete="off" spellcheck="false">
+  <button id="closeAlbum10" aria-label="Закрыть">×</button>
+ </div>
+ <div id="hitsAlbum10" role="listbox" translate="no"></div>
+ <p hidden id="noneAlbum10">Совпадений нет. Попробуйте другое слово или номер.</p>
+ <div class="findFoot10"><span id="totalAlbum10" aria-live="polite"></span><span>↑ ↓ выбор　 Enter переход　 Esc закрыть</span></div>
+</dialog>
 <dialog id="edit36"><h3>Имя листа</h3><input id="title36" maxlength="60" style="padding:8px;width:280px"><p></p><button id="ok36" class="main">Применить</button> <button id="no36">Отмена</button></dialog>`)
 let tabs36=$('tabs36'),oldDraw36=draw29
 function label36(i){
@@ -14606,14 +15049,181 @@ function refresh36(){
  $('drop36').disabled=list36.length<2
 }
 draw29=()=>{refresh36();oldDraw36()}
-function go36(i){
+// Sheet navigation lives only in this window. Undo snapshots share the viewport,
+// while duplicate sheets and newly opened albums get independent viewports.
+const viewports10=new WeakMap()
+function viewport10(b){
+ if(!viewports10.has(b))viewports10.set(b,{})
+ return viewports10.get(b)
+}
+function screenPoint10(){
+ const d=desk33,r=d.getBoundingClientRect(),p=page29.getBoundingClientRect()
+ if(!p.width||!p.height)return
+ return {z:Z,u:(r.left+d.clientWidth/2-p.left)/p.width,v:(r.top+d.clientHeight/2-p.top)/p.height}
+}
+function centerSheet10(point){
+ const d=desk33,r=d.getBoundingClientRect(),p=page29.getBoundingClientRect()
+ d.scrollLeft+=p.left-r.left+p.width*point.u-d.clientWidth/2
+ d.scrollTop+=p.top-r.top+p.height*point.v-d.clientHeight/2
+ paint413(false)
+}
+function rememberSheet10(){
+ pageMotion10?.cancel()
+ if(B&&dialog29.open){
+  flush44()
+  viewport10(B).point=screenPoint10()
+ }
+}
+function resumeSheet10(){
+ const point=viewport10(B).point
+ if(point)centerSheet10(point)
+ else desk33.scrollLeft=desk33.scrollTop=0
+}
+function focusSelection10(){
+ pageMotion10?.cancel()
+ if(!pick46.length)return
+ flush44()
+ const previous=viewport10(B),now=screenPoint10()
+ if(!now)return
+ if(previous.selection===pick46&&previous.back){
+  Z=previous.back.z;fit29();centerSheet10(previous.back)
+  delete previous.back;delete previous.selection
+  return
+ }
+ const picked=new Set(pick46),paper=page29.getBoundingClientRect()
+ let x=Infinity,y=Infinity,r=-Infinity,b=-Infinity
+ for(const [object,rect] of rects46())if(picked.has(object)){
+  x=Math.min(x,rect.left);y=Math.min(y,rect.top)
+  r=Math.max(r,rect.right);b=Math.max(b,rect.bottom)
+ }
+ if(!Number.isFinite(x))return
+ previous.back=now;previous.selection=pick46
+ const target={u:((x+r)/2-paper.left)/paper.width,v:((y+b)/2-paper.top)/paper.height}
+ Z=clamp(Z*.78*Math.min(desk33.clientWidth/Math.max(1,r-x),desk33.clientHeight/Math.max(1,b-y)),.25,16)
+ fit29();centerSheet10(target)
+}
+function navigationReady10(){
+ return dialog29.open&&!window.add29&&!pendingData&&!window.blockAuto430?.()&&!action30&&!tool31&&
+  $('tools47').hidden&&$('bindE')?.getAttribute('aria-pressed')!=='true'&&
+  !document.querySelector('dialog[open]:not(#book29)')
+}
+$('focusPick10').onclick=()=>{if(navigationReady10())focusSelection10()}
+function albumKey10(text){
+ return String(text).toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim()
+}
+function albumRows10(pages,label){
+ const rows=[]
+ for(const [sheet,{b,p,j}] of pages.entries()){
+  const name=label(sheet),title=b.c[0]===1
+  const add=(kind,text,item)=>{
+   if(typeof text!=='string'||!text.trim())return
+   rows.push({sheet,name,kind,text,item,key:albumKey10(text)})
+  }
+  add('Лист',name)
+  for(const [i,t] of b.v.entries()){
+   const doc=t.d||p
+   if(!blank003(doc)&&(!title||!b.single445||i===j))add('Вид',doc.name,t)
+  }
+  for(const n of b.notes30||[]){
+   if(n.title!==title||n.fig49||title&&b.single445&&n.i!=null&&n.i!==j)continue
+   if(n.bill003){
+    for(const [pos,text] of n.bill003.rows)add('Спецификация',pos+' · '+text,n)
+   }else add(n.k?'Выноска':'Текст',n.text,n)
+  }
+ }
+ return rows
+}
+function filterAlbum10(rows,query){
+ const words=albumKey10(query).split(' ').filter(Boolean)
+ return words.length?rows.filter(row=>words.every(w=>row.key.includes(w))):rows.filter(row=>!row.item)
+}
+;(()=>{
+ const dlg=$('findAlbum10'),input=$('queryAlbum10'),list=$('hitsAlbum10')
+ let rows=[],hits=[],active=-1
+ const tr=(ru,en)=>document.documentElement.lang==='en'?en:ru
+ const types={Лист:'Sheet',Вид:'View',Выноска:'Leader',Текст:'Text',Спецификация:'Parts list'}
+ function select(i){
+  if(i<0||i>=hits.length)return
+  list.children[active]?.setAttribute('aria-selected','false')
+  active=i
+  while(list.children.length<=active)append()
+  const row=list.children[active]
+  row.setAttribute('aria-selected','true')
+  input.setAttribute('aria-activedescendant',row.id)
+  row.scrollIntoView({block:'nearest'})
+ }
+ function append(){
+  const start=list.children.length,end=Math.min(hits.length,start+60),frag=document.createDocumentFragment()
+  for(let i=start;i<end;i++){
+   const h=hits[i],li=document.createElement('div'),label=document.createElement('span'),sub=document.createElement('small')
+   li.id='jump10-'+i;li.dataset.row=i;li.setAttribute('role','option')
+   label.textContent=h.text;label.title=h.text
+   sub.textContent=tr(h.kind,types[h.kind])+'  ·  '+(h.sheet+1)+(h.item?'  /  '+h.name:'')
+   li.append(label,sub);frag.append(li)
+  }
+  list.append(frag)
+ }
+ function update(){
+  hits=filterAlbum10(rows,input.value)
+  active=-1;input.removeAttribute('aria-activedescendant')
+  list.replaceChildren();list.scrollTop=0
+  $('totalAlbum10').textContent=tr('Найдено','Matches')+' · '+hits.length
+  $('noneAlbum10').hidden=!!hits.length
+  append();select(input.value.trim()?0:hits.findIndex(h=>h.sheet===at36))
+ }
+ function jump(){
+  const hit=hits[active]
+  if(!hit)return
+  dlg.close()
+  if(hit.sheet!==at36){keep36();go36(hit.sheet)}
+  if(hit.item&&((B.notes30||[]).includes(hit.item)||B.v.includes(hit.item))){
+   choose34([hit.item]);focusSelection10()
+  }
+ }
+ function open(){
+  if(!navigationReady10())return
+  keep36();rows=albumRows10(list36,label36)
+  dlg.showModal();update();input.focus();input.select()
+ }
+ $('searchAlbum10').onclick=open
+ $('closeAlbum10').onclick=()=>dlg.close()
+ dlg.onclose=()=>{rows=[];hits=[];list.replaceChildren()}
+ input.oninput=update
+ input.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();select(clamp(active+(e.key==='ArrowDown'?1:-1),0,hits.length-1))
+  }else if(e.key==='Enter'){e.preventDefault();jump()}
+ }
+ list.onscroll=()=>{if(list.scrollTop+list.clientHeight>=list.scrollHeight-120)append()}
+ list.onclick=e=>{const el=e.target.closest('[data-row]');if(el){select(+el.dataset.row);jump()}}
+ window.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.metaKey||e.altKey||e.shiftKey||e.isComposing||!dialog29.open)return
+  const find=e.ctrlKey&&e.code==='KeyF',page=e.ctrlKey&&(e.key==='PageUp'||e.key==='PageDown')
+  const home=!e.ctrlKey&&e.key==='Home',focus=!e.ctrlKey&&e.code==='KeyF'&&pick46.length
+  if(!find&&!page&&!home&&!focus)return
+  if(dlg.open&&find){e.preventDefault();input.select();return}
+  if(editable420(e)||e.target.closest?.('select')||!navigationReady10())return
+  e.preventDefault();e.stopImmediatePropagation()
+  if(e.repeat)return
+  if(find)return open()
+  if(focus)return focusSelection10()
+  if(home)return $('fit29').click()
+  const next=at36+(e.key==='PageUp'?-1:1)
+  if(list36[next]){keep36();go36(next)}
+ },true)
+})()
+
+function go36(i,created=false){
+ const direction=Math.sign(i-at36)
+ rememberSheet10()
  let {p,b,j}=list36[i],dirty=changed||window.dirty29
  stop30();source=src29.get(b.v[b.i])||null
  switch415(p,b)
- at36=i;B=b;J=j;Z=1;off33=null;changed=dirty
+ at36=i;B=b;J=j;Z=viewport10(b).point?.z??1;off33=null;changed=dirty
  if(dirty)window.dirty29=true
  switching415=true
- try{open29();desk33.scrollLeft=desk33.scrollTop=0}finally{switching415=false}
+ try{open29();resumeSheet10();revealSheet10(direction,created)}finally{switching415=false}
 }
 tabs36.onclick=e=>{
  let a=e.target.closest('[data-tab]')
@@ -14686,7 +15296,7 @@ function add36(copy){
   let p={version:1,name:'Чистое поле',model:{W:1500,H:1000,lines:[],empty35:true},opts,seams:[],guides:[],marks:[],tones:[]}
   x={b,p,j:0}
  }
- list36.splice(at36+1,0,x);touch29();go36(at36+1)
+ list36.splice(at36+1,0,x);touch29();go36(at36+1,true)
 }
 $('add36').onclick=()=>add36(false)
 $('copy36').onclick=()=>add36(true)
@@ -15115,10 +15725,39 @@ function flush44(){
  let a=wheel44;wheel44=null;frame44=0
  if(a&&dialog29.open)zoom33(a.z,a.x,a.y)
 }
+function motionAllowed10(){
+ return !matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+let pageMotion10
+function revealSheet10(direction,created){
+ pageMotion10?.cancel()
+ if(!motionAllowed10())return
+ if(created){
+  pageMotion10=page29.animate([{opacity:.32,transform:'translateY(12px) scale(.978)'},{opacity:1,transform:'none'}],
+   {duration:270,easing:'cubic-bezier(.16,.78,.28,1)'})
+ }else{
+  pageMotion10=page29.animate([{opacity:.64},{opacity:1}],{duration:145,easing:'ease-out'})
+ }
+ tabs36.children[at36]?.animate([{opacity:.5,transform:created?'translateY(5px) scale(.96)':'translateX('+direction*6+'px)'},{opacity:1,transform:'none'}],
+  {duration:240,easing:'cubic-bezier(.2,.8,.24,1.08)'})
+}
+// Complete presentation effects before measuring or picking anything on the sheet.
+for(const type of ['pointerdown','wheel','keydown'])dialog29.addEventListener(type,()=>pageMotion10?.cancel(),true)
+function smoothWheel10(time){
+ const a=wheel44
+ if(!a||!dialog29.open||!motionAllowed10()||action30||!$('tools47').hidden)return flush44()
+ const dt=clamp(time-a.last,8,90)
+ a.last=time
+ const z=Z+(a.z-Z)*(1-Math.exp(-dt/35))
+ if(Math.abs(z-a.z)<a.z*.0015||time-a.start>150)return flush44()
+ zoom33(z,a.x,a.y)
+ frame44=requestAnimationFrame(smoothWheel10)
+}
 function queue44(e){
  let z=(wheel44?.z??Z)*window.bake427.factor(e.deltaY,'sheet')
- wheel44={z:clamp(z,.25,16),x:e.clientX,y:e.clientY}
- if(!frame44)frame44=requestAnimationFrame(flush44)
+ const time=performance.now()
+ wheel44={z:clamp(z,.25,16),x:e.clientX,y:e.clientY,start:time,last:wheel44?.last??time-10}
+ if(!frame44)frame44=requestAnimationFrame(smoothWheel10)
 }
 dialog29.addEventListener('pointerdown',flush44,true)
 const scans44=new WeakMap()
@@ -15366,22 +16005,45 @@ function field420(e){
  hint30(target.dataset.k?'Двойной щелчок — изменить текст · Delete — очистить графу':'Delete — убрать логотип с этого листа')
  return true
 }
-function sketch420(q){
- const px=W/page29.getBoundingClientRect().width
- let best=5*px,hit=null
- for(let o of B.draw47||[]){
-  const v=o.v
+// A painted object under the cursor takes precedence over a nearby edge.
+// Scan front to back so a dot or a logo over a larger fill stays selectable.
+function pickSketch420(items,q,radius,allowEmpty=false){
+ const [x,y]=q
+ let best=radius,near=null,empty=null
+ function contains(v){
   let inside=false
-  for(let i=2;i<v.length+(o.closed?2:0);i+=2){
-   const x=v[i-2],y=v[i-1],u=v[i%v.length],w=v[(i+1)%v.length],a=u-x,b=w-y
-   let f=clamp(((q[0]-x)*a+(q[1]-y)*b)/(a*a+b*b||1),0,1)
-   let d=Math.max(0,Math.hypot(q[0]-x-f*a,q[1]-y-f*b)-(o.w||0)/2)
-   if(d<=best){hit=o;best=d}
-   if((y>q[1])!==(w>q[1])&&q[0]<x+(q[1]-y)*a/b)inside=!inside
+  for(let i=0,j=v.length-2;i<v.length;j=i,i+=2){
+   if((v[i+1]>y)!==(v[j+1]>y)&&x<v[i]+(y-v[i+1])*(v[j]-v[i])/(v[j+1]-v[i+1]))inside=!inside
   }
-  if(!hit&&o.fill&&inside&&!o.holes?.some(r=>inside39(r,q[0],q[1])))hit=o
+  return inside
  }
- return hit
+ for(let index=items.length-1;index>=0;index--){
+  const o=items[index],v=o.v
+  const inside=o.closed&&contains(v)&&!o.holes?.some(contains)
+  if(inside&&o.fill&&!o.c)return {o,inner:true}
+  for(let i=2;i<v.length+(o.closed?2:0);i+=2){
+   const dx=x-v[i-2],dy=y-v[i-1],a=v[i%v.length]-v[i-2],b=v[(i+1)%v.length]-v[i-1]
+   const f=clamp((dx*a+dy*b)/(a*a+b*b||1),0,1)
+   const d=Math.hypot(dx-f*a,dy-f*b)-(o.c?o.w||0:0)/2
+   if(d<=0&&o.c)return {o}
+   if(d<best){best=d;near={o}}
+  }
+  if(inside&&o.fill)return {o,inner:true}
+  if(inside&&allowEmpty&&!empty)empty={o,inner:true}
+ }
+ return near||empty
+}
+function crossSketch420(o,box){
+ const v=o.v
+ for(let i=2;i<v.length+(o.closed?2:0);i+=2){
+  if(segclip([v[i-2],v[i-1],v[i%v.length],v[(i+1)%v.length]],box))return true
+ }
+ if(!o.fill)return false
+ if(o.holes?.some(v=>crossSketch420({v,closed:true},box)))return true
+ return !!pickSketch420([o],box,0)
+}
+function sketch420(q){
+ return pickSketch420(B.draw47||[],q,5*W/page29.getBoundingClientRect().width)?.o
 }
 
 $('nav33').insertAdjacentHTML('afterbegin','<style>#page29 .sel46>rect:first-of-type{stroke:#0789ef!important;stroke-width:1.6px;vector-effect:non-scaling-stroke}#page29 .sel46>path:not([stroke="transparent"]){stroke:#0789ef}</style>')
@@ -15393,8 +16055,13 @@ function item46(g){
  return doc31(dimView003(i)).sheet31[j]
 }
 function rects46(){
- return Array.from(page29.querySelectorAll('[data-v],[data-note],[data-d31]'),g=>[item46(g),(g.dataset.v!=null?g.lastElementChild:g).getBoundingClientRect()]).filter(([t])=>!B.v.includes(t)||!empty420(t)).concat(
-  Array.from(page29.querySelectorAll('#sketch47>path'),(g,i)=>[B.draw47[i],g.getBoundingClientRect()]))
+ return Array.from(page29.querySelectorAll('[data-v],[data-note],[data-d31]'),g=>{
+  let el=g.dataset.v!=null?g.lastElementChild:g
+  // Exclude the invisible padding around plain text from selection windows.
+  if(g.dataset.note!=null&&g.children.length===2&&g.firstElementChild.matches('rect[pointer-events="none"]')&&g.lastElementChild.matches('text'))el=g.lastElementChild
+  return [item46(g),el.getBoundingClientRect()]
+ }).filter(([t])=>!B.v.includes(t)||!empty420(t)).concat(
+  Array.from(page29.querySelectorAll('#sketch47>path'),(g,i)=>[B.draw47[i],g.getBoundingClientRect(),true]))
 }
 function highlight46(list,refresh){
  let set=new Set(list)
@@ -15409,24 +16076,6 @@ function highlight46(list,refresh){
  }
  if(refresh&&!drag34&&[...set].some(t=>!B.v.includes(t)))choose34(list.filter(t=>!set.has(t)||B.v.includes(t)))
 }
-dialog29.insertAdjacentHTML('beforeend',`<style>
-#textTools10:not([hidden]){display:flex;align-items:center;gap:5px;position:absolute;z-index:12;left:50%;bottom:88px;transform:translateX(-50%);background:var(--surface5,#fff);border:1px solid var(--line5,#adc6dc);box-shadow:0 6px 24px #102f5333;padding:6px;border-radius:10px;max-width:95%;flex-wrap:wrap}
-#textTools10 button,#textTools10 input{border:1px solid var(--line5,#aac4dd);background:var(--low5,#edf5fe);color:var(--ink5,#153655);border-radius:6px;height:31px;padding:4px 9px;font:600 12px Segoe UI;white-space:nowrap}
-#textTools10 input{width:75px}
-#textTools10 button:hover{color:white;background:#0965bf}
-#textTools10 label{font-size:12px;color:var(--ink5,#153655)}
-html[data-ui5=dark] #textTools10{background:#1d2938}
-</style><div hidden id="textTools10" role="toolbar" aria-label="Выровнять текст">
-
-<label>Интервал, мм <input type="number" min="0" step="any" id="gapText10" placeholder="Авто"></label>
-<button type="button" data-layout="gapy">↕ По высоте</button><button type="button" data-layout="gapx">↔ По ширине</button></div>`)
-$('textTools10').onclick=e=>{
- const mode=e.target.dataset.layout
- if(!mode)return
- const input=$('gapText10')
- if(!input.reportValidity())return
- arrangeText10(mode,input.value===''?null:input.valueAsNumber)
-}
 function textGroup6(list){
  return list.filter(n=>B.notes30?.includes(n)&&!n.bill003&&!n.fig49&&!n.mark5&&typeof n.text==='string')
 }
@@ -15437,6 +16086,7 @@ function alignGroup6(notes,mode,spacing=null){
  const alongY=mode==='gapy'
  const key=alongY?'y':'x',extent=alongY?'b':'w',span=alongY?H:W
  if(mode==='gapx'||mode==='gapy'){
+  if(spacing!=null&&(!Number.isFinite(spacing)||spacing<0))return false
   items.sort((a,b)=>a[key]+a[extent]/2-b[key]-b[extent]/2)
   const lo=Math.min(...items.map(z=>z[key])),hi=Math.max(...items.map(z=>z[key]+z[extent]))
   const total=items.reduce((s,z)=>s+z[extent],0)
@@ -15466,6 +16116,14 @@ function alignGroup6(notes,mode,spacing=null){
 }
 $('alignPick6').onchange=e=>{
  const mode=e.target.value;e.target.selectedIndex=0
+ if(mode==='customX'||mode==='customY'){
+  const vertical=mode==='customY'
+  return ask30(vertical?'Интервал по вертикали, мм':'Интервал по горизонтали, мм','','Оставьте поле пустым для автоматического интервала.',value=>{
+   const gap=Number(value)
+   if(!Number.isFinite(gap)||gap<0)return false
+   return arrangeText10(vertical?'gapy':'gapx',value===''?null:gap)||'Недостаточно места для выравнивания текста на листе'
+  })
+ }
  if(mode)arrangeText10(mode)
 }
 function arrangeText10(mode,spacing=null){
@@ -15478,11 +16136,15 @@ function arrangeText10(mode,spacing=null){
   if(!left)hint30('Выноски перестроены · Ctrl+Z — отменить')
   return
  }
- if(!alignGroup6(group,mode,spacing))return hint30('Недостаточно места для выравнивания текста на листе')
+ if(!alignGroup6(group,mode,spacing)){
+  hint30('Недостаточно места для выравнивания текста на листе')
+  return false
+ }
  labels30();touch29();hint30('Выровнено надписей · '+group.length+' · Ctrl+Z — отменить')
+ return true
 }
 function mark46(list){
- $('textTools10').hidden=$('alignPick6').hidden=textGroup6(list).length<2
+ $('alignPick6').hidden=textGroup6(list).length<2
  $('arrangePick003').hidden=list.filter(d=>d?.refs&&d.off&&d.axis<=3&&!d.lost).length<2
  mark34(list);highlight46(list)
  if(list!==bundle005?.list&&list.some(t=>!B.v.includes(t))){
@@ -15548,7 +16210,7 @@ function snapshot(){
   let data=JSON.stringify([meta,v.map(({d,...t})=>t),docs.map(q=>q.sheet31)])
   let prev=current?.pages[i]
   if(prev&&prev.data===data)data=prev.data
-  return {data,docs,src:v.map(t=>src29.get(t)),logo,j}
+  return {data,docs,src:v.map(t=>src29.get(t)),logo,j,viewport:viewport10(b)}
  })
  return {pages,at:at36,logo,prefs:JSON.stringify(prefs)}
 }
@@ -15563,13 +16225,39 @@ function commit(){
  pending=false
  let next=snapshot()
  if(current&&!equal(current,next)){
-  past.push({before:current,after:next})
+  const last=past.at(-1)
+  if(nudge&&last?.nudge===nudge)last.after=next
+  else past.push({before:current,after:next,nudge})
   if(past.length>80)past.shift()
   future.length=0
  }
- current=next;buttons()
+ nudge=null;current=next;buttons()
 }
+let nudge=null,held=null
+function nudge10(e){
+ if(!dialog29.open||!pick46.length||e.defaultPrevented||e.metaKey||e.altKey||e.isComposing)return
+ const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+ if(!Array.isArray(dir)||editable420(e)||e.target.closest?.('select,[role=slider]')||
+   document.querySelector('dialog[open]:not(#book29)')||!$('tools47').hidden||
+   $('bindE')?.getAttribute('aria-pressed')==='true'||busy||action30||tool31||G||drag31||pan33||
+   drag34||window.add29||pendingData||window.blockAuto430?.())return
+ const d=selectionMove10(),{points,dims,shapes}=d.extra
+ if(!d.rows.length&&!points.length&&!dims.length&&!shapes.length)return
+ e.preventDefault();e.stopImmediatePropagation()
+ const mm=e.ctrlKey ? 0.1 : e.shiftKey ? 10 : 1
+ if(!e.repeat||held?.key!==e.key||held.sheet!==B||held.selection!==pick46)
+  held={key:e.key,sheet:B,selection:pick46,token:Symbol()}
+ movePaper10(d,dir[0]*mm,dir[1]*mm)
+ if(!d.dx414&&!d.dy414)return
+ if(bundle005)for(const n of bundle005.auto)n.autoStamp003=noteStamp003(n)
+ B.manual=true;touch29()
+ nudge=held.token
+}
+window.addEventListener('keydown',nudge10,true)
+window.addEventListener('keyup',e=>{if(held?.key===e.key)held=null},true)
+window.addEventListener('blur',()=>{held=null})
 touch29=()=>{
+ nudge=null
  mark()
  if(!busy&&current&&(dialog29.open&&B.c[0]||adding)){
   pending=true
@@ -15600,10 +16288,11 @@ open29=()=>{
  }
 }
 function restore(s){
- stop30();flush44()
+ stop30();rememberSheet10()
  prefs37={...JSON.parse(s.prefs),logo:s.logo}
- list36=s.pages.map(({data,docs,src,logo,j})=>{
+ list36=s.pages.map(({data,docs,src,logo,j,viewport})=>{
   let [b,v,dims]=JSON.parse(data)
+  viewports10.set(b,viewport)
   b.logo=logo;b.v=v
   v.forEach((t,i)=>{
    let p=docs[i]
@@ -15617,10 +16306,10 @@ function restore(s){
  let reset=p!==P||b.v.length!==B.v.length||b.v.some((t,i)=>t.d!==B.v[i].d)
  source=src29.get(b.v[b.i])||null
  if(p!==P)init29(p.model,p.name,p)
- at36=s.at;B=b;J=j;off33=B.v[J]
+ at36=s.at;B=b;J=j;Z=viewport10(b).point?.z??1;off33=B.v[J]
  
  if(reset){clear44();cache29=new WeakMap()}
- draw29()
+ draw29();resumeSheet10()
 }
 function step(redo){
  if(busy||G||drag31||drag34||pan33||window.add29)return
@@ -17462,9 +18151,10 @@ function avoidCollisionsE(t,ids,all){
 }
 ;(()=>{
  const button=(id,label,path)=>'<button type="button" id="'+id+'" title="'+label+'" aria-label="'+label+'"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></button>'
+ const assemblyCube=x=>'M'+x+' 8l5 2.7v5.6l-5 2.7-5-2.7v-5.6zM'+(x-5)+' 10.7l5 2.8 5-2.8M'+x+' 13.5V19'
  $('plus29').insertAdjacentHTML('afterend',
-  button('explode004','Взрыв-схема · выбрать лист и выноски','M3 6l9-4 9 4-9 4zM3 12l9 4 9-4M3 18l9 4 9-4M3 9v.4M21 9v.4M3 15v.4M21 15v.4')+
-  button('partsE','Редактирование взрыв-схемы','M3 9V3h6M3 3l6 6M15 15l6 6M15 21h6v-6M15 9l6-6M15 3h6v6M9 15l-6 6M3 15v6h6M10 10h4v4h-4z')+
+  button('explode004','Взрыв-схема · выбрать лист и выноски',assemblyCube(12)+'M12 5.5V1l-2.5 2.5M12 1l2.5 2.5M5 17.5L1.5 20v-3.5M1.5 20l3.5.5M19 17.5l3.5 2.5v-3.5M22.5 20l-3.5.5')+
+  button('partsE','Редактирование взрыв-схемы',assemblyCube(7)+'M14 12l.7-3.7L20 3l3 3-5.3 5.3zM18 5l3 3')+
   button('detail004','Увеличить фрагмент чертежа','M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6M6 10h8M10 6v8'))
  dialog29.insertAdjacentHTML('afterend','<dialog id="zoom004"><form method="dialog"><h3>Выносной элемент</h3><div style="display:flex;gap:14px"><label>Рамка<select id="shape004"><option>Круг</option><option>Квадрат</option></select></label><label>Увеличение, × <input id="mult004" type="number" value="2" min="1.01" max="100" step="any" required style="width:80px"></label></div><p>Протяните от центра до края и укажите место вставки.</p><button class="main" value="yes">Выбрать область</button> <button value="no" formnovalidate>Отмена</button></form></dialog>')
  let state
@@ -18267,8 +18957,18 @@ function paper47(b){if(b===B)moveHatches10();return (b.draw47||[]).map(o=>vector
  <label hidden id="labelB47"><span></span> <input inputmode="decimal" id="b47" placeholder="Авто"></label>
  <label id="eraseLabel47" hidden title="Обрезать рамкой также контуры незакреплённых видов только на этом листе"><input id="views47" type="checkbox"> Линии видов</label><label id="keepLabel47" hidden><input type="checkbox" id="keep47"> Копия</label>
  <button id="close47" title="Закрыть черчение">×</button>`)
- const msg=s=>hint30(s+'　·　Esc — отмена шага или выход')
- const data=()=>B.draw47||[]
+ const msg=s=>hint30(s+'　·　Esc — отменить команду')
+ // Stable sheet-space objects keep Ctrl selections and the spatial index valid.
+ // Only edited paths become sketch entities. Never serialize their source notes.
+ const imported47=new WeakMap(),source47=new WeakMap()
+ let combined47=[]
+ function data(){
+  const rows=B.draw47||[],figures=Array.from(figureLines47())
+  if(!figures.length)return rows
+  if(combined47.length!==rows.length+figures.length||rows.some((o,i)=>combined47[i]!==o)||
+     figures.some((o,i)=>combined47[rows.length+i]!==o))combined47=rows.concat(figures)
+  return combined47
+ }
  const unit=()=>W/page29.getBoundingClientRect().width
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(v,k)=>v.map(x=>x*k)
  const norm=a=>Math.hypot(...a),dist=(a,b)=>norm(sub(a,b)),cross=(a,b)=>a[0]*b[1]-a[1]*b[0],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]
@@ -18331,10 +19031,35 @@ function paper47(b){if(b===B)moveHatches10();return (b.draw47||[]).map(o=>vector
   return nearby.map(row=>row.o)
  }
 
- function nearest(q,interior=false){
+ // Imported drawing graphics store open paths relative to a sheet anchor.
+ function* figureLines47(){
+  for(const n of B.notes30||[]){
+   if(!n.fig49||n.title||n.pin34)continue
+   const base=[n.x*W,n.y*H]
+   for(const [index,[path,w,filled]] of n.fig49.entries()){
+    if(filled||!w||path.length<4)continue
+    let o=imported47.get(path),ref=source47.get(o)
+    if(!ref||ref.n!==n||ref.base[0]!==base[0]||ref.base[1]!==base[1]||o.c!==n.c||o.w!==w){
+     const v=path.map((a,i)=>a+base[i%2]),closed=dist(at(v,0),at(v,v.length-2))<1e-7
+     o={v,w,k:'edge',closed,c:n.c,stroke004:'solid'}
+     if(closed&&v.length>=18){
+      const [x,y,a,b]=bbox([v]),center=[(x+a)/2,(y+b)/2],r=(a-x)/2
+      let round=r>.01
+      for(let j=0;round&&j<v.length;j+=2)round=Math.abs(dist(center,at(v,j))-r)<.002
+      if(round){o.ctr=center;o.k='circ'}
+     }
+     imported47.set(path,o);source47.set(o,{n,index,base})
+    }else ref.index=index
+    yield o
+   }
+  }
+ }
+ function nearest(q,interior=false,trim=false){
   let hit,best=8*unit()
-  for(let o of localSketch436(q,best)){
-   if(interior&&o.closed&&inside(o,q))hit={o,inner:true}
+  const items=localSketch436(q,best)
+  if(interior)return pickSketch420(items,q,best,true)
+  for(let o of items){
+   if(trim&&o.hatch10)continue
    parts(o,(a,b,i)=>{
     let v=sub(b,a),t=clamp(dot(sub(q,a),v)/(dot(v,v)||1),0,1),p=add(a,mul(v,t)),d=dist(q,p)
     if(d<=best){best=d;hit={o,a,b,i,t,p}}
@@ -18392,7 +19117,7 @@ let aim431=null,lastEvent434=null,choice435={}
  }
 
  function notice(){
-  let tips={pick:'Фигура или аннотация CAD · Delete — удалить · Ctrl добавляет фигуры к выделению',edge:'Третья сторона · F11 подскажет четвёртый угол. Для других опор задержитесь на точках · F3 и F11',rect47:'Два противоположных угла или ширина и высота',circ:'Центр и точка окружности или радиус',arc:'Три точки · начало, точка на дуге, конец',axis:'Две точки оси',fil:'Щёлкните по сохраняемым частям двух отрезков',offs:'Выберите объект и укажите сторону смещения',grow:'Щёлкните у конца отрезка для удлинения до пересечения',cut:'Щёлкните по удаляемой части отрезка',paint:'Укажите замкнутую область · правой кнопкой снять цвет',erase:'Щелчок удаляет фигуру, текст, выноску или размер CAD · рамка вырезает линии',del25:'Щёлкните по объекту на листе'}
+  let tips={pick:'Фигура или аннотация CAD · Delete — удалить · Ctrl добавляет фигуры к выделению',edge:'Третья сторона · F11 подскажет четвёртый угол. Для других опор задержитесь на точках · F3 и F11',rect47:'Два противоположных угла или ширина и высота',circ:'Центр и точка окружности или радиус',arc:'Три точки · начало, точка на дуге, конец',axis:'Две точки оси',fil:'Щёлкните по сохраняемым частям двух отрезков',offs:'Выберите объект и укажите сторону смещения',grow:'Щёлкните у конца отрезка для удлинения до пересечения',cut:'Щёлкните по линии или внутри штриховки со стороны, которую нужно убрать',paint:'Укажите замкнутую область · правой кнопкой снять цвет',erase:'Щелчок удаляет фигуру, текст, выноску или размер CAD · рамка вырезает линии',del25:'Щёлкните по объекту на листе'}
   msg(tips[active]||(!chosen.length?'Выберите фигуру':active==='rot26'?'Укажите центр поворота, затем угол или направление':active==='mirror26'?'Две точки оси отражения':'Базовая точка и новое положение'))
  }
  let continuing433=false
@@ -18459,10 +19184,21 @@ let aim431=null,lastEvent434=null,choice435={}
  dialog29.addEventListener('close',()=>mode(false))
  function commit(arr,keep=[],replacements){
   const had=B.paperDims003?.length
-  replaceSketch003(arr,replacements);chosen=keep;clear()
+  const retained=new Set(arr.filter(o=>source47.has(o))),removed=new Map()
+  for(const o of figureLines47())if(!retained.has(o)){
+   const {n,index}=source47.get(o)
+   if(!removed.has(n))removed.set(n,new Set())
+   removed.get(n).add(index)
+  }
+  replaceSketch003(arr.filter(o=>!source47.has(o)),replacements);chosen=keep;clear()
+  if(removed.size){
+   for(const [n,indices] of removed)n.fig49=n.fig49.filter((_,i)=>!indices.has(i))
+   B.notes30=B.notes30.filter(n=>!removed.has(n)||n.fig49.length)
+   choose34([])
+  }
   if(movedDetailsE())draw29()
   touch29();redraw();notice()
-  if(had)labels30()
+  if(had||removed.size)labels30()
   if(hasSketch003())enablePaper003()
   else if(!group34.length)$('dim31').disabled=$('dir31').disabled=true
  }
@@ -18563,6 +19299,26 @@ let aim431=null,lastEvent434=null,choice435={}
    if(Math.min(dist(at(o.v,0),at(o.v,2)),dist(at(o.v,0),at(o.v,6)))+2*h<=0)throw Error('Слишком большой отступ')
    return mapped(o,p=>add(p,add(mul(u,h*Math.sign(dot(sub(p,m),u))),mul(w,h*Math.sign(dot(sub(p,m),w))))))
   }
+  if(o.v.length>4&&o.k==='edge'){
+   const points=[],dirs=[],result=[]
+   for(let j=0;j<o.v.length;j+=2){
+    const p=at(o.v,j)
+    if(!points.length||dist(p,points.at(-1))>1e-8)points.push(p)
+   }
+   if(o.closed&&points.length>1&&dist(points[0],points.at(-1))<1e-7)points.pop()
+   const count=points.length
+   if(count<2)throw Error('Выберите прямой участок')
+   const delta=cross(v,sub(q,a))<0?-d:d
+   for(let i=0;i<count-(o.closed?0:1);i++)dirs.push(div(sub(points[(i+1)%count],points[i])))
+   for(let i=0;i<count;i++){
+    const prev=i?dirs[i-1]:o.closed?dirs.at(-1):dirs[0],next=dirs[i]||prev
+    const den=1+dot(prev,next)
+    if(den<1e-6)throw Error('Слишком большой отступ')
+    result.push(add(points[i],mul(perp(add(prev,next)),delta/den)))
+   }
+   if(dirs.some((dir,i)=>dot(dir,sub(result[(i+1)%count],result[i]))<=1e-6))throw Error('Слишком большой отступ')
+   return {...o,v:result.flat()}
+  }
   if(o.v.length!==4)throw Error('Выберите отрезок, круг, дугу или прямоугольник')
   let u=mul(perp(v),cross(v,sub(q,a))<0?-d:d)
   return mapped(o,p=>add(p,u))
@@ -18587,10 +19343,47 @@ let aim431=null,lastEvent434=null,choice435={}
   let r=num('a47')
   if(r==null||r<0)throw Error('Проверьте радиус сопряжения')
   let u=segment(first),v=segment(h)
-  let [x,y,z]=arc15(leg(first),leg(h),r,true)
+  let [x,y,z,ctr]=arc15(leg(first),leg(h),r,true)
   let pieces=[{...u,v:x},{...v,v:y}]
-  if(z)pieces.push({...u,v:z,k:'arc'})
+  if(z)pieces.push({...u,v:z,k:'arc',ctr})
   replace([first,h],pieces)
+ }
+ function clipHatch47(o,q){
+  // Only accept finite cutters that span the contour, not their extensions.
+  let best
+  for(const line of data()){
+   if(line.fill||line.ctr||line.k==='arc')continue
+   parts(line,(a,b)=>{
+    const v=sub(b,a),length=norm(v)
+    if(length<1e-7)return
+    const axis=div(v),side=p=>cross(axis,sub(p,a)),d=side(q)
+    if(Math.abs(d)<1e-7||best&&Math.abs(d)>=best.distance)return
+    let min=Infinity,max=-Infinity,pos=false,neg=false
+    parts(o,(p,r)=>{
+     const x=side(p),y=side(r)
+     if(x>1e-7)pos=true
+     if(x< -1e-7)neg=true
+     if((x>0)===(y>0))return
+     const t=dot(axis,sub(add(p,mul(sub(r,p),x/(x-y))),a))
+     min=Math.min(min,t);max=Math.max(max,t)
+    })
+    if(pos&&neg&&min>=-1e-6&&max<=length+1e-6&&max-min>1e-7)
+     best={distance:Math.abs(d),signed:p=>side(p)*Math.sign(d)}
+   })
+  }
+  if(!best)throw Error('Проведите линию через всю штриховку')
+  function clip(v){
+   const result=[]
+   parts({v,closed:true},(a,b)=>{
+    const x=best.signed(a),y=best.signed(b)
+    if(x<=0)result.push(...a)
+    if(x*y<0)result.push(...add(a,mul(sub(b,a),x/(x-y))))
+   })
+   return result
+  }
+  const next={...o,v:clip(o.v),holes:(o.holes||[]).map(clip).filter(v=>v.length>=6)}
+  if(next.v.length<6||!strokes10(next).length)throw Error('Уменьшите масштаб штриховки')
+  commit(data().map(item=>item===o?next:item))
  }
  function trim47(h,grow){
   let o=segment(h),v=sub(h.b,h.a),all=[]
@@ -18612,6 +19405,25 @@ let aim431=null,lastEvent434=null,choice435={}
    if(l>0)items.push({...o,v:[...h.a,...point(l)]})
    if(r<1)items.push({...o,v:[...point(r),...h.b]})
    if(!items.length)throw Error('Нет пересечения внутри отрезка')
+  }
+  if(source47.has(h.o)&&!h.o.closed){
+   const {n,index,base}=source47.get(h.o)
+   const [path,...style]=n.fig49[index],pieces=[]
+   const local=p=>sub(p,base)
+   if(grow){
+    if(h.t<.5?h.i!==0:h.i!==path.length-4)throw Error('Выберите свободный конец ломаной')
+    pieces.push([...path.slice(0,h.i),...items[0].v.map((a,i)=>a-base[i%2]),...path.slice(h.i+4)])
+   }else{
+    const before=path.slice(0,h.i+2),after=path.slice(h.i+2)
+    if(l>0)before.push(...local(point(l)))
+    if(r<1)after.unshift(...local(point(r)))
+    pieces.push(before,after)
+   }
+   const fig49=n.fig49.slice()
+   fig49.splice(index,1,...pieces.filter(v=>v.length>=4).map(v=>[v,...style]))
+   n.fig49=fig49
+   clear();touch29();labels30();preview();notice()
+   return
   }
   replace([h],items)
  }
@@ -18655,8 +19467,8 @@ let aim431=null,lastEvent434=null,choice435={}
   commit(prior?data().map(o=>o===prior?item:o):[item,...data()])
   choose34([])
  }
- function paint(q,remove){
-  let target=[...data()].reverse().find(o=>o.closed&&inside(o,q))
+ function paint(q,remove,target){
+  target??=[...data()].reverse().find(o=>o.closed&&inside(o,q))
   if(target){
    if(remove&&target.k==='fill')return commit(data().filter(o=>o!==target))
    return commit(data().map(o=>o===target?{...o,fill:remove?null:$('color47').value}:o))
@@ -18690,7 +19502,7 @@ let aim431=null,lastEvent434=null,choice435={}
     else chosen=h?[h.o]:[]
     preview();msg('Выбрано · '+chosen.length)
    }else if(h){
-    if(h.inner&&h.o.fill)return paint(q,true)
+    if(h.inner&&h.o.fill)return paint(q,true,h.o)
     if(!h.inner||k==='del25')commit(data().filter(o=>o!==h.o))
    }else eraseNote48(q)
    return
@@ -18701,9 +19513,17 @@ let aim431=null,lastEvent434=null,choice435={}
     if(done)commit([...data(),o]);else preview([o])
     return
    }
-   const h=nearest(q)
+   const h=nearest(q,false,k==='cut'||k==='grow')
+   // Inside a hatch only a direct stroke hit takes precedence over the area.
+   if(k==='cut'&&(!h||e.ctrlKey||dist(q,h.p)>(h.o.w||0)/2+1.25*unit())){
+    const hatch=data().find(o=>o.hatch10&&inside(o,q))
+    if(hatch){
+     if(!done){hover={o:hatch};return preview()}
+     return clipHatch47(hatch,q)
+    }
+   }
    if(!done){hover=h;return preview()}
-   if(!h)throw Error('Укажите контур, начерченный на листе')
+   if(!h)throw Error('Укажите линию чертежа или импортированный контур')
    if(k==='cut'||k==='grow')return trim47(h,k==='grow')
    if(k==='fil')segment(h)
    if(!first){first=h;preview();msg(k==='fil'?'Выберите второй отрезок':'Укажите сторону смещения');return}
@@ -18720,7 +19540,7 @@ let aim431=null,lastEvent434=null,choice435={}
   }
   if(['shift25','dup','rot26','mirror26'].includes(k)){
    if(!chosen.length){
-    const h=nearest(pointer)
+    const h=nearest(pointer,true)
     if(!done){hover=h;return preview()}
     if(h){chosen=[h.o];preview();notice()}
     return
@@ -18771,13 +19591,15 @@ let aim431=null,lastEvent434=null,choice435={}
   let box=bbox([[...a,...b]]),next=[],hits=[]
   for(let o of data()){
    let r=bbox([o.v]),inside=box[0]<=r[0]&&box[1]<=r[1]&&box[2]>=r[2]&&box[3]>=r[3]
-   let touch=false
-   parts(o,(p,q)=>{if(!touch&&segclip([...p,...q],box))touch=true})
+   const touch=crossSketch420(o,box)
    if(inside||left&&touch)hits.push(o)
    if(inside)continue
    if(!touch||o.fill){next.push(o);continue}
-   let line=o.closed?[...o.v,...o.v.slice(0,2)]:o.v
-   for(let v of trim([line],box,true,false))next.push({...o,v,closed:false,ctr:null,k:o.k==='axis'?'axis':v.length===4?'edge':'arc'})
+   const line=o.closed?[...o.v,...o.v.slice(0,2)]:o.v
+   for(const v of trim([line],box,true,false)){
+    const curved=!!o.ctr||o.k==='arc'
+    next.push({...o,v,closed:false,ctr:curved?o.ctr:null,k:o.k==='axis'?'axis':curved?'arc':'edge'})
+   }
   }
   if(active==='pick'){
    cadPick420=null;chosen=e.ctrlKey?[...new Set(chosen.concat(hits))]:hits
@@ -18891,7 +19713,7 @@ let aim431=null,lastEvent434=null,choice435={}
   if(!active)return
   if(e.key==='Escape'){
    e.stopImmediatePropagation();e.preventDefault()
-   mode(false)
+   chosen=[];command('pick')
    return
   }
   if(e.target.closest?.('input,textarea,select')&&!e.target.closest?.('#sheetModes433'))return
@@ -19371,6 +20193,7 @@ for(let k of ['pointermove','pointerup','pointercancel','lostpointercapture'])di
 
 let cancel=dialog29.oncancel
 dialog29.oncancel=e=>{
+ e.preventDefault()
  if(!drag)return cancel(e)
  e.preventDefault();finish(true)
 }
@@ -19453,6 +20276,8 @@ back29:'M2 12L7 7M2 12L7 17M2 12H12M10 7L16 4L22 7V17L16 20L10 17',
 save29:'M4 3H17L21 7V21H4ZM8 3V9H16V3M8 21V14H17V21',
 svg29:'M4 4H9V9H4ZM15 15H20V20H15ZM9 6Q18 6 18 15M4 12V20H12',
 pdf29:'M6 9V3H18V9M6 17H2V9H22V17H18M6 14H18V21H6Z',
+searchAlbum10:'M16 16L21 21M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10Z',
+focusPick10:'M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15M16 11A5 5 0 1 1 6 11A5 5 0 1 1 16 11ZM15 15L18 18',
 add36:'M12 4V20M4 12H20',
 left36:'M20 12H4L11 5M4 12L11 19',
 right36:'M4 12H20L13 5M20 12L13 19',
@@ -19803,22 +20628,27 @@ async function dxf49(root,write,progress,check,mode418='line'){
  }
  for(let [i,t] of B.v.entries()){
   if(empty420(t)||legacy445()&&i!==J)continue
-  let m=model29(t),sh=m.scene416,n=0,lines=[]
+  let m=model29(t),sh=m.scene416,n=0,lines=[],fills=[]
   for(let j=0;j<sh.count416;j++){
    let a=sh.items[j]
-   if(!a.line||a.fill)continue
-   let layer=m.kinds50[n++]||'VIEWS'
-   // Ambient occlusion strokes are screen shading, not CAD geometry.
+   // Imported solids have no outline. CAD note fills are emitted separately.
+   const solid=a.cadPen&&a.fill&&!a.note48
+   if(!solid&&(!a.line||a.fill))continue
+   let layer=solid?'VIEWS':m.kinds50[n++]||'VIEWS'
    if(a.ao)continue
    if(a.cadPen){
     let p=a.cadPen,name=symbol46(p[0]),key=name.toUpperCase()
     type46(p[3],p[4])
-    if(!custom46.has(key))custom46.set(key,[name,p[7],p[8],type46(p[9],p[10])])
+    if(!custom46.has(key)){
+     const [color,weight,type,dash]=layerStyle46(p)
+     custom46.set(key,[name,color,weight,type46(type,dash)])
+    }
     layer=custom46.get(key)[0]
    }
-   lines.push({a,layer})
+   if(solid)fills.push({a,layer})
+   else lines.push({a,layer})
   }
-  views416.push({t,lines})
+  views416.push({t,lines,fills})
  }
 
  const weight=w=>[
@@ -20137,6 +20967,47 @@ async function dxf49(root,write,progress,check,mode418='line'){
 
  owner=base.toString(16).toUpperCase()
 
+ let boxes=B.c[0]===1||B.c[3]===2
+  ?[[A[0],A[1],A[0]+A[2],A[1]+A[3]]]
+  :[
+   [20.4,frameTop5(B)+.4,W-frameRight5(B)-.4,H-5.4-stampHeight5(B)],
+   [20.4,H-5.4-stampHeight5(B),W-190.4,H-5.4]
+  ]
+
+ function solidHatch(layer,paths){
+  const loops=[]
+  for(const path of paths){
+   const ring=[]
+   for(let i=0;i<path.length;i+=2){
+    const x=f(path[i]),y=f(H-path[i+1])
+    if(x!==ring.at(-2)||y!==ring.at(-1))ring.push(x,y)
+   }
+   if(ring.length&&ring[0]===ring.at(-2)&&ring[1]===ring.at(-1))ring.length-=2
+   if(ring.length>=6)loops.push(ring)
+  }
+  if(!loops.length)return
+  entity('HATCH',layer,'Hatch',10,0,20,0,30,0,210,0,220,0,230,1,2,'SOLID',70,1,71,0,91,loops.length)
+  for(const ring of loops){
+   add(92,2,72,0,73,1,93,ring.length/2)
+   for(let i=0;i<ring.length;i+=2)add(10,ring[i],20,ring[i+1])
+   add(97,0)
+  }
+  add(75,0,76,1,98,0)
+ }
+
+ // Draw visible CAD fills behind the sheet annotations and contours.
+ for(const {t,fills} of views416){
+  if(!fills.length)continue
+  const sc=factor30(t),[ox,oy]=paper31(t,[0,0])
+  for(const {a,layer} of fills){
+   rgb=a.cadPen[1]==='auto'?null:parseInt(a.fill.slice(1),16)
+   lw=0;style46=[]
+   const paths=a.paths.map(r=>r.map((v,i)=>v*sc+(i%2?oy:ox)))
+   for(const box of boxes)solidHatch(layer,clipFill(paths,box))
+   if(out.length>3072||bin?.n>524288)await flush416()
+  }
+ }
+
  for(let d of dims){
   rgb=d.ink
   lw=d.sw
@@ -20150,13 +21021,6 @@ async function dxf49(root,write,progress,check,mode418='line'){
    ...d.rest
   )
  }
-
- let boxes=B.c[0]===1||B.c[3]===2
-  ?[[A[0],A[1],A[0]+A[2],A[1]+A[3]]]
-  :[
-   [20.4,frameTop5(B)+.4,W-frameRight5(B)-.4,H-5.4-stampHeight5(B)],
-   [20.4,H-5.4-stampHeight5(B),W-190.4,H-5.4]
-  ]
 
  let labels48=[]
  for(let [index,t] of B.v.entries()){
@@ -20191,20 +21055,8 @@ async function dxf49(root,write,progress,check,mode418='line'){
    continue
   }
   if(o.closed&&/^#[a-f0-9]{6}$/i.test(o.fill)){
-   rgb=parseInt(o.fill.slice(1),16)
-   let loops=[v,...(o.holes||[])].filter(r=>r.length>=6)
-   let args=[]
-   for(let r of loops){
-    let n=r.length/2
-    if(Math.hypot(r[0]-r.at(-2),r[1]-r.at(-1))<1e-6)n--
-    args.push(92,2,72,0,73,1,93,n)
-    for(let i=0;i<2*n;i+=2)args.push(10,f(r[i]),20,f(H-r[i+1]))
-    args.push(97,0)
-   }
-   if(o.auto)rgb=null
-   entity('HATCH',o.note48?'NOTES':'SKETCH','Hatch',10,0,20,0,30,0,210,0,220,0,230,1,2,'SOLID',70,1,71,0,91,loops.length)
-   for(let i=0;i<args.length;i+=4000)add(...args.slice(i,i+4000))
-   add(75,0,76,1,98,0)
+   rgb=o.auto?null:parseInt(o.fill.slice(1),16)
+   solidHatch(o.note48?'NOTES':'SKETCH',[v,...(o.holes||[])])
   }
   if(!o.c)continue
   rgb=parseInt(o.c.slice(1),16)
@@ -20475,6 +21327,7 @@ function arc15(s,q,r,paper=false){
  }
  p.push(E,H)
  out.push(p)
+ if(paper)out.push([cx,cy])
  return out
 }
 function edit15(e,click){let mm=P.model.mm;let hit28=near(e);if(mm&&mode!=='dup'&&P.opts.plane==null&&(force28||!ink26.has((sel||hit28)?.p)))return choose16(e,click);let M=frame16(),unit=mm?' мм':'';
@@ -20873,7 +21726,6 @@ dialog :is(textarea,input[type=text],input[type=number]){border-radius:5px;borde
 #book29 #tools47 :is(#keep47,#views47){width:15px;height:15px}
 #book29 #tools47 input[type=color]{height:28px}
 #book29 #tools47 #close47{position:sticky;right:0;background:#e6eef7}
-#book29 #top29 #layersCAD46{width:auto;color:#1768b5;padding:0 7px;min-height:29px;font-size:12px}
 aside details label.row{position:relative}
 aside details label.row input[type=checkbox]{position:absolute;opacity:0}
 aside details label.row:focus-within{outline:2px solid #3c96ef}
@@ -21064,7 +21916,7 @@ function icon(id,key,title,only=false){
 const start=el('start'),begin=el('begin29'),header=one('body>header'),main=one('main')
 const branding=one('.brand').outerHTML
 start.innerHTML=`<section class="start419"><div class="left419">
- <div class="edition419" aria-label="Грань">@@LOGOLIGHT@@ <span>0.1.0</span></div>
+ <div class="edition419" aria-label="Грань">@@LOGOLIGHT@@ <span>0.1.1</span></div>
  <h1>Начало работы</h1>
  <div class="quick419"><span>Откройте файл через <kbd>Ctrl+O</kbd> или перетащите его в окно</span></div>
  <div class="formats419">GRAN · STEP · IGES · SAT · OBJ · FBX · IFC · GLB · STL · DWG · DXF · PDF · PNG · JPG</div>
@@ -21351,18 +22203,27 @@ new ResizeObserver(()=>{if(tools.style.left&&!main.hidden)dock(tools.offsetLeft,
   let day=d.toDateString()===now.toDateString()?'Сегодня':d.toDateString()===y.toDateString()?'Вчера':d.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'})
   return day+', '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
  }
+ function startRead10(item){
+  const job=beginImport10()
+  opening={...item,job}
+  job.signal.onabort=()=>{
+   send('cancel',item.id)
+   if(opening?.job===job)reset()
+  }
+  beginRead10()
+ }
  function open(item,locate=false){
   if(opening||!$('busy').hidden||$('start').hidden)return
-  opening=item
+  startRead10(item)
   $('task').textContent='Открываю '+item.name+'…';$('busy').hidden=false
   send(locate?'locate':'read',item.id)
  }
  window.receive442=(id,name)=>{
   if(opening||$('start').hidden||!$('busy').hidden||document.querySelector('dialog[open]'))return false
-  opening={id,name};$('task').textContent='Открываю '+name+'…';$('busy').hidden=false
+  startRead10({id,name});$('task').textContent='Открываю '+name+'…';$('busy').hidden=false
   return true
  }
- function reset(){opening=null;$('busy').hidden=true}
+ function reset(){if(opening)finishImport10(opening.job);opening=null}
  function missing(item){
   dlg.querySelector('p').textContent=item.path
   let [cancel,remove,find]=dlg.querySelectorAll('button')
@@ -21400,6 +22261,7 @@ new ResizeObserver(()=>{if(tools.style.left&&!main.hidden)dock(tools.offsetLeft,
    let units=item.size>=1048576?(item.size/1048576).toLocaleString('ru-RU',{maximumFractionDigits:1})+' МБ':Math.ceil(item.size/1024)+' КБ'
    launch.querySelector('small').textContent=date(item.when)+' · '+units
    launch.onclick=()=>open(item)
+   tile.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();send('folder',item.id)}
    remove.setAttribute('aria-label','Убрать из списка · '+item.name)
    remove.onclick=()=>send('remove',item.id)
    cards.append(tile)
@@ -21410,7 +22272,8 @@ new ResizeObserver(()=>{if(tools.style.left&&!main.hidden)dock(tools.offsetLeft,
  web.addEventListener('message',e=>{
   if(typeof e.data!=='string'||!e.data.startsWith('recent422:'))return
   const p=e.data.indexOf(':',10),cmd=e.data.slice(10,p),value=JSON.parse(e.data.slice(p+1))
-  if(cmd==='list')paint(value)
+  if(cmd==='progress'&&opening?.id===value.id)readingMeter10?.update(value.percent,'Чтение файла')
+  else if(cmd==='list')paint(value)
   else if(cmd==='missing'&&opening){
    let item=opening;reset();missing(item)
   }else if(cmd==='warning')status(value,true)
@@ -21424,16 +22287,19 @@ new ResizeObserver(()=>{if(tools.style.left&&!main.hidden)dock(tools.offsetLeft,
   if(!id)return
   let buf=e.getBuffer()
   if(opening?.id!==id){web.releaseBuffer(buf);return}
+  const {job}=opening,signal=job.signal
   try{
    if(!$('start').hidden){
-    let text
-    try{text=new TextDecoder().decode(buf)}finally{web.releaseBuffer(buf);buf=null}
-    await inputProject(text)
+    readingMeter10?.update(100,'Чтение файла');await pause();signal.throwIfAborted()
+    readingMeter10?.update(null,'Проверка проекта');await pause();signal.throwIfAborted()
+    const bytes=buf.slice(0)
+    web.releaseBuffer(buf);buf=null
+    await readProject10(bytes,signal)
     send('loaded',id)
    }else send('cancel',id)
   }catch(err){
-   send('cancel',id);fail(err)
-  }finally{if(buf)web.releaseBuffer(buf);reset()}
+   if(!signal.aborted){send('cancel',id);fail(err)}
+  }finally{if(buf)web.releaseBuffer(buf);if(opening?.job===job)reset()}
  })
  send('list')
 })()
@@ -21674,7 +22540,7 @@ const symbols431={
  dlg.id='settings428';dlg.setAttribute('aria-labelledby','title428')
  dlg.innerHTML=`
  <div class="phead">${icon('gear')}<span id="title428">Настройки</span><button type="button" id="log454" style="margin-left:auto">Журнал ошибок</button><button id="close428" style="margin-left:0" aria-label="Закрыть" title="Закрыть · Esc">${icon('close')}</button></div>
- <div class="pbody"><nav>${tabs.map(([k,t],i)=>'<button data-tab="'+i+'" title="'+t+'" aria-label="'+t+'">'+icon(k)+'<span>'+t+'</span></button>').join('')}<small>Грань &nbsp; 0.1.0</small></nav>
+ <div class="pbody"><nav>${tabs.map(([k,t],i)=>'<button data-tab="'+i+'" title="'+t+'" aria-label="'+t+'">'+icon(k)+'<span>'+t+'</span></button>').join('')}<small>Грань &nbsp; 0.1.1</small></nav>
  <div class="pages">
  <section>
  <h2>Кэш видов</h2><p>Готовые расчёты на этом компьютере ускоряют открытие проектов.</p>
@@ -22153,13 +23019,20 @@ body[data-canvas430="3"] :is(#stage,#book29 #desk29){background-color:#f5f2eb;ba
  panel.innerHTML='<div class="top430"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#146fd4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/></svg><strong id="resume430">Восстановление проектов</strong></div><p>Откройте нужную копию и сохраните её через Ctrl+S. Исходный файл останется без изменений.</p><div id="rows430"></div><div class="end430"><span role="status" id="err430"></span><button id="later430">Позже</button></div>'
  document.body.append(panel)
  const rows=el('rows430')
- panel.oncancel=e=>{if(readId)e.preventDefault()}
+ let restoreJob10
+ function cancelRestore10(){
+  send('cancelRead',readId)
+  restoreJob10.abort();lock(null)
+ }
+ panel.oncancel=e=>{if(readId){e.preventDefault();cancelRestore10()}}
  panel.onkeydown=e=>e.stopPropagation()
- el('later430').onclick=()=>panel.close()
+ el('later430').onclick=()=>readId?cancelRestore10():panel.close()
  launch.onclick=()=>{if(!readId){send('list');panel.showModal()}}
  const lock=id=>{
   readId=id
-  for(const b of panel.querySelectorAll('button,select'))b.disabled=!!id
+  restoreJob10=id?new AbortController():null
+  el('later430').textContent=id?'Отмена':'Позже'
+  for(const b of rows.querySelectorAll('button,select'))b.disabled=!!id
   el('err430').textContent=id?'Открываю копию…':''
  }
  function list(items){
@@ -22195,6 +23068,7 @@ body[data-canvas430="3"] :is(#stage,#book29 #desk29){background-color:#f5f2eb;ba
  web.addEventListener('message',e=>{
   if(typeof e.data!=='string'||!e.data.startsWith('recover430:'))return
   const a=e.data.slice('recover430:'.length),i=a.indexOf(':'),cmd=a.slice(0,i),val=JSON.parse(a.slice(i+1))
+  if(cmd==='progress'&&readId===val.id)el('err430').textContent='Чтение файла · '+val.percent+' %'
   if(cmd==='list')list(val)
   if(cmd==='saved'&&job?.id===val){
    clearTimeout(job.timeout)
@@ -22222,16 +23096,17 @@ body[data-canvas430="3"] :is(#stage,#book29 #desk29){background-color:#f5f2eb;ba
    finally{web.releaseBuffer(buf)}
    return
   }
+  const restore=restoreJob10
   try{
-   if(readId!==restore430||el('start').hidden)return
-   const text=new TextDecoder().decode(buf);web.releaseBuffer(buf);buf=null
+   if(readId!==restore430||!restore||el('start').hidden)return
+   const bytes=buf.slice(0);web.releaseBuffer(buf);buf=null
    const newest=[...rows.querySelectorAll('select')].some(s=>s.options[0]?.value===restore430)
-   await inputProject(text)
+   await readProject10(bytes,restore.signal)
    origin=newest?restore430:null
    changed=window.dirty29=true
    panel.close();lock(null)
    setTimeout(()=>notice('Проект восстановлен. Сохраните его через Ctrl+S.'),130)
-  }catch(err){lock(null);el('err430').textContent='Копия не открылась. '+err.message}
+  }catch(err){if(restore===restoreJob10){lock(null);el('err430').textContent='Копия не открылась. '+err.message}}
   finally{if(buf)web.releaseBuffer(buf)}
  })
  send('list')
@@ -22335,7 +23210,7 @@ if(window.host442){
  const sections=[]
  let page,group=''
  const tools=toolList.map(([id,,name,k,h])=>k+'|'+name+'. '+h).join('\n')
- for(const line of "#Быстрый старт\nПервый чертёж за пять шагов|Если непонятно, что делает кнопка, наведите на неё курсор и нажмите F1. Попробуйте на одной детали. Сначала подготовьте вид, затем разместите его на бумаге и сохраните проект.\n1. Выберите рабочую область|На стартовом экране выберите «Чертёж», формат А3, ориентацию и рамку. Введите название и нажмите «Новый проект». Для отдельной иллюстрации без рамки выбирайте «Модель».\n2. Добавьте вид|На листе нажмите «Добавить вид». Выберите OBJ, FBX, IFC, GLB, STL, STEP, IGES, SAT, DWG или векторный PDF. Для GLB выберите статическую сцену без Draco и Meshopt, с буферами внутри файла. Единицы переводятся из метров в миллиметры. Для 3D задайте ракурс, для PDF укажите страницу и обведите нужный узел. Нажмите «Оформить вид».\n3. Разместите деталь|Потяните вид за середину. Колесо приближает лист, Alt с колесом меняет размер вида. Если важен точный масштаб, выберите отношение в группе «Масштаб вида». Проверьте известный размер.\n4. Подпишите чертёж|Дважды щёлкните по графе штампа. Для выноски выберите инструмент, укажите деталь, затем место надписи. Для линейного размера выберите вид, две опорные точки и положение размерной линии.\n5. Сохраните два файла|Значок дискеты сохраняет редактируемый проект .gran. Для передачи чертежа откройте «Печать и PDF», отметьте страницы и нажмите «Сохранить PDF».\n#Горячие клавиши\nС чего начать|Буквы указаны по латинским надписям на клавиатуре. Сначала щёлкните по рабочему полю или завершите ввод в текстовом поле. Введите в поиск название команды или сочетание.\n@Окно и проекты\nF1|Наведите указатель на кнопку. Сначала появится название. Если включены расширенные подсказки, следом появится описание с иллюстрацией. Нажмите F1 без щелчка для подробной справки. Откроется подсказка к этой команде. Нажмите Esc или F1, чтобы вернуться. На свободном месте F1 открывает обычную справку.\nCtrl+F|Поиск внутри открытой справки.\nCtrl+N|Новая вкладка со стартовым экраном.\nCtrl+O|Открыть один или несколько файлов.\nCtrl+Tab|Следующая вкладка проекта.\nCtrl+Shift+Tab|Предыдущая вкладка проекта.\nCtrl+W|Закрыть текущую вкладку.\nAlt+F4|Закрыть окно программы.\nCtrl+,|Настройки программы.\nCtrl+S|Сохранить проект в режиме модели. На листе нажмите дискету.\nCtrl+P|Открыть «Печать и PDF» на листе.\n@Выбор и правка\nCtrl+Z|Отменить действие в текущем редакторе.\nCtrl+Y / Ctrl+Shift+Z|Повторить отменённое действие.\nCtrl+A|Выделить всё на листе. В черчении листа выделяются фигуры эскиза. В модели сначала включите «Выбор» клавишей V.\nCtrl+C|На листе скопировать только выделенные объекты. В окне импорта CAD скопировать выбранный фрагмент.\nCtrl+V|На листе вставить выделение из проекта или фрагмент CAD.\nDelete|Удалить выделение. Для размера модели выберите его в списке и нажмите Delete. На листе также удаляет логотип и очищает редактируемую графу.\nEsc|Отменить текущую операцию, снять выделение или закрыть диалог. При необходимости нажмите ещё раз.\nEnter|Подтвердить ввод, завершить цепочку или добавление стрелок. В поле штампа применяет текст.\nShift+Enter|Новая строка при редактировании графы штампа.\n@Точное построение\nF3|Включить или выключить привязки в текущей рабочей области.\nShift+F3|Выбрать цели объектных привязок.\nF8|Орто. Ограничить направление горизонталью или вертикалью.\nF10|Полярное отслеживание по заданному шагу угла.\nF11|Объектное отслеживание от опорных точек.\nTab|Переключить кандидатов под курсором, когда инструмент предлагает несколько целей.\nShift|Временно строить без привязок. В отдельных командах имеет специальное действие, см. ниже.\n@Модель · команды одной клавишей\n%tools\nN|Поставить размер в модели.\nM при выборе|Перенести выделенные объекты в режиме V. Без выделения M запускает замер.\nC при выборе|Копировать выделенную группу в режиме V.\n0|Вписать модель в окно.\n@Мышь и модификаторы\nКолесо|Приближать и отдалять рабочую область. Направление меняется в настройках.\nНажатое колесо|Панорама. Двойное нажатие вписывает вид, если это разрешено в настройках.\nПробел + мышь|Панорама модели с зажатой левой кнопкой.\nAlt + колесо|Изменить масштаб вида на листе.\nCtrl + щелчок|Изменить состав выделения. При обрезке и удлинении в модели указать граничную линию.\nCtrl при измерении|В модели у второй линии построить перпендикуляр. При постановке размера на импортированном CAD-виде выбрать отрезок целиком первым щелчком.\nAlt при измерении|В режиме проекции CAD выбрать произвольную точку на линии.\nShift + выбор|Исключить объекты из рамочного выделения на листе.\nAlt + перетаскивание|На листе начать рамку поверх вида. Для выбранной выноски перетащить её точку привязки.\nShift + перетаскивание|Переместить надпись без автоматического выравнивания по соседним текстам.\nПравая кнопка|В модели снять заливку или сбросить замер, в зависимости от инструмента.\nСредняя кнопка|Щелчок по вкладке проекта закрывает её.\n#Проекты и вкладки\nОткрытие и добавление вида|Папка рядом с плюсом открывает файлы в рабочей области. Чтобы вставить объект в уже открытый проект, используйте «Добавить вид». Это разные операции.\nНачало работы|Выберите недавний проект по миниатюре или перетащите файл на стартовый экран. Удаление карточки из недавних оставляет файл на диске.\nНесколько проектов|Переключайтесь вкладками сверху. Внизу редактора листов находятся страницы одного альбома. Оранжевая точка возле имени проекта означает несохранённые изменения.\nЧто хранит .gran|Виды, их оформление, листы, размеры и аннотации. Храните исходные файлы рядом, если понадобится другой ракурс или другой участок PDF. Сохраняйте проект перед крупными изменениями.\n#Импорт файлов\nFBX и IFC|Для статической сборки FBX выберите ASCII или двоичный файл. Единицы берутся из заголовка, по умолчанию сантиметры. IFC читается по элементам с сохранением имён и классов. Проверьте габариты и вертикальную ось. Текстуры и анимация не переносятся.\nРяды позиций|Выберите «Позиции из спецификации» и отметьте края для номеров. Выбор сохраняется с видом. Чтобы изменить его, нажмите кнопку с четырьмя стрелками «Редактирование взрыв-схемы». Когда доступны все четыре края, программа также ищет свободные места между деталями для коротких выносок. Если часть выносок не помещается, добавьте край или уменьшите вид и нажмите «Выровнять выноски». Ручные подписи проверяйте отдельно.\nОформление выносок|Взрыв-схема и выносной элемент наследуют оформление исходного вида, включая шрифт, цвет и высоту текста в миллиметрах листа. Для фрагмента с позициями сохраняется связь со спецификацией.\nЗдания IFC|В режиме «Слева направо» программа группирует стены и проёмы по этажам, отдельно раскладывает перекрытия и элементы крыши. Для другого принципа разнесения выберите «От зрителя вглубь».\nOBJ из Blender|Выберите вертикальную ось. Для быстрой смены вида нажмите на грань, ребро или угол видового куба. Вращайте модель левой кнопкой мыши или выберите в списке «Ракурс» основной вид или изометрию. Поворот и наклон можно уточнить числами. Проверьте силуэт и видимость отверстий. Параметр «Стыки групп OBJ» сохраняет границы объектов и групп, если они записаны в файле. «Точные рёбра» полезны для сложных сборок. Обработка большой сетки может занять время. Нагрузку процессора и помощь видеокарты задайте в настройках.\nSTEP и STP|Окно 3D также открывает IGES (.igs, .iges), текстовый ACIS (.sat) и STL (бинарный и текстовый). Для STL одна единица принята за миллиметр. На вкладке «Группы и тела» включайте детали, нажимайте прицел для изоляции и щёлкайте по самой модели для выбора.\nАннотации по телам|В «Группах и телах» или «Слоях и телах» включите «Аннотации по телам». Карандаш или двойной щелчок по имени открывает переименование. Enter сохраняет, Esc отменяет. Левые галочки управляют видимостью, правые — подписями. Выберите стиль, цвет, шрифт и высоту букв в миллиметрах. После «Оформить вид» выноски появятся на листе. Грань берёт названия из файла, пропускает скрытые и безымянные детали и оставляет свободным штамп. Если места мало, часть подписей пропускается. «По одной на название» выбирает наиболее заметный экземпляр, для которого есть место. Для больших сборок с повторами этот режим выбран заранее. Для правки дважды щёлкните по подписи.\nСетки и поверхности|Для STL и OBJ Грань ищет связные части по общим рёбрам внутри каждой группы. При малом угле ребра на изгибах может проступить сетка. Для начала используйте 28°. Если грань SAT не поддерживается, импорт остановится с указанием причины. Для такого файла попробуйте STEP. Вращайте модель левой кнопкой мыши или выберите грань, ребро или угол видового куба. После расчёта в предпросмотре видны те же рёбра, что будут добавлены на лист. Список «Ракурс» содержит шесть основных видов и восемь изометрий. «Точные рёбра» строят видимые линии по сетке, «Границы граней STEP» сохраняют стыки соседних поверхностей. Проверьте масштаб по известной длине. Для измерения на аксонометрии используйте пространственные точки или подходящую грань, когда они доступны.\nDWG и DXF|В окне открытия DWG выберите «3D · Тела модели» для объёмной сборки. Грань читает видимые бинарные тела ASM и ACIS в пространстве модели, включая вложенные блоки. На вкладке «Слои и тела» раскройте слой или щёлкните по детали в окне модели. Галочка управляет видимостью, значок прицела оставляет только выбранную деталь или слой. «Инверсия» меняет местами показанные и скрытые тела во всей модели. «Показать всё» возвращает исходную сборку. На лист попадут только включённые тела. Для другого состава добавьте новый вид из того же файла. Грани с кривизной разбиваются на треугольники. Проверьте сообщения о пропусках. Для плоского фрагмента выберите «2D · Чертёж». Приблизьте нужную часть модели, выделите фрагмент и задайте масштаб вставки. Проверьте слои, штриховки и подписи. Для вставки на другой лист можно скопировать фрагмент в окне импорта и нажать Ctrl+V на листе.\nВекторный PDF|Выберите страницу, найденный вид или область рамкой. Если линий мало, попробуйте включить залитые контуры. Для отсканированного документа используйте режим изображения.\nPNG, JPG и JPEG|Вставляются как изображения. Пиксели фотографии не дают точных точек привязки. Для редактируемых линий используйте векторный исходник.\n#Модель и оформление\nГеометрия|Добавьте вид или переключитесь между видами проекта. Для заливки важна замкнутая граница. Если цвет уходит в соседнюю область, проверьте стык и проведите разделитель.\nРаспознавание граней|Начните с небольшого допуска разрыва. Увеличивайте его постепенно, чтобы сохранить узкие щели. Проверьте «Мелкие грани». Команда «Раскрасить заново» меняет ручную раскраску.\nОформление|Выберите стиль, настройте контур, контраст, направление света и поля. Выберите цвет грани и щёлкните внутри неё. Правой кнопкой можно снять заливку.\nБраузер вида|Слева переключайте видимость осей, акцентов и разделителей. Скрытие сохраняет объекты. Команды «Убрать» на вкладке геометрии удаляют их.\nИллюстрация для титула|Для отдельной картинки выберите «Экспорт» в модели. Для прозрачной подложки выберите PNG и прозрачность. Увеличьте предпросмотр и проверьте тонкие линии и отверстия.\n#Черчение\nОтрезок и прямоугольник|Укажите первую точку, затем вторую. Для точного ввода используйте поля длины и угла либо ширины и высоты. Включите цепочку, чтобы продолжить от последнего конца.\nКруг, дуга и ось|Круг можно задать центром и радиусом, дугу — тремя точками. Следуйте подсказке активного способа. Ось в модели проводится вдоль ребра.\nВыбор рамкой|Начните на пустом месте. Слева направо выбираются полностью попавшие внутрь объекты, справа налево — также пересечённые рамкой. На листе Alt позволяет начать поверх вида.\nПеренос и копия|Выделите группу, выберите команду, задайте базовую точку и новое положение. Для свободного перемещения отключите орто и полярное отслеживание.\nПоворот и зеркало|Для поворота укажите центр и угол. Для отражения задайте ось двумя точками. Перед применением проверьте предварительный результат.\nПодобие и сопряжение|Для подобия задайте отступ, выберите отрезок и сторону. Для скругления задайте радиус и щёлкните по сохраняемым частям двух линий. Если дуга не помещается, уменьшите радиус.\nОбрезать и удлинить|Выберите команду и укажите нужный участок около пересечения. В модели Ctrl задаёт границу, Shift временно меняет одну команду на другую.\nЛинии и слои|Настройте общую толщину и цвет или задайте свойства выделенным объектам. Для импортированных DWG и DXF откройте «Слои», выберите слой и настройте цвет, тип и толщину линий.\nКМД|Для крепежа, круглых отверстий и рядов выберите «Указать на чертеже». Щёлкните по элементу и проверьте предложенную группу. Для прямоугольной сетки доступны два шага. «Ряд» показывает расстояние между крайними осями. Диаметр резьбового крепежа берётся из обозначения, размеры круглых отверстий — из геометрии. Если определить параметры не удалось, введите их вручную. Замените примеры своими значениями. Размеры задаются в миллиметрах, количество в штуках. Для прерывистого шва укажите длину участка и шаг. Чтобы поставить выноску, щёлкните по детали, затем укажите место для полки. Двойной щелчок открывает редактирование. Кнопка «Перепривязать» позволяет перенести стрелку на другую деталь.\nЭскиз на листе|Кнопка «Обозначения» рядом с «Черчением» добавляет шероховатость поверхности, базу или рамку допуска. Укажите точку на контуре и место для знака. Двойной щелчок открывает редактирование и перепривязку. Откройте «Черчение» для фигур поверх листа. Здесь доступны заливка и ластик. Для удаления надписи внутри CAD-вида включите «Выбрать», щёлкните по надписи и нажмите Delete.\n#Привязки и точность\nК чему привязываться|Нажмите Shift+F3. Включите нужные цели, например конец, середину, центр или пересечение. Для перпендикуляра и касательной сначала укажите начальную точку.\nРадиус привязки|Расстояние на экране, на котором программа замечает цель. Если рядом много мелких деталей, приблизьте вид или уменьшите радиус в настройках черчения.\nЧетвёртый угол|Включите F3 и F11. Проведите две стороны прямоугольника. Начните третью сторону и подведите курсор к продолжению первой вершины. Для ручной опоры задержитесь над нужной точкой до появления отметки.\nПолярное отслеживание|Включите F10 и задайте шаг, например 30°. После первой точки ведите курсор к нужному направлению. Для строго прямых углов удобно F8.\n#Замеры и размеры\nЗамер или размер|M в модели позволяет проверить расстояние, угол, радиус или диаметр. N запускает команду «Размер». В проекции «По виду» выберите «Авто · DIM». Щёлкните по отрезку, дуге или окружности и вынесите размер мышью. Для угла последовательно выберите две стороны, затем сектор. Перед измерением снимите выделение, чтобы M не запустила перенос.\nРазмеры эскиза|Нажмите «Размер» после построения на листе. В режиме «Авто» укажите отрезок, круг, дугу или две точки. Эскиз измеряется в миллиметрах бумаги. Первая привязка определяет источник измерения. Для размеров эскиза поверх модели снимите выделение вида.\nКалибровка|OBJ и STL используют единицы из заголовка. При отсутствии единиц принято 1 ед. = 1 мм. Проверьте поле на вкладке «Ракурс». PDF использует размер страницы, PNG и JPEG — размер печати при наличии DPI. Масштаб объекта на фотографии неизвестен. Если масштаб неизвестен, выберите вид и «Калибровка». Укажите две точки с известным расстоянием и задайте фактическую длину. Сверьте результат по другой паре точек.\nРазмеры на листе|Выберите вид и «Авто · DIM». Щёлкните по объекту или укажите две точки. Вынесите размер вверх или в сторону, для параллельного размера удерживайте Ctrl при выносе. В режиме «3D» расстояние считается между вершинами в пространстве. Для неполных контуров доступны R и Ø по трём точкам. Чтобы переместить размер, выйдите из команды и выберите его. Зелёная ручка двигает текст, оранжевая — линию, синие меняют точки линейного размера. Для возврата надписи подведите её к середине или исходному положению. Двойной щелчок открывает замену числа без изменения геометрии. Для возврата к фактическому значению нажмите «По геометрии». Звёздочка означает ручную замену.\nЦепочка|В режиме линейных размеров включите «Цепочка размеров» для продолжения от последней точки либо «От базы» для измерений от первой точки с автоматическим отступом. Поставьте первый размер или щёлкните по существующему размеру. Дальше указывайте следующие точки. В поле «Шаг, мм» задайте отступ или очистите его для автоматического шага. Команда «Распределить» выравнивает расстояния у уже поставленных параллельных размеров. На листе можно выделить несколько размеров с Ctrl. Завершите клавишей Enter или Esc. Цепочка отрезков включается отдельно.\nИзменение геометрии|В модели дважды щёлкните по числу связанного размера. Для поддерживаемых построений можно изменить длину, угол, радиус или диаметр. Если оставить обе точки неподвижными, изменится только надпись с отметкой замены.\nСтиль и потерянные связи|Укажите высоту текста, цвет, стрелки и точность. Последние параметры используются при следующей постановке. После правки геометрии проверьте размеры без связи и при необходимости поставьте их заново.\n#Листы и титул\nФормат и рамка|Выберите формат, ориентацию, ЕСКД, СПДС или лист без рамки. В группе «Лист» справа от стандарта выберите форму основной надписи для текущего чертежа. Дважды щёлкните по графе, чтобы заполнить её. Логотип вставляется в отведённую область. Для удаления выделите его и нажмите Delete.\nШтампы и нумерация|В «Штампах» отметьте общие графы, задайте первый номер и способ подсчёта листов. Проверьте, следует ли учитывать титул. Для индивидуального заголовка отредактируйте графу нужного листа.\nВиды на бумаге|Добавьте виды, выберите каждый в списке и задайте масштаб. Перетаскивайте мышью. Закрепите готовые виды замком. Для снятия выделения нажмите Esc. Свободное место слева от штампа можно использовать.\nУдаление вида|Нажмите Delete после выбора. Закреплённые виды защищены. С удалённым видом исчезают его размеры и привязанные к нему стрелки. Нажмите Ctrl+Z, чтобы вернуть их вместе с видом.\nТитульный лист|Выберите «Титул» в списке типов листа. При первом переходе с чертежа появится отдельная страница с копией выбранного вида. Её перемещение не влияет на чертёж. СПДС и ЕСКД поддерживают А0–А4. Все титулы, включая презентационный «Авторский», доступны на А0–А4. Двойной щелчок открывает поля.\nАльбом|Плюс внизу создаёт лист, плюс вверху открывает новый проект. Дважды щёлкните по вкладке листа для переименования. Тяните вкладку до синей черты, чтобы переместить лист. Порядок печати повторяет вкладки.\nКопирование между проектами|Выделите рамкой виды вместе с размерами, текстами и всеми связанными стрелками. Нажмите Ctrl+C, откройте лист того же типа в другой вкладке и нажмите Ctrl+V. Размер без исходного вида может вставиться как графика.\n#Текст и выноски\nТекст|При перемещении текста совместите центры по горизонтали или вертикали. Shift временно отключает привязку. Для равных интервалов выделите надписи через Ctrl или рамкой.\nСпецификация по телам|При выборе «По листу» графы меняются вместе с оформлением листа. Формы СПДС, ЕСКД и «Упрощённая» можно закрепить за таблицей независимо от рамки. Упрощённая форма содержит позицию, наименование и количество. ЕСКД — формат, зона и раздел, СПДС — масса единицы. Введите реквизиты в строках и примените таблицу. При импорте 3D включите «Спецификация на чертеже» или выберите вид на чертеже и нажмите значок таблицы в «Аннотациях». Переименуйте тела до импорта. Одинаковые имена дают одну позицию. В подсчёт входят все включённые именованные тела выбранного вида, даже закрытые другими деталями. Выбор выносок на количество не влияет. В поле «Размещение» можно выбрать следующий лист. При автоматическом размещении сначала расставляются выноски. Если таблица не помещается рядом с видом, программа добавит лист за чертежом и при необходимости продолжит таблицу на следующих листах. Чтобы перенести готовую спецификацию, дважды щёлкните по ней и выберите «На следующем листе». Если у вида сохранились данные для выносок, но сами подписи отсутствуют, можно восстановить их при переносе. Введите свои номера в «Поз.» или задайте начальный номер и нажмите «Пронумеровать все строки». Номера должны отличаться. После сохранения изменятся все связанные таблицы и выноски в проекте. Диапазон таблицы задаётся по порядку строк. При импорте OBJ можно отключить объединение одинаковых копий и учёт безымянных тел.\nМасштаб выносок|При смене масштаба вида меняется расстояние от его центра до полки выноски. Высота букв и маркеры остаются в миллиметрах бумаги.\nАннотация|Выберите «Выноска», укажите точку на детали, затем положение полки. Выберите стиль, например «Карточка». Диаметр и цвет точки можно настроить отдельно.\nНесколько стрелок|В редакторе выноски добавьте стрелку и укажите дополнительные точки на деталях. Нажмите Enter для завершения.\nПерепривязка и выравнивание|Выделите выноску и с зажатой Alt перетащите нужную точку. Для перемещения текста тяните за надпись. Направляющие помогают выровнять её по высоте. Shift временно отключает выравнивание.\n#Печать и экспорт\nПечать и PDF|На листе нажмите Ctrl+P. Отметьте нужные страницы и титул. Если отдельного титула ещё нет, его можно сформировать из текущего вида. Проверьте порядок и выберите печать или сохранение.\nКачество PDF|Начните с 360 dpi. Для небольшого файла попробуйте 240 dpi, для мелких деталей — 600 dpi. Сложные виды могут быть растровыми. При печати в масштабе отключите подгонку страницы в программе просмотра.\nDXF|Для передачи в CAD выберите DXF на листе. Начните с двоичного формата. Если принимающая программа его не читает, попробуйте текстовый. Проверьте единицы, слои, шрифты и размеры в принимающей программе.\nSVG и PNG|SVG подходит для дальнейшей работы с векторной иллюстрацией. PNG удобен для вставки в документ. Параметры экспорта модели и готового листа различаются.\n#Настройки и восстановление\nШрифты для AutoCAD|Типы А и Б OpenGost встроены в Грань. Для работы с DXF установите шрифты через «Настройки → Шрифты для AutoCAD» и перезапустите AutoCAD. При передаче DXF на другой компьютер передайте также папку fonts и лицензию OpenGost. Наклон в 15° задаётся стилем текста.\nОбновления Грани|Нажмите стрелку вверху справа или откройте «Настройки → Обновления». Если рядом со стрелкой появился номер, можно сразу перейти на эту стабильную версию. Сохраните изменения во всех проектах и нажмите «Обновить». После проверки файла Грань автоматически обновится и перезапустится. Перед обновлением программа запоминает открытые проекты, затем открывает их в прежнем порядке и возвращается к активной вкладке. Для этого сохраните каждый проект в файл .gran. Автоматический режим сравнивает версии GitHub и GitVerse. В окне обновлений можно выбрать одно зеркало. Проверка выполняется при запуске и затем каждые шесть часов. Её можно отключить в том же окне. Проекты остаются на вашем компьютере.\nНавигация|В настройках задайте шаг увеличения для модели и листа, направление прокрутки, фон и сетку. Двойное нажатие колеса может вписывать вид в окно.\nНастройки|Нажмите Ctrl+, или шестерёнку. Здесь задаются параметры новых проектов, навигации, черчения, привязок, расчёта 3D и экспорта. Нажмите «Сохранить».\nПодсказки|Откройте настройки и выберите «Подсказки». Первая задержка отсчитывается от наведения на кнопку, вторая — от появления названия. Например, при 260 и 760 мс описание появится через 1020 мс. Введите значения от 0 до 5000 мс или передвиньте ползунки. Наведите на образец для проверки. Чтобы оставить только название и горячую клавишу, отключите расширенные подсказки. Нажмите «Сохранить». F1 работает в обоих режимах.\nКэш|Задайте общий лимит и посмотрите занятое место. Очистка удаляет сохранённые расчёты. При следующем обращении программа построит их заново.\nАвтосохранение|Включите создание копий, задайте интервал и число версий. После сбоя откройте восстановление на стартовом экране, выберите проект и время копии. Сохраните результат в .gran под отдельным именем.\nЖурнал ошибок|В настройках нажмите «Журнал ошибок». Время указано в UTC. Записи можно выделить и скопировать через Ctrl+C. Файлы errors.log и errors.1.log хранятся локально, до 1 МиБ каждый. Автоматической отправки нет.\nЕсли программа замедляется|Закройте лишние тяжёлые вкладки после сохранения. Для расчёта 3D попробуйте «Баланс». Если при импорте есть проблемы с ускорением, отключите помощь видеокарты и сравните результат.\nЕсли команда не срабатывает|Завершите ввод в поле, проверьте активный режим и снимите выделение клавишей Esc. Убедитесь, что вид не закреплён. При обращении за помощью укажите версию программы, формат файла и последовательность действий.\n#Виды и подписи\nВзрыв-схема|Импортируйте сборку, выберите ракурс и добавьте вид на чертёж. Нажмите слои в группе «Виды». Выберите текущий или новый лист и режим выносок. Для номеров на полках выберите «Позиции из спецификации». В редакторе схемы список «Выноски» переключает номера и названия. В больших сборках детали раздвигаются слоями. Сразу перетащите новый вид за рамку вместе с подписями. После перемещения или снятия выделения элементы редактируются по отдельности. Выберите схему и нажмите четыре стрелки. Выбирайте детали с Ctrl или протяните рамку с пустого места. Alt начинает рамку даже поверх детали. F8 включает движение по X и Y. Удерживайте Shift для свободного переноса. Слева направо выбираются детали целиком, справа налево также пересечённые. Тяните за любую выбранную деталь. Порядок слоёв можно менять. Флажок «Пунктир» управляет видимостью направляющих. Нажмите «Привязки», выберите линию на чертеже или в списке и перетащите её синий или оранжевый конец на деталь. Точка будет двигаться вместе с этой деталью. Чтобы провести новый пунктир, нажмите «＋ Линия» и укажите две детали. Выбирайте линии через Ctrl или рамкой и нажимайте Delete для удаления. Рамку поверх пунктира начинайте с Alt. Кнопка «Дополнить выноски» заполняет свободные места подписями. Esc завершает правку. Введите сдвиг X и Y в миллиметрах листа, задайте интервал и нажмите «Применить». Кнопка «Исходная схема» отменяет ручное разнесение. Для создания новой схемы после открытия проекта заново импортируйте сборку.\nВыносной элемент|Нажмите лупу в группе «Виды», задайте круг или квадрат и увеличение. Протяните рамку от центра до края. Удерживайте колесо для перемещения листа. Перетащите границу исходной рамки для обновления содержимого и подписей. При удалении увеличенного вида его рамка удалится. Щёлкните в месте вставки. У края листа рамка сдвинется внутрь. Esc отменяет выбор. Полученный вид можно перемещать и масштабировать независимо. Внутри рамки сохраняются векторные заливки и градиенты исходного вида.\nТип линии|В разделе «Черчение» выберите сплошную, штриховую или штрихпунктирную линию. Измените тип перед построением либо выделите уже нарисованные объекты и выберите нужное начертание.\nПодписи видов|На вкладке групп и тел включите «Аннотации по телам». При большом числе деталей используйте одну подпись на название. Номер безымянного тела относится к списку импорта. Проверьте его перед выпуском. В новой проекции выноски заново привязываются к видимым телам. Отредактированные подписи и точки, указанные вручную на детали, имеют приоритет.\nСвязь титула со штампом|У титула в первую очередь используются заполненные значения первого чертежа по порядку листов. Стадия передаётся в вид документации. Если изменить поле на самом титуле, это поле сохраняет ваш текст.\n\n\n".replace('%tools',tools).split('\n')){
+ for(const line of "#Быстрый старт\nПервый чертёж за пять шагов|Если непонятно, что делает кнопка, наведите на неё курсор и нажмите F1. Попробуйте на одной детали. Сначала подготовьте вид, затем разместите его на бумаге и сохраните проект.\n1. Выберите рабочую область|На стартовом экране выберите «Чертёж», формат А3, ориентацию и рамку. Введите название и нажмите «Новый проект». Для отдельной иллюстрации без рамки выбирайте «Модель».\n2. Добавьте вид|На листе нажмите «Добавить вид». Выберите OBJ, FBX, IFC, GLB, STL, STEP, IGES, SAT, DWG или векторный PDF. Для GLB выберите статическую сцену без Draco и Meshopt, с буферами внутри файла. Единицы переводятся из метров в миллиметры. Для 3D задайте ракурс, для PDF укажите страницу и обведите нужный узел. Нажмите «Оформить вид».\n3. Разместите деталь|Потяните вид за середину. Колесо приближает лист, Alt с колесом меняет размер вида. Если важен точный масштаб, выберите отношение в группе «Масштаб вида». Проверьте известный размер.\n4. Подпишите чертёж|Дважды щёлкните по графе штампа. Для выноски выберите инструмент, укажите деталь, затем место надписи. Для линейного размера выберите вид, две опорные точки и положение размерной линии.\n5. Сохраните два файла|Значок дискеты сохраняет редактируемый проект .gran. Для передачи чертежа откройте «Печать и PDF», отметьте страницы и нажмите «Сохранить PDF».\n#Горячие клавиши\nС чего начать|Буквы указаны по латинским надписям на клавиатуре. Сначала щёлкните по рабочему полю или завершите ввод в текстовом поле. Введите в поиск название команды или сочетание.\n@Окно и проекты\nF1|Наведите указатель на кнопку. Сначала появится название. Если включены расширенные подсказки, следом появится описание с иллюстрацией. Нажмите F1 без щелчка для подробной справки. Откроется подсказка к этой команде. Нажмите Esc или F1, чтобы вернуться. На свободном месте F1 открывает обычную справку.\nCtrl+F|Поиск внутри открытой справки.\nCtrl+N|Новая вкладка со стартовым экраном.\nCtrl+O|Открыть один или несколько файлов.\nCtrl+Tab|Следующая вкладка проекта.\nCtrl+Shift+Tab|Предыдущая вкладка проекта.\nCtrl+W|Закрыть текущую вкладку.\nAlt+F4|Закрыть окно программы.\nCtrl+,|Настройки программы.\nCtrl+S|Сохранить проект в режиме модели. На листе нажмите дискету.\nCtrl+P|Открыть «Печать и PDF» на листе.\n@Выбор и правка\nCtrl+Z|Отменить действие в текущем редакторе.\nCtrl+Y / Ctrl+Shift+Z|Повторить отменённое действие.\nCtrl+A|Выделить всё на листе. В черчении листа выделяются фигуры эскиза. В модели сначала включите «Выбор» клавишей V.\nCtrl+C|На листе скопировать только выделенные объекты. В окне импорта CAD скопировать выбранный фрагмент.\nCtrl+V|На листе вставить выделение из проекта или фрагмент CAD.\nDelete|Удалить выделение. Для размера модели выберите его в списке и нажмите Delete. На листе также удаляет логотип и очищает редактируемую графу.\nEsc|Отменить текущую операцию, снять выделение или закрыть диалог. При необходимости нажмите ещё раз.\nEnter|Подтвердить ввод, завершить цепочку или добавление стрелок. В поле штампа применяет текст.\nShift+Enter|Новая строка при редактировании графы штампа.\n@Точное построение\nF3|Включить или выключить привязки в текущей рабочей области.\nShift+F3|Выбрать цели объектных привязок.\nF8|Орто. Ограничить направление горизонталью или вертикалью.\nF10|Полярное отслеживание по заданному шагу угла.\nF11|Объектное отслеживание от опорных точек.\nTab|Переключить кандидатов под курсором, когда инструмент предлагает несколько целей.\nShift|Временно строить без привязок. В отдельных командах имеет специальное действие, см. ниже.\n@Модель · команды одной клавишей\n%tools\nN|Поставить размер в модели.\nM при выборе|Перенести выделенные объекты в режиме V. Без выделения M запускает замер.\nC при выборе|Копировать выделенную группу в режиме V.\n0|Вписать модель в окно.\n@Мышь и модификаторы\nКолесо|Приближать и отдалять рабочую область. Направление меняется в настройках.\nНажатое колесо|Панорама. Двойное нажатие вписывает вид, если это разрешено в настройках.\nПробел + мышь|Панорама модели с зажатой левой кнопкой.\nAlt + колесо|Изменить масштаб вида на листе.\nCtrl + щелчок|Изменить состав выделения. При обрезке и удлинении в модели указать граничную линию.\nCtrl при измерении|В модели у второй линии построить перпендикуляр. При постановке размера на импортированном CAD-виде выбрать отрезок целиком первым щелчком.\nAlt при измерении|В режиме проекции CAD выбрать произвольную точку на линии.\nShift + выбор|Исключить объекты из рамочного выделения на листе.\nCtrl+F|Поиск по альбому. Нажмите Enter для перехода к результату.\nF / Home|Приблизить выделенное, повторно — вернуться. Home показывает лист целиком.\nCtrl+PageUp / PageDown|Предыдущий или следующий лист. Для каждого листа запоминаются масштаб и место просмотра.\nСтрелки|Сдвинуть выделение на листе на 1 мм. С Ctrl — на 0,1 мм, с Shift — на 10 мм. Удержание стрелки отменяется одним Ctrl+Z.\nAlt + щелчок|Перебрать объекты под курсором. Отпустите Alt и тяните выбранный объект за ту же точку.\nAlt + перетаскивание|На листе начать рамку поверх вида. Для выбранной выноски перетащить её точку привязки.\nShift + перетаскивание|Переместить надпись без автоматического выравнивания по соседним текстам.\nПравая кнопка|В модели снять заливку или сбросить замер, в зависимости от инструмента.\nСредняя кнопка|Щелчок по вкладке проекта закрывает её.\n#Проекты и вкладки\nОткрытие и добавление вида|Папка рядом с плюсом открывает файлы в рабочей области. Чтобы вставить объект в уже открытый проект, используйте «Добавить вид». Это разные операции.\nНачало работы|Выберите недавний проект по миниатюре или перетащите файл на стартовый экран. Удаление карточки из недавних оставляет файл на диске.\nНесколько проектов|Переключайтесь вкладками сверху. Внизу редактора листов находятся страницы одного альбома. Оранжевая точка возле имени проекта означает несохранённые изменения.\nЧто хранит .gran|Виды, их оформление, листы, размеры и аннотации. Храните исходные файлы рядом, если понадобится другой ракурс или другой участок PDF. Сохраняйте проект перед крупными изменениями.\n#Импорт файлов\nFBX и IFC|Для статической сборки FBX выберите ASCII или двоичный файл. Единицы берутся из заголовка, по умолчанию сантиметры. IFC читается по элементам с сохранением имён и классов. Проверьте габариты и вертикальную ось. Текстуры и анимация не переносятся.\nРяды позиций|Выберите «Позиции из спецификации» и отметьте края для номеров. Выбор сохраняется с видом. Чтобы изменить его, нажмите кнопку с четырьмя стрелками «Редактирование взрыв-схемы». Когда доступны все четыре края, программа также ищет свободные места между деталями для коротких выносок. Если часть выносок не помещается, добавьте край или уменьшите вид и нажмите «Выровнять выноски». Ручные подписи проверяйте отдельно.\nОформление выносок|Взрыв-схема и выносной элемент наследуют оформление исходного вида, включая шрифт, цвет и высоту текста в миллиметрах листа. Для фрагмента с позициями сохраняется связь со спецификацией.\nЗдания IFC|В режиме «Слева направо» программа группирует стены и проёмы по этажам, отдельно раскладывает перекрытия и элементы крыши. Для другого принципа разнесения выберите «От зрителя вглубь».\nOBJ из Blender|Выберите вертикальную ось. Для быстрой смены вида нажмите на грань, ребро или угол видового куба. Вращайте модель левой кнопкой мыши или выберите в списке «Ракурс» основной вид или изометрию. Поворот и наклон можно уточнить числами. Проверьте силуэт и видимость отверстий. Параметр «Стыки групп OBJ» сохраняет границы объектов и групп, если они записаны в файле. «Точные рёбра» полезны для сложных сборок. Обработка большой сетки может занять время. Нагрузку процессора и помощь видеокарты задайте в настройках.\nSTEP и STP|Окно 3D также открывает IGES (.igs, .iges), текстовый ACIS (.sat) и STL (бинарный и текстовый). Для STL одна единица принята за миллиметр. На вкладке «Группы и тела» включайте детали, нажимайте прицел для изоляции и щёлкайте по самой модели для выбора.\nАннотации по телам|В «Группах и телах» или «Слоях и телах» включите «Аннотации по телам». Карандаш или двойной щелчок по имени открывает переименование. Enter сохраняет, Esc отменяет. Левые галочки управляют видимостью, правые — подписями. Выберите стиль, цвет, шрифт и высоту букв в миллиметрах. После «Оформить вид» выноски появятся на листе. Грань берёт названия из файла, пропускает скрытые и безымянные детали и оставляет свободным штамп. Если места мало, часть подписей пропускается. «По одной на название» выбирает наиболее заметный экземпляр, для которого есть место. Для больших сборок с повторами этот режим выбран заранее. Для правки дважды щёлкните по подписи.\nСетки и поверхности|Для STL и OBJ Грань ищет связные части по общим рёбрам внутри каждой группы. При малом угле ребра на изгибах может проступить сетка. Для начала используйте 28°. Если грань SAT не поддерживается, импорт остановится с указанием причины. Для такого файла попробуйте STEP. Вращайте модель левой кнопкой мыши или выберите грань, ребро или угол видового куба. После расчёта в предпросмотре видны те же рёбра, что будут добавлены на лист. Список «Ракурс» содержит шесть основных видов и восемь изометрий. «Точные рёбра» строят видимые линии по сетке, «Границы граней STEP» сохраняют стыки соседних поверхностей. Проверьте масштаб по известной длине. Для измерения на аксонометрии используйте пространственные точки или подходящую грань, когда они доступны.\nDWG и DXF|В окне открытия DWG выберите «3D · Тела модели» для объёмной сборки. Грань читает видимые бинарные тела ASM и ACIS в пространстве модели, включая вложенные блоки. На вкладке «Слои и тела» раскройте слой или щёлкните по детали в окне модели. Галочка управляет видимостью, значок прицела оставляет только выбранную деталь или слой. «Инверсия» меняет местами показанные и скрытые тела во всей модели. «Показать всё» возвращает исходную сборку. На лист попадут только включённые тела. Для другого состава добавьте новый вид из того же файла. Грани с кривизной разбиваются на треугольники. Проверьте сообщения о пропусках. Для плоского фрагмента выберите «2D · Чертёж». Приблизьте нужную часть модели, выделите фрагмент и задайте масштаб вставки. Проверьте слои, штриховки и подписи. Для вставки на другой лист можно скопировать фрагмент в окне импорта и нажать Ctrl+V на листе.\nВекторный PDF|Выберите страницу, найденный вид или область рамкой. Если линий мало, попробуйте включить залитые контуры. Для отсканированного документа используйте режим изображения.\nPNG, JPG и JPEG|Вставляются как изображения. Пиксели фотографии не дают точных точек привязки. Для редактируемых линий используйте векторный исходник.\n#Модель и оформление\nГеометрия|Добавьте вид или переключитесь между видами проекта. Для заливки важна замкнутая граница. Если цвет уходит в соседнюю область, проверьте стык и проведите разделитель.\nРаспознавание граней|Начните с небольшого допуска разрыва. Увеличивайте его постепенно, чтобы сохранить узкие щели. Проверьте «Мелкие грани». Команда «Раскрасить заново» меняет ручную раскраску.\nОформление|Выберите стиль, настройте контур, контраст, направление света и поля. Выберите цвет грани и щёлкните внутри неё. Правой кнопкой можно снять заливку.\nБраузер вида|Слева переключайте видимость осей, акцентов и разделителей. Скрытие сохраняет объекты. Команды «Убрать» на вкладке геометрии удаляют их.\nИллюстрация для титула|Для отдельной картинки выберите «Экспорт» в модели. Для прозрачной подложки выберите PNG и прозрачность. Увеличьте предпросмотр и проверьте тонкие линии и отверстия.\n#Черчение\nОтрезок и прямоугольник|Укажите первую точку, затем вторую. Для точного ввода используйте поля длины и угла либо ширины и высоты. Включите цепочку, чтобы продолжить от последнего конца.\nКруг, дуга и ось|Круг можно задать центром и радиусом, дугу — тремя точками. Следуйте подсказке активного способа. Ось в модели проводится вдоль ребра.\nВыбор рамкой|Начните на пустом месте. Слева направо выбираются полностью попавшие внутрь объекты, справа налево — также пересечённые рамкой. На листе Alt позволяет начать поверх вида.\nПеренос и копия|Выделите группу, выберите команду, задайте базовую точку и новое положение. Для свободного перемещения отключите орто и полярное отслеживание.\nПоворот и зеркало|Для поворота укажите центр и угол. Для отражения задайте ось двумя точками. Перед применением проверьте предварительный результат.\nПодобие и сопряжение|Для подобия задайте отступ, выберите отрезок и сторону. Для скругления задайте радиус и щёлкните по сохраняемым частям двух линий. Если дуга не помещается, уменьшите радиус.\nОбрезать и удлинить|Выберите команду и укажите нужный участок около пересечения. В модели Ctrl задаёт границу, Shift временно меняет одну команду на другую.\nЛинии и слои|Настройте общую толщину и цвет или задайте свойства выделенным объектам. Для импортированных DWG и DXF откройте «Слои», выберите слой и настройте цвет, тип и толщину линий.\nКМД|Для крепежа, круглых отверстий и рядов выберите «Указать на чертеже». Щёлкните по элементу и проверьте предложенную группу. Для прямоугольной сетки доступны два шага. «Ряд» показывает расстояние между крайними осями. Диаметр резьбового крепежа берётся из обозначения, размеры круглых отверстий — из геометрии. Если определить параметры не удалось, введите их вручную. Замените примеры своими значениями. Размеры задаются в миллиметрах, количество в штуках. Для прерывистого шва укажите длину участка и шаг. Чтобы поставить выноску, щёлкните по детали, затем укажите место для полки. Двойной щелчок открывает редактирование. Кнопка «Перепривязать» позволяет перенести стрелку на другую деталь.\nЭскиз на листе|Кнопка «Обозначения» рядом с «Черчением» добавляет шероховатость поверхности, базу или рамку допуска. Укажите точку на контуре и место для знака. Двойной щелчок открывает редактирование и перепривязку. Откройте «Черчение» для фигур поверх листа. Здесь доступны заливка и ластик. Для удаления надписи внутри CAD-вида включите «Выбрать», щёлкните по надписи и нажмите Delete.\n#Привязки и точность\nК чему привязываться|Нажмите Shift+F3. Включите нужные цели, например конец, середину, центр или пересечение. Для перпендикуляра и касательной сначала укажите начальную точку.\nРадиус привязки|Расстояние на экране, на котором программа замечает цель. Если рядом много мелких деталей, приблизьте вид или уменьшите радиус в настройках черчения.\nЧетвёртый угол|Включите F3 и F11. Проведите две стороны прямоугольника. Начните третью сторону и подведите курсор к продолжению первой вершины. Для ручной опоры задержитесь над нужной точкой до появления отметки.\nПолярное отслеживание|Включите F10 и задайте шаг, например 30°. После первой точки ведите курсор к нужному направлению. Для строго прямых углов удобно F8.\n#Замеры и размеры\nЗамер или размер|M в модели позволяет проверить расстояние, угол, радиус или диаметр. N запускает команду «Размер». В проекции «По виду» выберите «Авто · DIM». Щёлкните по отрезку, дуге или окружности и вынесите размер мышью. Для угла последовательно выберите две стороны, затем сектор. Перед измерением снимите выделение, чтобы M не запустила перенос.\nРазмеры эскиза|Нажмите «Размер» после построения на листе. В режиме «Авто» укажите отрезок, круг, дугу или две точки. Эскиз измеряется в миллиметрах бумаги. Первая привязка определяет источник измерения. Для размеров эскиза поверх модели снимите выделение вида.\nКалибровка|OBJ и STL используют единицы из заголовка. При отсутствии единиц принято 1 ед. = 1 мм. Проверьте поле на вкладке «Ракурс». PDF использует размер страницы, PNG и JPEG — размер печати при наличии DPI. Масштаб объекта на фотографии неизвестен. Если масштаб неизвестен, выберите вид и «Калибровка». Укажите две точки с известным расстоянием и задайте фактическую длину. Сверьте результат по другой паре точек.\nРазмеры на листе|Выберите вид и «Авто · DIM». Щёлкните по объекту или укажите две точки. Вынесите размер вверх или в сторону, для параллельного размера удерживайте Ctrl при выносе. В режиме «3D» расстояние считается между вершинами в пространстве. Для неполных контуров доступны R и Ø по трём точкам. Чтобы переместить размер, выйдите из команды и выберите его. Зелёная ручка двигает текст, оранжевая — линию, синие меняют точки линейного размера. Для возврата надписи подведите её к середине или исходному положению. Двойной щелчок открывает замену числа без изменения геометрии. Для возврата к фактическому значению нажмите «По геометрии». Звёздочка означает ручную замену.\nЦепочка|В режиме линейных размеров включите «Цепочка размеров» для продолжения от последней точки либо «От базы» для измерений от первой точки с автоматическим отступом. Поставьте первый размер или щёлкните по существующему размеру. Дальше указывайте следующие точки. В поле «Шаг, мм» задайте отступ или очистите его для автоматического шага. Команда «Распределить» выравнивает расстояния у уже поставленных параллельных размеров. На листе можно выделить несколько размеров с Ctrl. Завершите клавишей Enter или Esc. Цепочка отрезков включается отдельно.\nИзменение геометрии|В модели дважды щёлкните по числу связанного размера. Для поддерживаемых построений можно изменить длину, угол, радиус или диаметр. Если оставить обе точки неподвижными, изменится только надпись с отметкой замены.\nСтиль и потерянные связи|Укажите высоту текста, цвет, стрелки и точность. Последние параметры используются при следующей постановке. После правки геометрии проверьте размеры без связи и при необходимости поставьте их заново.\n#Листы и титул\nФормат и рамка|Выберите формат, ориентацию, ЕСКД, СПДС или лист без рамки. В группе «Лист» справа от стандарта выберите форму основной надписи для текущего чертежа. Дважды щёлкните по графе, чтобы заполнить её. Логотип вставляется в отведённую область. Для удаления выделите его и нажмите Delete.\nШтампы и нумерация|В «Штампах» отметьте общие графы, задайте первый номер и способ подсчёта листов. Проверьте, следует ли учитывать титул. Для индивидуального заголовка отредактируйте графу нужного листа.\nВиды на бумаге|Добавьте виды, выберите каждый в списке и задайте масштаб. Перетаскивайте мышью. Закрепите готовые виды замком. Для снятия выделения нажмите Esc. Свободное место слева от штампа можно использовать.\nУдаление вида|Нажмите Delete после выбора. Закреплённые виды защищены. С удалённым видом исчезают его размеры и привязанные к нему стрелки. Нажмите Ctrl+Z, чтобы вернуть их вместе с видом.\nТитульный лист|Выберите «Титул» в списке типов листа. При первом переходе с чертежа появится отдельная страница с копией выбранного вида. Её перемещение не влияет на чертёж. СПДС и ЕСКД поддерживают А0–А4. Все титулы, включая презентационный «Авторский», доступны на А0–А4. Двойной щелчок открывает поля.\nАльбом|Плюс внизу создаёт лист, плюс вверху открывает новый проект. Дважды щёлкните по вкладке листа для переименования. Тяните вкладку до синей черты, чтобы переместить лист. Порядок печати повторяет вкладки.\nКопирование между проектами|Выделите рамкой виды вместе с размерами, текстами и всеми связанными стрелками. Нажмите Ctrl+C, откройте лист того же типа в другой вкладке и нажмите Ctrl+V. Размер без исходного вида может вставиться как графика.\n#Текст и выноски\nТекст|При перемещении текста совместите центры по горизонтали или вертикали. Shift временно отключает привязку. Для равных интервалов выделите надписи через Ctrl или рамкой.\nСпецификация по телам|При выборе «По листу» графы меняются вместе с оформлением листа. Формы СПДС, ЕСКД и «Упрощённая» можно закрепить за таблицей независимо от рамки. Упрощённая форма содержит позицию, наименование и количество. ЕСКД — формат, зона и раздел, СПДС — масса единицы. Введите реквизиты в строках и примените таблицу. При импорте 3D включите «Спецификация на чертеже» или выберите вид на чертеже и нажмите значок таблицы в «Аннотациях». Переименуйте тела до импорта. Одинаковые имена дают одну позицию. В подсчёт входят все включённые именованные тела выбранного вида, даже закрытые другими деталями. Выбор выносок на количество не влияет. В поле «Размещение» можно выбрать следующий лист. При автоматическом размещении сначала расставляются выноски. Если таблица не помещается рядом с видом, программа добавит лист за чертежом и при необходимости продолжит таблицу на следующих листах. Чтобы перенести готовую спецификацию, дважды щёлкните по ней и выберите «На следующем листе». Если у вида сохранились данные для выносок, но сами подписи отсутствуют, можно восстановить их при переносе. Введите свои номера в «Поз.» или задайте начальный номер и нажмите «Пронумеровать все строки». Номера должны отличаться. После сохранения изменятся все связанные таблицы и выноски в проекте. Диапазон таблицы задаётся по порядку строк. При импорте OBJ можно отключить объединение одинаковых копий и учёт безымянных тел.\nМасштаб выносок|При смене масштаба вида меняется расстояние от его центра до полки выноски. Высота букв и маркеры остаются в миллиметрах бумаги.\nАннотация|Выберите «Выноска», укажите точку на детали, затем положение полки. Выберите стиль, например «Карточка». Диаметр и цвет точки можно настроить отдельно.\nНесколько стрелок|В редакторе выноски добавьте стрелку и укажите дополнительные точки на деталях. Нажмите Enter для завершения.\nПерепривязка и выравнивание|Выделите выноску и с зажатой Alt перетащите нужную точку. Для перемещения текста тяните за надпись. Направляющие помогают выровнять её по высоте. Shift временно отключает выравнивание.\n#Печать и экспорт\nПечать и PDF|На листе нажмите Ctrl+P. Отметьте нужные страницы и титул. Если отдельного титула ещё нет, его можно сформировать из текущего вида. Проверьте порядок и выберите печать или сохранение.\nКачество PDF|Начните с 360 dpi. Для небольшого файла попробуйте 240 dpi, для мелких деталей — 600 dpi. Сложные виды могут быть растровыми. При печати в масштабе отключите подгонку страницы в программе просмотра.\nDXF|Для передачи в CAD выберите DXF на листе. Начните с двоичного формата. Если принимающая программа его не читает, попробуйте текстовый. Проверьте единицы, слои, шрифты и размеры в принимающей программе.\nSVG и PNG|SVG подходит для дальнейшей работы с векторной иллюстрацией. PNG удобен для вставки в документ. Параметры экспорта модели и готового листа различаются.\n#Настройки и восстановление\nШрифты для AutoCAD|Типы А и Б OpenGost встроены в Грань. Для работы с DXF установите шрифты через «Настройки → Шрифты для AutoCAD» и перезапустите AutoCAD. При передаче DXF на другой компьютер передайте также папку fonts и лицензию OpenGost. Наклон в 15° задаётся стилем текста.\nОбновления Грани|Нажмите стрелку вверху справа или откройте «Настройки → Обновления». Если рядом со стрелкой появился номер, можно сразу перейти на эту стабильную версию. Сохраните изменения во всех проектах и нажмите «Обновить». После проверки файла Грань автоматически обновится и перезапустится. Перед обновлением программа запоминает открытые проекты, затем открывает их в прежнем порядке и возвращается к активной вкладке. Для этого сохраните каждый проект в файл .gran. Автоматический режим сравнивает версии GitHub и GitVerse. В окне обновлений можно выбрать одно зеркало. Проверка выполняется при запуске и затем каждые шесть часов. Её можно отключить в том же окне. Проекты остаются на вашем компьютере.\nНавигация|В настройках задайте шаг увеличения для модели и листа, направление прокрутки, фон и сетку. Двойное нажатие колеса может вписывать вид в окно.\nНастройки|Нажмите Ctrl+, или шестерёнку. Здесь задаются параметры новых проектов, навигации, черчения, привязок, расчёта 3D и экспорта. Нажмите «Сохранить».\nПодсказки|Откройте настройки и выберите «Подсказки». Первая задержка отсчитывается от наведения на кнопку, вторая — от появления названия. Например, при 260 и 760 мс описание появится через 1020 мс. Введите значения от 0 до 5000 мс или передвиньте ползунки. Наведите на образец для проверки. Чтобы оставить только название и горячую клавишу, отключите расширенные подсказки. Нажмите «Сохранить». F1 работает в обоих режимах.\nКэш|Задайте общий лимит и посмотрите занятое место. Очистка удаляет сохранённые расчёты. При следующем обращении программа построит их заново.\nАвтосохранение|Включите создание копий, задайте интервал и число версий. После сбоя откройте восстановление на стартовом экране, выберите проект и время копии. Сохраните результат в .gran под отдельным именем.\nЖурнал ошибок|В настройках нажмите «Журнал ошибок». Время указано в UTC. Записи можно выделить и скопировать через Ctrl+C. Файлы errors.log и errors.1.log хранятся локально, до 1 МиБ каждый. Автоматической отправки нет.\nЕсли программа замедляется|Закройте лишние тяжёлые вкладки после сохранения. Для расчёта 3D попробуйте «Баланс». Если при импорте есть проблемы с ускорением, отключите помощь видеокарты и сравните результат.\nЕсли команда не срабатывает|Завершите ввод в поле, проверьте активный режим и снимите выделение клавишей Esc. Убедитесь, что вид не закреплён. При обращении за помощью укажите версию программы, формат файла и последовательность действий.\n#Виды и подписи\nВзрыв-схема|Импортируйте сборку, выберите ракурс и добавьте вид на чертёж. Нажмите слои в группе «Виды». Выберите текущий или новый лист и режим выносок. Для номеров на полках выберите «Позиции из спецификации». В редакторе схемы список «Выноски» переключает номера и названия. В больших сборках детали раздвигаются слоями. Сразу перетащите новый вид за рамку вместе с подписями. После перемещения или снятия выделения элементы редактируются по отдельности. Выберите схему и нажмите четыре стрелки. Выбирайте детали с Ctrl или протяните рамку с пустого места. Alt начинает рамку даже поверх детали. F8 включает движение по X и Y. Удерживайте Shift для свободного переноса. Слева направо выбираются детали целиком, справа налево также пересечённые. Тяните за любую выбранную деталь. Порядок слоёв можно менять. Флажок «Пунктир» управляет видимостью направляющих. Нажмите «Привязки», выберите линию на чертеже или в списке и перетащите её синий или оранжевый конец на деталь. Точка будет двигаться вместе с этой деталью. Чтобы провести новый пунктир, нажмите «＋ Линия» и укажите две детали. Выбирайте линии через Ctrl или рамкой и нажимайте Delete для удаления. Рамку поверх пунктира начинайте с Alt. Кнопка «Дополнить выноски» заполняет свободные места подписями. Esc завершает правку. Введите сдвиг X и Y в миллиметрах листа, задайте интервал и нажмите «Применить». Кнопка «Исходная схема» отменяет ручное разнесение. Для создания новой схемы после открытия проекта заново импортируйте сборку.\nВыносной элемент|Нажмите лупу в группе «Виды», задайте круг или квадрат и увеличение. Протяните рамку от центра до края. Удерживайте колесо для перемещения листа. Перетащите границу исходной рамки для обновления содержимого и подписей. При удалении увеличенного вида его рамка удалится. Щёлкните в месте вставки. У края листа рамка сдвинется внутрь. Esc отменяет выбор. Полученный вид можно перемещать и масштабировать независимо. Внутри рамки сохраняются векторные заливки и градиенты исходного вида.\nТип линии|В разделе «Черчение» выберите сплошную, штриховую или штрихпунктирную линию. Измените тип перед построением либо выделите уже нарисованные объекты и выберите нужное начертание.\nПодписи видов|На вкладке групп и тел включите «Аннотации по телам». При большом числе деталей используйте одну подпись на название. Номер безымянного тела относится к списку импорта. Проверьте его перед выпуском. В новой проекции выноски заново привязываются к видимым телам. Отредактированные подписи и точки, указанные вручную на детали, имеют приоритет.\nСвязь титула со штампом|У титула в первую очередь используются заполненные значения первого чертежа по порядку листов. Стадия передаётся в вид документации. Если изменить поле на самом титуле, это поле сохраняет ваш текст.\n\n\n".replace('%tools',tools).split('\n')){
   if(line.startsWith('#')){page={name:line.slice(1),rows:[]};sections.push(page);group=''}
   else if(line.startsWith('@'))group=line.slice(1)
   else if(line.includes('|')){
@@ -23032,7 +23907,7 @@ html[data-ui5] :is(#book29 #top29,#bar25)>section>small{font-size:10px;letter-sp
 html[data-ui5] #book29 #top29 :is(select,input:not([type=checkbox])){background:var(--low5);border-color:var(--line5);color:var(--ink5);height:26px;min-height:26px;border-radius:6px}
 html[data-ui5] #book29 #top29 :is(.size419,.sc419,.stamp419){grid-auto-rows:26px}
 html[data-ui5] #book29 #top29 .anno419{grid-template-rows:26px 26px}
-html[data-ui5] #book29 #top29 :is(#partsE,#explode004,#detail004){width:38px!important;height:38px!important;border-radius:7px!important;border:1px solid var(--line5)!important;color:var(--ink5);background:var(--low5)}
+html[data-ui5] #book29 #top29 :is(#partsE,#explode004,#detail004,#layersCAD46,#same29){color:var(--accent5);background:transparent}
 html[data-ui5] #book29 #top29 :is(#plus29,#drawSheet47){height:54px!important;color:var(--accent5)}
 html[data-ui5] #book29 #bar36,html[data-ui5] body>footer{background:var(--low5);border-color:var(--line5);color:var(--sub5)}
 html[data-ui5] #book29 #bar36{min-height:32px;padding:2px 10px}
@@ -23081,12 +23956,12 @@ html[data-ui5=dark] :is(#settings428,dialog:not(#book29),#book29 #panelE,#bar25,
 html[data-ui5=dark] :is(select,textarea,input)::placeholder{color:#94a9c1}
 html[data-ui5=dark] :is(#settings428,dialog:not(#book29),#book29 #panelE,#start .left419,#recent422,#float26,#tools47,aside)
  button:not(#tones button,[data-choice5],.main,.hot,.primaryE,#create419,#save428,.name003),
-html[data-ui5=dark] :is(#nav33,#bar36,#shape,#style,#bar25,#preview .tools,#book29 #top29,body>footer) button:not(#tones button,#themes button,#sample27,#theme27){
+html[data-ui5=dark] :is(#nav33,#bar36,#shape,#style,#bar25,#preview .tools,#book29 #top29,body>footer) button:not(#tones button,#themes button,#sample27,#theme27,.modes433 button){
  color:var(--ink5)!important;background-color:transparent!important;border-color:var(--line5)!important}
 html[data-ui5=dark] :is(#settings428 nav button,#book29 #bar36 button,#book29 #top29 .ico48,#book29 #nav33 .ico48,#shape button,#bar25 button,#preview .tools button){border-color:transparent!important;box-shadow:none}
 html[data-ui5=dark] :is(#bar25,#shape,#style,#preview .tools,aside,#book29 #top29,#tools47) button svg,html[data-ui5=dark] :is(#settings428 a,#stage a,#book29 #top29 #plus29,#start .edition419 span,aside h4 svg){color:var(--accent5)!important}
 html[data-ui5=dark] :is(#book29 #bar36,#book29 #top29,#book29 #nav33,#book29 #tools47,#bar25,#shape,#style,#preview .tools,aside,#settings428,dialog:not(#book29),#start,#panelE,body>footer)
- button:is(:hover:enabled,.sel,.on,.on36,[aria-pressed=true]):not(#tones button,#themes button,#sample27),
+ button:is(:hover:enabled,.sel,.on,.on36,[aria-pressed=true]):not(#tones button,#themes button,#sample27,.modes433 button),
 html[data-ui5=dark] :is(#layersDWG003 .part003:hover,#layersDWG003 .picked003,aside label.row:hover){
  background:var(--wash5)!important;color:var(--accent5)!important;border-color:var(--accent5)!important}
 html[data-ui5=dark] :is(#settings428 #save428,#book29 #panelE .primaryE,#source #create,#start #create419,dialog:not(#book29) button:is(.main,.hot),#book29 #top29 .anno419 #dim31.sel){background:var(--action5)!important;color:white!important;border-color:var(--action5)!important}
@@ -23107,7 +23982,7 @@ html[data-ui5] #settings428 nav button{min-height:36px}
 html[data-ui5] #settings428 .phead>svg{color:var(--accent5)}
 html[data-ui5=dark] #book29 #nav33 #count34,html[data-ui5=dark] #source #layersDWG003 :is(.list003 span,.count003),html[data-ui5=dark] :is(#engine27,#status,#style small,#shape small){color:var(--sub5)!important}
 html[data-ui5=dark] :is(#book29 #top29 .ico48,#book29 #nav33 .ico48,#book29 #bar36 .ico48,#preview .tools button,#bar25 button,#shape button):not(:hover,.sel,.on,[aria-pressed=true]){border-color:transparent!important}
-html[data-ui5=dark] #book29 #top29 .insert419 :is(#plus29,#partsE,#explode004,#detail004):not(:hover,.on),html[data-ui5=dark] #book29 #top29 .draft419 #drawSheet47:not(:hover,.on){background:transparent!important;border-color:transparent!important;color:var(--accent5)!important}
+html[data-ui5=dark] #book29 #top29 .draft419 #drawSheet47:not(:hover,.on){background:transparent!important;border-color:transparent!important;color:var(--accent5)!important}
 html[data-ui5=dark] #book29 #nav33 #engine29{background:var(--wash5)!important;color:var(--accent5)!important}
 html[data-ui5=dark] :is(#bar25,#start,aside,#shape,#style) input[type=range]::-webkit-slider-runnable-track{background:#465b71}
 html[data-ui5=dark] :is(#top29,#tools47,#panelE,#nav33,#settings428,body>footer,#shape,#style,aside) input[type=checkbox]{accent-color:#2786eb}
@@ -23420,4 +24295,139 @@ html[data-ui5=dark] body :is(#book29 #top29 .insert419 #plus29,#shape #addView42
 html[data-ui5=dark] body #book29 #top29 .wide419:after{color:inherit!important}
 html[data-ui5=dark] body #shape #addView424:enabled span{color:inherit!important}
 html[data-ui5=dark] body #shape #addView424:enabled svg{stroke:currentColor!important}
-</style></html>
+</style><style>
+@media screen and (prefers-reduced-motion:no-preference){
+ html[data-ui5] :is(body>header,#bar25,#head419,#top29,#bar36,#nav33,#settings428,#float26,#source,#start,dialog:not(#book29),.modes433) button:enabled,
+ html[data-ui5] .modes433 label>span{
+  transition:background-color .15s,color .15s,border-color .15s,box-shadow .16s
+ }
+ html[data-ui5] :is(button:enabled,input[type=button]:enabled,input[type=submit]:enabled,[role=button]:not([aria-disabled=true]),summary):active,
+ html[data-ui5] .modes433 label:active>span{
+  scale:.93;transition:scale .06s ease-out
+ }
+ html[data-ui5] body>header .tabs.glide10{position:relative;isolation:isolate}
+ html[data-ui5] body>header .tabs.glide10:before{
+  content:"";pointer-events:none;position:absolute;inset:3px auto 3px 0;width:var(--width10);border-radius:8px;
+  transform:translateX(var(--left10));background:linear-gradient(112deg,#244e7a,#2e405b);
+  box-shadow:inset 0 0 0 1px #78c7ff40,0 1px 5px #06132435;
+  transition:transform .28s cubic-bezier(.22,.85,.25,1.06),width .24s cubic-bezier(.2,.75,.3,1)
+ }
+ html[data-ui5] body>header .tabs.glide10 button{position:relative}
+ html[data-ui5] body>header .tabs.glide10 button.sel{background:transparent!important;box-shadow:none!important}
+ #settings428[open] .pages>section:not([hidden]){animation:pane10 .2s ease-out}
+ dialog[open]:is(#settings428,#findAlbum10,#ask30,#edit36,#pdf417,#about,#source){animation:openPanel10 .22s cubic-bezier(.2,.8,.25,1)}
+ dialog[open]:is(#settings428,#findAlbum10,#ask30,#edit36,#pdf417,#about,#source)::backdrop{animation:dim10 .18s ease-out}
+ @keyframes pane10{from{opacity:.52;translate:0 4px}}
+ @keyframes openPanel10{from{opacity:.4;scale:.98;translate:0 7px}}
+ @keyframes dim10{from{opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){
+ #settings428 input[type=checkbox]:before,#prefs428 svg,#sheetPrefs428 svg,body>header button,#book29 button{transition:none!important}
+}
+</style>
+<script>
+;(()=>{
+ // Animate the visible face of checkbox-backed controls. A quick click can
+ // begin and end between paints, so give the release its own timeline.
+ const presses=new WeakMap(),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ function face(target){
+  return target.closest?.('.modes433 label')?.querySelector('span')||
+   target.closest?.('button:enabled,input[type=button]:enabled,input[type=submit]:enabled,[role=button]:not([aria-disabled=true]),summary')
+ }
+ window.addEventListener('pointerdown',e=>presses.get(face(e.target))?.cancel(),true)
+ function bounce(node){
+  if(!node||!node.animate)return
+  presses.get(node)?.cancel()
+  const animation=node.animate([
+   {scale:'.91',filter:'brightness(.86)',easing:'ease-out'},
+   {scale:'1.045',filter:'brightness(1.09)',offset:.52,easing:'ease-in-out'},
+   {scale:'1',filter:'none'}
+  ],{duration:265})
+  presses.set(node,animation)
+ }
+ window.addEventListener('click',e=>{
+  if(reduced.matches)return
+  const node=face(e.target)
+  if(!node)return
+  bounce(node)
+  // Sheet navigation rebuilds the strip during the click.
+  if(node.closest('#tabs36')&&node.hasAttribute('data-tab')){
+   const tab=node.dataset.tab
+   requestAnimationFrame(()=>{
+    if(!node.isConnected&&!reduced.matches)
+     bounce([...document.querySelectorAll('#tabs36 button[data-tab]')].find(b=>b.dataset.tab===tab))
+   })
+  }
+ },true)
+ const tabs=document.querySelector('body>header .tabs')
+ if(!tabs)return
+ function slide(){
+  const button=tabs.querySelector('button.sel')
+  if(!button?.offsetWidth||matchMedia('(prefers-reduced-motion: reduce)').matches){tabs.classList.remove('glide10');return}
+  tabs.classList.add('glide10')
+  tabs.style.setProperty('--left10',button.offsetLeft+'px')
+  tabs.style.setProperty('--width10',button.offsetWidth+'px')
+ }
+ const sizes=new ResizeObserver(slide)
+ sizes.observe(tabs)
+ for(const button of tabs.querySelectorAll('button')){
+  sizes.observe(button)
+  new MutationObserver(slide).observe(button,{attributes:true,attributeFilter:['class']})
+ }
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',slide)
+ slide()
+})()
+</script>
+<style>
+html[data-ui5] body #book29 #top29 .insert419{
+ align-items:center;gap:4px
+}
+html[data-ui5] body #book29 #top29 .insert419 button:is(#plus29,#explode004,#partsE,#detail004,#same29,#layersCAD46){
+ box-sizing:border-box;align-items:center;justify-content:center;
+ border:1px solid var(--key5)!important;border-radius:6px!important;margin:0
+}
+html[data-ui5] body #book29 #top29 .insert419 button:is(#explode004,#partsE,#detail004,#same29,#layersCAD46):not([hidden]){
+ display:inline-flex;flex:0 0 34px;width:34px!important;height:34px!important;
+ min-width:0!important;min-height:0!important;padding:0!important;line-height:0
+}
+html[data-ui5] body #book29 #top29 .insert419 button:is(#explode004,#partsE,#detail004,#layersCAD46) svg{
+ display:block;width:21px;height:21px;flex:none;margin:0
+}
+html[data-ui5] body #book29 #top29 .insert419 #same29:before{margin:0;width:21px;height:21px}
+html[data-ui5] body #book29 #top29 .insert419 button:is(#partsE.activeE,#detail004.active005){
+ background:#095fb9!important;border-color:#78bcff!important;color:white!important
+}
+html[data-ui5=dark] body #book29 #top29 .insert419 button svg{color:inherit!important}
+html[data-ui5] body #book29 #top29 .insert419 button:is(#partsE.activeE,#detail004.active005) svg{color:inherit!important}
+/* Keep the same icons and spacing in both states, including hotkey changes. */
+html[data-ui5] body :is(#modelModes433,#sheetModes433) :is(label>span,.track432,.step434){
+ background:var(--surface5)!important;color:var(--sub5)!important;border-color:var(--key5)!important;
+ font-variant-numeric:tabular-nums
+}
+html[data-ui5] body :is(#modelModes433,#sheetModes433) :is(label:hover>span,.track432:hover,.step434:hover){
+ background:var(--wash5)!important;color:var(--accent5)!important
+}
+html[data-ui5] body :is(#modelModes433,#sheetModes433) :is(label:not(.freeShiftE)>input:checked+span,.track432[aria-pressed=true],label:has(input:checked)+.step434){
+ background:#095fb9!important;color:#fff!important;border-color:#78bcff!important
+}
+html[data-ui5] body :is(#modelModes433,#sheetModes433) :is(label>span,.track432)::before{
+ content:"";width:10px;height:10px;box-sizing:border-box;flex:none;border:1px solid currentColor;border-radius:50%;opacity:.8
+}
+html[data-ui5] body :is(#modelModes433,#sheetModes433) :is(label:not(.freeShiftE)>input:checked+span,.track432[aria-pressed=true])::before{
+ background:radial-gradient(circle,currentColor 0 2px,transparent 2.5px);opacity:1
+}
+html[data-ui5] body :is(#modelModes433,#sheetModes433) kbd{color:inherit!important;border-color:currentColor!important;background:transparent!important}
+html[data-ui5] body :is(#modelModes433,#sheetModes433) .freeShiftE input:checked+span{
+ background:var(--low5)!important;border-color:#d59832!important;color:var(--sub5)!important
+}
+html[data-ui5=dark] body #book29 #nav33:has(.freeShiftE input:checked) #hint29::after{color:#ffcb75}
+@media(max-width:1300px){
+ html[data-ui5] body :is(#modelModes433,#sheetModes433) :is(label>span,.track432){gap:3px;padding-inline:4px}
+}
+#busy .busyCard10 button,.auxRead10 button{display:block;margin:14px 0 0 auto}
+#source .srcHead5 #cancel{padding:0 10px;white-space:nowrap;flex:none;border:1px solid var(--key5);color:var(--ink5)}
+#source .srcHead5 #cancel svg{width:16px;height:16px}
+#busy .busyCard10 button{background:var(--low5);color:var(--ink5);border:1px solid var(--key5);padding:6px 14px;border-radius:7px}
+#busy .busyCard10 button:hover{color:var(--accent5);background:var(--wash5)}
+</style>
+</html>

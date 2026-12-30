@@ -7,7 +7,7 @@ function fn(name){
  return source.slice(i,source.indexOf('\n}',i)+2)
 }
 async function load(data){
- const messages=[],read=new Function('postMessage',fn('finishSoup003')+'\nasync '+fn('parseGLB003')+'\nreturn parseGLB003')(v=>messages.push(v))
+ const messages=[],read=new Function('postMessage',fn('finishSoup003')+'\n'+fn('readBytes10')+'\nasync '+fn('parseGLB003')+'\nreturn parseGLB003')(v=>messages.push(v))
  await read(new Blob([data]))
  return {data:messages.filter(x=>x.data).flatMap(x=>[...x.data]),...messages.at(-1)}
 }

@@ -5,7 +5,31 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Drawing.Drawing2D;
 
+// Animate the painted surface only. Hit rectangles and layout stay fixed.
+sealed class PressPulse10 {
+    readonly Timer timer=new Timer{Interval=16};
+    readonly System.Diagnostics.Stopwatch clock=new System.Diagnostics.Stopwatch();
+    readonly Control owner;
+    int item;
+    public PressPulse10(Control control){
+        owner=control;
+        timer.Tick+=(s,e)=>{if(clock.ElapsedMilliseconds>=260)timer.Stop();owner.Invalidate();};
+        owner.Disposed+=(s,e)=>timer.Dispose();
+    }
+    public void Start(int id){
+        if(!SystemInformation.IsMenuAnimationEnabled||owner.IsDisposed)return;
+        item=id;clock.Restart();timer.Start();owner.Invalidate();owner.Update();
+    }
+    public void Paint(Graphics g,int id,Rectangle r){
+        if(!timer.Enabled||item!=id)return;
+        double t=Math.Min(1,clock.Elapsed.TotalMilliseconds/260);
+        float scale=(float)(1-.11*Math.Cos(t*Math.PI*2)*(1-t)*(1-t));
+        float x=r.Left+r.Width*.5f,y=r.Top+r.Height*.5f;
+        g.TranslateTransform(x,y);g.ScaleTransform(scale,scale);g.TranslateTransform(-x,-y);
+    }
+}
 sealed class Strip442:Control {
+    readonly PressPulse10 pulse;
     readonly Workbench442 host;
     readonly Font label=new Font("Segoe UI",9f);
     readonly Font active=new Font("Segoe UI Semibold",9f);
@@ -21,6 +45,7 @@ sealed class Strip442:Control {
     int Start{get{return U(6);}}
     int EndTabs{get{return Start+SizeT*Count;}}
     public Strip442(Workbench442 parent){
+        pulse=new PressPulse10(this);
         host=parent;Dock=DockStyle.Top;Height=U(39);DoubleBuffered=true;
         BackColor=Color.FromArgb(15,28,44);ResizeRedraw=true;TabStop=false;
         SetStyle(ControlStyles.Selectable,false);
@@ -91,9 +116,15 @@ Cursor=hit==-1?Cursors.Default:Cursors.Hand;
     protected override void OnMouseLeave(EventArgs e){over=-1;Notify452();Invalidate();}
     protected override void OnMouseDown(MouseEventArgs e){
         int id=Hit(e.Location);Notify452();
+        if(e.Button==MouseButtons.Right&&id>=0){
+            var tab=host.Docs[id/2];
+            Recent422.FolderMenu(tab.Loading442??tab.File442,host.English,PointToScreen(e.Location));
+            return;
+        }
 
         if(e.Button==MouseButtons.Middle&&id>=0){host.Close442(host.Docs[id/2]);return;}
         if(e.Button!=MouseButtons.Left)return;
+        if(id!=-1)pulse.Start(id);
         if(id==Upgrade)host.UpdateDialog();
         else if(id==Plus)host.Command442(host.Current,"new");
         else if(id==Folder)host.Command442(host.Current,"pick");
@@ -121,6 +152,7 @@ Cursor=hit==-1?Cursors.Default:Cursors.Hand;
         using(var accent=new SolidBrush(Color.FromArgb(12,107,204))){
             for(int i=first;i<first+Count&&i<host.Docs.Count;i++){
                 var t=host.Docs[i];var r=Tab(i);
+                var saved=g.Save();pulse.Paint(g,i*2,r);
                 bool selected=host.Current==t,hot=over==i*2||over==i*2+1;
                 Color ink=selected?(dark?Color.White:Color.FromArgb(24,52,81)):pale;
                 Tile(g,selected?focus:hot?hover:idle,r,U(16));
@@ -137,12 +169,15 @@ Cursor=hit==-1?Cursors.Default:Cursors.Hand;
                 TextRenderer.DrawText(g,t.Label442,selected?active:label,text,ink,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix|TextFormatFlags.EndEllipsis);
                 if(t.Info.dirty)g.FillEllipse(Brushes.DarkOrange,r.Right-U(36),y-U(3),U(7),U(7));
                 x=r.Right-U(14);
+                pulse.Paint(g,2*i+1,new Rectangle(x-9,y-9,18,18));
                 if(over==2*i+1)g.FillEllipse(selected&&!dark?Brushes.White:hover,x-U(9),y-U(9),U(18),U(18));
                 using(var p=new Pen(ink,1.4f)){
                     int d=U(4);g.DrawLine(p,x-d,y-d,x+d,y+d);g.DrawLine(p,x-d,y+d,x+d,y-d);
                 }
+                g.Restore(saved);
             }
             var zone=Button(Upgrade);
+            var state=g.Save();pulse.Paint(g,Upgrade,zone);
             bool newer=host.Available!=null;
             if(newer||over==Upgrade)using(var updateBrush=new SolidBrush(over==Upgrade?Color.FromArgb(25,109,204):Color.FromArgb(12,89,181)))Tile(g,newer?updateBrush:hover,Rectangle.Inflate(zone,-U(4),-U(5)),U(16));
             int cx=zone.Left+SizeB/2,cy=Height/2;
@@ -156,9 +191,11 @@ Cursor=hit==-1?Cursors.Default:Cursors.Hand;
 
                 TextRenderer.DrawText(g,UpdateText,active,new Rectangle(zone.Left+SizeB,0,zone.Width-SizeB,Height),Color.White,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
             }
+            g.Restore(state);
             using(var p=new Pen(pale,1.6f)){
                 for(int id=Plus;id>=(host.Docs.Count>Count?Forward:Folder);id--){
-                    var r=Button(id);if(over==id)Tile(g,hover,Rectangle.Inflate(r,-U(4),-U(5)),U(16));
+                    var r=Button(id);state=g.Save();pulse.Paint(g,id,r);
+                    if(over==id)Tile(g,hover,Rectangle.Inflate(r,-U(4),-U(5)),U(16));
                     int x=r.X+r.Width/2,y=r.Height/2,d=U(6);
                     if(id==Plus){g.DrawLine(p,x-d,y,x+d,y);g.DrawLine(p,x,y-d,x,y+d);}
                     else if(id==Folder){
@@ -167,6 +204,7 @@ Cursor=hit==-1?Cursors.Default:Cursors.Hand;
                     }else{
                         int k=id==Back?1:-1;g.DrawLines(p,new[]{new Point(x+k*3,y-d),new Point(x-k*3,y),new Point(x+k*3,y+d)});
                     }
+                    g.Restore(state);
                 }
             }
         }

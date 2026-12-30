@@ -78,7 +78,9 @@ sealed class Recovery430 {
             lease.Dispose();lease=null;
         }
     }
-    async Task Read(string id){
+    System.Threading.CancellationTokenSource loading;
+    string loadId;
+    async Task Read(string id,System.Threading.CancellationToken token){
         string path;
         if(!offered.TryGetValue(id,out path))throw new IOException("Обновите список копий.");
         using(var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,262144,FileOptions.SequentialScan)){
@@ -86,15 +88,21 @@ sealed class Recovery430 {
             if(len<2)throw new IOException("Пустая копия.");
             using(var shared=env.CreateSharedBuffer((ulong)len)){
                 IntPtr ptr=shared.Buffer;
+                IProgress<int> progress=new Progress<int>(percent=>{if(!token.IsCancellationRequested)Post("progress",new {id,percent});});
                 await Task.Run(()=>{
                     var bytes=new byte[1048576];
+                    int last=0;
                     for(long pos=0;pos<len;){
+                        token.ThrowIfCancellationRequested();
                         int n=file.Read(bytes,0,(int)Math.Min(bytes.Length,len-pos));
                         if(n==0)throw new EndOfStreamException();
                         Marshal.Copy(bytes,0,new IntPtr(ptr.ToInt64()+pos),n);pos+=n;
+                        int current=(int)(100L*pos/len);
+                        if(current>last){last=current;progress.Report(current);}
                     }
                 });
-                core.PostSharedBufferToScript(shared,CoreWebView2SharedBufferAccess.ReadOnly,json.Serialize(new {restore430=id}));
+                if(!token.IsCancellationRequested)
+                    core.PostSharedBufferToScript(shared,CoreWebView2SharedBufferAccess.ReadOnly,json.Serialize(new {restore430=id}));
             }
         }
     }
@@ -130,7 +138,16 @@ sealed class Recovery430 {
             string[] parts=msg.Substring(prefix.Length).Split(new[]{':'},5);
             cmd=parts[0];id=parts.Length>1?parts[1]:"";
             if(cmd=="list"){ListFiles();return;}
-            if(cmd=="read"){await Read(id);return;}
+            if(cmd=="cancelRead"){if(loading!=null&&loadId==id)loading.Cancel();return;}
+            if(cmd=="read"){
+                using(var stop=new System.Threading.CancellationTokenSource()){
+                    loading=stop;loadId=id;
+                    try{await Read(id,stop.Token);}
+                    catch{if(!stop.IsCancellationRequested)throw;}
+                    finally{if(loading==stop){loading=null;loadId=null;}}
+                }
+                return;
+            }
             if(cmd=="clean"){Clean();return;}
             if(cmd=="remove"){
                 string f;

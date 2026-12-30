@@ -2,13 +2,13 @@
 
 [English](README.en.md) · Русский
 
-# Грань · От 3D-модели до чертежа
+# Грань · Чертежи сборок и монтажных узлов
 
 Откройте сборку, покажите её устройство в разрезе или на взрыв-схеме и свяжите номера деталей со спецификацией. Сохраните листы в PDF, SVG или DXF.
 
 **Windows 10 и 11 x64** · Русский и английский · Бесплатно · Проекты хранятся на компьютере
 
-## Скачать Грань 0.1.0
+## Скачать Грань 0.1.1
 
 | Windows x64 | GitHub | GitVerse |
 | --- | --- | --- |
@@ -22,11 +22,24 @@
 
 Обновляете установленную Грань? Сохраните проект и откройте **Настройки → Обновления**. В режиме «Авто» программа сравнит доступные версии на двух площадках. Источник можно выбрать вручную.
 
+## Что нового в черчении
+
+| Задача | Как сделать |
+| --- | --- |
+| Убрать штриховку с одной стороны | Проведите линию через всю область. Выберите **Обрезать** и щёлкните внутри ненужной части. Линия останется на месте. |
+| Доработать импортированный контур | Примените **Скруглить** к двум отрезкам, затем **Подобие** к полученной дуге. Повторно обводить линии не нужно. |
+| Закончить команду и остаться на листе | Нажмите **Esc**. Панель останется открытой, даже если нажать ещё раз. |
+| Найти проект на диске | Щёлкните правой кнопкой по вкладке проекта или файлу в недавних и откройте его папку. |
+
+Редактировать можно отдельные векторные линии на листе. Линии внутри фотографии или скана остаются частью изображения.
+
+## К‑01 · От сборки к спецификации
+
 ![Разборка учебного механизма К-01](brand/k01.gif)
 
 **Попробуйте на К‑01.** Откройте [готовый альбом](examples/K-01.gran) из папки `examples` и поменяйте номер шатуна в спецификации на третьем листе. На втором листе изменится его выноска. Чтобы собрать чертёж с нуля, начните с [модели OBJ](examples/K-01.obj).
 
-## Что нового в разрезах
+## Как показать узел в разрезе
 
 [![Плоскость разреза в окне импорта К‑01](brand/section.png)](brand/section.png)
 
@@ -60,7 +73,7 @@
 
 [![Учебный механизм К-01 в тёмной теме. На листе ЕСКД показаны обозначения шероховатости, базы и допуска](brand/parts.png)](brand/parts.png)
 
-**К-01** — учебный кривошипно-шатунный механизм. Откройте [готовый альбом](examples/K-01.gran) или [модель OBJ](examples/K-01.obj) из папки examples. В версии 0.1.0 можно открыть этот альбом и изменить оформление. Значения допусков условные.
+**К-01** — учебный кривошипно-шатунный механизм. Откройте [готовый альбом](examples/K-01.gran) или [модель OBJ](examples/K-01.obj) из папки examples. В версии 0.1.1 можно открыть этот альбом и изменить оформление. Значения допусков условные.
 
 ## Взрыв-схема
 
@@ -215,9 +228,9 @@
 
 [Сообщить об ошибке или помочь проекту](CONTRIBUTING.md)　 · 　[GPL-3.0-only](LICENSE)　 · 　[Разрешение для WebView2](WEBVIEW2-EXCEPTION.txt)　 · 　[Сторонние компоненты](THIRD-PARTY-NOTICES.txt)
 
-[gh-exe]: https://github.com/strifelongue/Gran/releases/download/v0.1.0/Gran-0.1.0-Setup-x64.exe
-[gh-zip]: https://github.com/strifelongue/Gran/releases/download/v0.1.0/Gran-0.1.0-windows-x64.zip
-[gh-sum]: https://github.com/strifelongue/Gran/releases/download/v0.1.0/Gran-0.1.0-SHA256.txt
-[gv-exe]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.0/Gran-0.1.0-Setup-x64.exe
-[gv-zip]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.0/Gran-0.1.0-windows-x64.zip
-[gv-sum]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.0/Gran-0.1.0-SHA256.txt
+[gh-exe]: https://github.com/strifelongue/Gran/releases/download/v0.1.1/Gran-0.1.1-Setup-x64.exe
+[gh-zip]: https://github.com/strifelongue/Gran/releases/download/v0.1.1/Gran-0.1.1-windows-x64.zip
+[gh-sum]: https://github.com/strifelongue/Gran/releases/download/v0.1.1/Gran-0.1.1-SHA256.txt
+[gv-exe]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.1/Gran-0.1.1-Setup-x64.exe
+[gv-zip]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.1/Gran-0.1.1-windows-x64.zip
+[gv-sum]: https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.1/Gran-0.1.1-SHA256.txt

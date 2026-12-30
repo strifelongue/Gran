@@ -146,7 +146,7 @@ partial class Workbench442:Form {
     readonly Strip442 strip;
     bool checking,closing;
     public Workbench442(){
-        Text="Грань 0.1.0"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань 0.1.1"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Size=new Size(1420,930);MinimumSize=new Size(930,678);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else WindowState=FormWindowState.Maximized;
@@ -170,7 +170,7 @@ partial class Workbench442:Form {
     }
     public void Update442(){
         if(IsDisposed||closing)return;
-        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   "+(English?"Gran":"Грань")+" 0.1.0";
+        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   "+(English?"Gran":"Грань")+" 0.1.1";
         bool dark=Current!=null&&Current.Dark5;
         if(IsHandleCreated&&darkCaption5!=dark){
             DarkTitle6(Handle,dark);

@@ -107,8 +107,8 @@ function openHatch10(target){
   const file=e.target.files[0];if(!file)return
   try{
    if(file.size>2e6)throw Error('PAT больше 2 МБ')
-   form.querySelector('textarea').value=await file.text();$('loadPat10').click()
-  }catch(e){out.textContent=e.message}
+   form.querySelector('textarea').value=await fileRead10(file,'readAsText','',true);$('loadPat10').click()
+  }catch(e){if(e.name!=='AbortError')out.textContent=e.message}
  }
  $('loadPat10').onclick=()=>{
   try{

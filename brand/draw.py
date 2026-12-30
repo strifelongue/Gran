@@ -125,7 +125,7 @@ def hero(splash=False):
     s+=text(79,448,'и 3D-иллюстраций',34,'#c7e4ff',400,.1)
     s+=line('M80 553h36','#ff713a',4,1)
     s+=text(136,560,'ЗАГРУЗКА' if splash else 'WINDOWS  x64',18,'#8bd9ff',600,2)
-    s+=text(329,560,'0.1.0' if splash else 'GPL 3.0',18,'#9bbbdc',500,2)
+    s+=text(329,560,'0.1.1' if splash else 'GPL 3.0',18,'#9bbbdc',500,2)
     return s
 def lockup():
     return mark()+g(147,22,word('#f6fbff'))
@@ -141,7 +141,7 @@ def poster():
     s+=line('M556 264h54','#ff7544',6,1)
     s+=g(362,590,assembly(),1.039)
     s+=text(68,992,'WINDOWS  x64',22,'#bbd5ec',500,2)
-    s+=text(486,992,'0.1.0',24,'#81daff',600,2,'Consolas')
+    s+=text(486,992,'0.1.1',24,'#81daff',600,2,'Consolas')
     return s
 def cover():
     import re
@@ -151,10 +151,12 @@ def cover():
     s+=g(72,70,lockup(),.53)
     s+=text(70,267,'От 3D-модели',72,'white',700,-2.8)
     s+=text(70,351,'до чертежа',72,'#78d2ff',700,-2.8)
-    s+=text(74,431,'Оформление проектной',30,'#d0e4fc')
-    s+=text(74,471,'документации',30,'#d0e4fc')
+    s+=text(74,437,'Разрезы   /   Взрыв-схемы',28,'#d0e4fc',500)
+    s+=text(74,478,'Спецификации   /   PDF и DXF',28,'#d0e4fc',500)
     s+=line('M75 558h31','#ff713a',5,1)
     s+=text(126,565,'WINDOWS  x64     /     GPL 3.0',19,'#9bdcff',600,2)
+    s+='<rect x="436" y="58" width="147" height="48" rx="24" fill="#102f51" stroke="#477799"/>'
+    s+=text(464,90,'v0.1.1',24,'#9bdcff',600,1,'Consolas')
     model=g(916,337,assembly(),.95)
     wire=re.sub('fill="(?!none)[^"]+"','fill="#0b2a52"',model)
     wire=re.sub('stroke="[^"]+"','stroke="#93dfff"',wire)

@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Threading;
 using System.Web.Script.Serialization;
 using Microsoft.Web.WebView2.Core;
 using System.Runtime.InteropServices;
@@ -13,6 +14,28 @@ using System.Runtime.InteropServices;
 // Persist only user-selected .gran files. The page can request a known entry
 // by opaque identifier, never supply a path for the reader to open.
 sealed class Recent422 {
+    public static void FolderMenu(string path,bool english,Point position){
+        var menu=new ContextMenuStrip{ShowImageMargin=false};
+        var item=menu.Items.Add(english?"Show in File Explorer":"Показать в папке");
+        if(String.IsNullOrEmpty(path)){
+            item.Enabled=false;
+            item.Text=english?"Save the project first":"Сначала сохраните проект";
+        }
+        item.Click+=(sender,e)=>{
+            try{
+                if(!File.Exists(path))throw new FileNotFoundException();
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),
+                    "/select,\""+Path.GetFullPath(path)+"\""){UseShellExecute=false});
+            }catch(Exception){
+                MessageBox.Show(english?"Cannot show the file. Check its location.":"Не удалось показать файл. Проверьте его расположение.",path);
+            }
+        };
+        // WinForms still uses the dropdown handle while dispatching ItemClicked.
+        var ui=SynchronizationContext.Current;
+        menu.Closed+=(sender,e)=>ui.Post(_=>menu.Dispose(),null);
+        menu.Show(position);
+    }
     const string prefix="recent422:";
     const int limit=12;
     sealed class Entry {
@@ -115,31 +138,48 @@ sealed class Recent422 {
         }
     }
     public void Refresh442(){List();}
+    CancellationTokenSource loading;
+    string loadId;
     public async Task Read442(string path,string id){
         var tab=(Studio)form;
+        var stop=new CancellationTokenSource();
+        var token=stop.Token;
+        loading=stop;loadId=id;
         tab.Loading442=path;
         try{
                 using(var fileStream=await Task.Run(()=>new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,262144,FileOptions.SequentialScan))){
+                    token.ThrowIfCancellationRequested();
                     long size=fileStream.Length;
                     if(size<=0)throw new IOException("Пустой файл проекта");
                     using(var buffer=env.CreateSharedBuffer((ulong)size)){
                         IntPtr ptr=buffer.Buffer;
+                        IProgress<int> progress=new Progress<int>(percent=>{if(!token.IsCancellationRequested)Post("progress",new {id,percent});});
                         await Task.Run(()=>{
                             byte[] data=new byte[1048576];
                             long offset=0;
+                            int last=0;
                             while(offset<size){
+                                token.ThrowIfCancellationRequested();
                                 int n=fileStream.Read(data,0,(int)Math.Min(size-offset,data.Length));
                                 if(n==0)throw new EndOfStreamException();
                                 Marshal.Copy(data,0,new IntPtr(ptr.ToInt64()+offset),n);
                                 offset+=n;
+                                int current=(int)(100L*offset/size);
+                                if(current>last){last=current;progress.Report(current);}
                             }
                         });
-                        if(form.IsDisposed)return;
+                        if(form.IsDisposed||token.IsCancellationRequested)return;
                         pendingPath=path;pendingId=id;
                         core.PostSharedBufferToScript(buffer,CoreWebView2SharedBufferAccess.ReadOnly,json.Serialize(new {recent422=id}));
                     }
                 }
-        }catch{tab.Loading442=null;throw;}
+        }catch{
+            if(!stop.IsCancellationRequested){tab.Loading442=null;throw;}
+        }
+        finally{
+            if(loading==stop){loading=null;loadId=null;}
+            stop.Dispose();
+        }
     }
     string pendingPath,pendingId;
     async void Message(object sender,CoreWebView2WebMessageReceivedEventArgs args){
@@ -150,6 +190,10 @@ sealed class Recent422 {
             var parts=msg.Substring(prefix.Length).Split(':');
             string cmd=parts[0],id=parts.Length>1?parts[1]:"";
             var found=Find(id);
+            if(cmd=="folder"){
+                if(found!=null)FolderMenu(found.path,((Studio)form).English,Cursor.Position);
+                return;
+            }
             if(cmd=="list"){List();return;}
             if(cmd=="opened"){
                 var files=args.AdditionalObjects;
@@ -164,11 +208,16 @@ sealed class Recent422 {
                 Persist();List();return;
             }
             if(cmd=="loaded"||cmd=="cancel"){
+                if(cmd=="cancel"&&id==loadId&&loading!=null){
+                    loading.Cancel();
+                    ((Studio)form).Loading442=null;
+                }
                 if(id==pendingId){
                     ((Studio)form).Loading442=null;
                     if(cmd=="loaded")Remember(pendingPath,id);
+                    pendingId=pendingPath=null;
                 }
-                pendingId=pendingPath=null;return;
+                return;
             }
             if(cmd!="read"&&cmd!="locate")return;
             if(reading||found==null){Post("error","Обновите список проектов");return;}

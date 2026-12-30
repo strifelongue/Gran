@@ -6,9 +6,23 @@
 
 Cut through a model, pull an assembly apart and link callouts to a parts list. Export drawings to PDF, SVG or DXF. Gran runs locally on Windows 10 and 11 x64.
 
-**Download for Windows** · [Installer](https://github.com/strifelongue/Gran/releases/latest) · [GitVerse releases](https://gitverse.ru/strifelongue/Gran/releases)
+## Download for Windows x64
+
+| Package | GitHub | GitVerse |
+| --- | --- | --- |
+| Install Gran | [Setup](https://github.com/strifelongue/Gran/releases/download/v0.1.1/Gran-0.1.1-Setup-x64.exe) | [Setup](https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.1/Gran-0.1.1-Setup-x64.exe) |
+| Run from a folder | [Portable](https://github.com/strifelongue/Gran/releases/download/v0.1.1/Gran-0.1.1-windows-x64.zip) | [Portable ZIP](https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.1/Gran-0.1.1-windows-x64.zip) |
 
 Choose **Setup-x64** for installation or extract **windows-x64.zip** to run from a folder. To switch to English, open **Настройки → Оформление → Язык / Language**, choose **English** and click **Сохранить**.
+
+## Edit linework on the sheet
+
+- **Trim a hatch.** Draw a line across the entire area, select **Trim** and click inside the part to remove. Click directly on the line to trim the line itself.
+- **Refine an imported outline.** Extend, fillet, offset and mirror vector paths without tracing them first. Raster images remain intact.
+- **Keep drawing.** Esc ends the command and leaves the toolbar open. Drawing aids follow you between the model and the sheet.
+- **Find your files.** Right-click a project tab or a recent file to open its folder.
+
+## Explore the K‑01 assembly
 
 [Open the K‑01 sample project](examples/K-01.gran) · [Release notes](CHANGELOG.md)
 

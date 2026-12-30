@@ -117,8 +117,7 @@ async function ifc10(data,s){
 self.onmessage=async({data:{file,format}})=>{
  try{
   const s=triangles10()
-  s.progress(2)
-  const data=await file.arrayBuffer()
+  const data=await readBytes10(file,'readAsArrayBuffer',reading=>postMessage({reading}))
   if(!data.byteLength)throw Error('Пустой файл.')
   s.progress(10)
   await (format==='IFC'?ifc10:fbx10)(data,s)
