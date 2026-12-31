@@ -43,7 +43,17 @@ function strokes10(o){
  if(!Number.isFinite(angle)||!Number.isFinite(scale)||scale<.01||scale>1e4)throw Error('Проверьте масштаб штриховки')
  const a=angle*Math.PI/180,C=Math.cos(a),S=Math.sin(a)
  const pat=checkPattern10(rows).map(([v,x,y,shift,pitch,...dash])=>[-a-v*Math.PI/180,scale*(x*C-y*S),-scale*(x*S+y*C),-pitch*scale,shift*scale,dash.map(x=>x*scale)])
- return hatch46([0,null,[o.v,...(o.holes||[])],0,pat,[1,0,0,1,0,0]],p=>p,120000,3000000).map(z=>z[2])
+ let strokes=hatch46([0,null,[o.v,...(o.holes||[])],0,pat,[1,0,0,1,0,0]],p=>p,120000,3000000).map(z=>z[2])
+ // Retain CAD wipeouts even when the user changes the pattern or trims its boundary.
+ for(const rings of o.masks47||[]){
+  const visible=[]
+  for(const path of strokes)for(const part of cutCad47(path,rings)){
+   for(let i=2;i<part.length;i+=2)visible.push(part.slice(i-2,i+2))
+   if(visible.length>120000)throw Error('Слишком плотная штриховка')
+  }
+  strokes=visible
+ }
+ return strokes
 }
 function hatchPath10(o){
  const f=n=>Math.round(n*1e5)/1e5

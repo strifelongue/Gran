@@ -83,12 +83,17 @@ def assets():
         entry['src'] = 'data:image/png;base64,' + b64((src / entry.pop('image')).read_bytes())
     notices = '\n\n'.join(read(n) for n in ('NOTICE.txt','WEBVIEW2-EXCEPTION.txt','LICENSE','THIRD-PARTY-NOTICES.txt'))
     html = read(src/'gran.html')
-    for module in ('hatch10','section10'):
+    for module in ('hatch10','section10','draft47','layers47','project47','detach47','grips47','presentation51','stepCache70','album70','agent49'):
         html = html.replace('/* '+module.upper()+' */',read(src/(module+'.js')))
     start = html.index('function spread004(')
     stop = html.index('function lineStyle004(',start)
     version = read('installer/Deployment.cs').split('const string Release="')[1].split('"')[0]
-    server = read(src/'gran-mcp.cjs').replace('/* GRAN_LAYOUT */',html[start:stop]).replace('@@VERSION@@',version)
+    mcp = read(src/'gran-mcp.cjs')
+    schemas = mcp[mcp.index('// Schemas are also enforced'):mcp.index('function editor(){')]
+    html = html.replace('/* CAMERAS93 */',read(src/'cameras93.js'))
+    chat = read(src/'chat51.js').replace('/* CHAT_SCHEMAS51 */',schemas)
+    html = html.replace('/* CHAT51 */',chat.replace('/* WIZARD51 */',read(src/'wizard51.js')))
+    server = mcp.replace('/* GRAN_LAYOUT */',html[start:stop]).replace('@@VERSION@@',version)
     (dist/'app/gran-mcp.cjs').write_text(server,encoding='utf8')
 
     css=''
@@ -116,7 +121,7 @@ def assets():
     shutil.copytree('licenses', dist/'licenses', dirs_exist_ok=True)
     for folder in ('brand','examples'):
         (dist/folder).mkdir(exist_ok=True)
-    for picture in ('banner.png','k01.gif','section.png','start.png','editor.png','sheet.png','installer.png','parts.png','import.png','exploded.png','automatic.png','title-spds.png'):
+    for picture in ('banner.png','agent.png','k01.gif','section.png','start.png','editor.png','sheet.png','installer.png','parts.png','import.png','exploded.png','automatic.png','title-spds.png'):
         shutil.copyfile(Path('brand')/picture,dist/'brand'/picture)
     shutil.copyfile('brand/README.md',dist/'brand/README.md')
     for demo in ('examples/K-01.obj','examples/K-01.gran'):

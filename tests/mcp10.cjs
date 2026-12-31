@@ -7,7 +7,10 @@ try{
   ...[['gran_inspect','model.obj'],['gran_explode','model.obj'],['gran_inspect','out.obj'],['gran_explode','model.obj'],['gran_inspect','../a.obj']].map(([name,file])=>['tools/call',{name,arguments:name==='gran_explode'?{file,output:'out.obj'}:{file}}])]
  const input=calls.map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n'
  const results=require('node:child_process').execFileSync(process.execPath,['dist/app/gran-mcp.cjs',root],{encoding:'utf8',input}).trim().split('\n').map(s=>JSON.parse(s).result)
- assert.equal(results[1].tools.length,2)
+ const names=results[1].tools.map(t=>t.name)
+ for(const tool of ['inspect','explode','project','geometry','open','check','measure','view','note','sheet','template','dimension','undo','batch','log','save','export','specification','arrange','move','screenshot'])assert(names.includes('gran_'+tool),tool)
+ assert.equal(new Set(names).size,names.length)
+ assert.equal(results[2].structuredContent.count,34)
  const read=i=>JSON.parse(results[i].content[0].text)
  assert.equal(read(2).count,34)
  assert(!results[3].isError,results[3].content[0].text)

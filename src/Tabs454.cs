@@ -48,15 +48,15 @@ partial class Studio {
         host442.BeginInvoke(new Action(()=>host442.Activate442(tab)));
         return true;
     }
-    // Send only paths selected in the native file chooser to the existing
+    // Send the selected document or validated MCP input to its dedicated
     // file input. WebView supplies a File object without loading it as base64.
-    async Task Import447(string path){
+    async Task Import447(string path,string selector="#file"){
         var core=view.CoreWebView2;
         var tree=json442.Deserialize<Dictionary<string,object>>(await core.CallDevToolsProtocolMethodAsync("DOM.getDocument","{}"));
         var root=(Dictionary<string,object>)tree["root"];
-        var node=json442.Deserialize<Dictionary<string,object>>(await core.CallDevToolsProtocolMethodAsync("DOM.querySelector",json442.Serialize(new{nodeId=root["nodeId"],selector="#file"})));
+        var node=json442.Deserialize<Dictionary<string,object>>(await core.CallDevToolsProtocolMethodAsync("DOM.querySelector",json442.Serialize(new{nodeId=root["nodeId"],selector=selector})));
         if(Convert.ToInt32(node["nodeId"])==0)throw new IOException("Не удалось подготовить импорт.");
-        await Eval442("document.getElementById('file').value=''");
+        if(selector=="#file")await Eval442("document.getElementById('file').value=''");
         await core.CallDevToolsProtocolMethodAsync("DOM.setFileInputFiles",json442.Serialize(new{nodeId=node["nodeId"],files=new[]{path}}));
     }
     public async Task ReadFile442(string path){
@@ -146,7 +146,7 @@ partial class Workbench442:Form {
     readonly Strip442 strip;
     bool checking,closing;
     public Workbench442(){
-        Text="Грань 0.1.1"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань 0.1.2"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Size=new Size(1420,930);MinimumSize=new Size(930,678);
         if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else WindowState=FormWindowState.Maximized;
@@ -170,7 +170,7 @@ partial class Workbench442:Form {
     }
     public void Update442(){
         if(IsDisposed||closing)return;
-        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   "+(English?"Gran":"Грань")+" 0.1.1";
+        if(Current!=null)Text=(Current.Info.dirty?"● ":"")+Current.Label442+"   —   "+(English?"Gran":"Грань")+" 0.1.2";
         bool dark=Current!=null&&Current.Dark5;
         if(IsHandleCreated&&darkCaption5!=dark){
             DarkTitle6(Handle,dark);
@@ -235,15 +235,15 @@ partial class Workbench442:Form {
             case "open":Open442(files,t);break;
         }
     }
-    public async void Open442(IEnumerable<string> paths,Studio source){
-        await OpenPaths442(paths,source);
+    public async void Open442(IEnumerable<string> paths,Studio source,bool chat=false){
+        await OpenPaths442(paths,source,chat);
     }
-    async Task OpenPaths442(IEnumerable<string> paths,Studio source){
+    async Task OpenPaths442(IEnumerable<string> paths,Studio source,bool chat=false){
         try{
             foreach(string path in paths){
                 if(closing||checking||IsDisposed)break;
                 var match=FindFile(path,null);
-                if(match!=null){Activate442(match);continue;}
+                if(match!=null){Activate442(match);if(chat)await match.Eval442("window.showChat51?.()");continue;}
                 Studio tab=null;
                 if(source==Current&&source!=null&&source.File442==null&&source.Loading442==null&&source.Info.home){
                     var info=await source.Inspect442();
@@ -252,11 +252,12 @@ partial class Workbench442:Form {
                 }
                 source=null;
                 match=FindFile(path,null);
-                if(match!=null){Activate442(match);continue;}
+                if(match!=null){Activate442(match);if(chat)await match.Eval442("window.showChat51?.()");continue;}
                 if(tab==null)tab=New442(path);
                 if(tab==null)return;
                 tab.Loading442=path;Update442();
                 await tab.ReadFile442(path);
+                if(chat&&!tab.IsDisposed)await tab.Eval442("window.showChat51?.()");
             }
         }catch(Exception ex){Diagnostic454.Error("Tabs",ex);if(!IsDisposed)Notify442(ex.Message);}
     }

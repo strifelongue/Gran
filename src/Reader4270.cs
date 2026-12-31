@@ -4,6 +4,7 @@ using GP=System.Drawing.Drawing2D.GraphicsPath;
 using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using ACadSharp.Entities;
+using ACadSharp.Objects.Evaluations;
 using ACadSharp.Tables;
 using System.Linq;
 using System;
@@ -132,6 +133,146 @@ class Cad55 {
   }
   return new Pen{color=c,weight=w,type=lt,index=id};
  }
+ // Source graph defines actions, while the anonymous representation carries
+ // the actual coordinates of this particular insert, including hidden variants.
+ class Dynamic47 {
+  public int depth;
+  public string name;
+  public Map map;
+  public Insert insert;
+  public BlockRecord source;
+  public Dictionary<Entity,int> ids;
+  public List<int[]> spans=new List<int[]>();
+ }
+ readonly List<Dynamic47> dynamicRefs=new List<Dynamic47>();
+ Dynamic47 currentRef;
+ bool alternatives;
+ static double[] XY47(CSMath.XYZ p){return new[]{p.X,p.Y};}
+ static IEnumerable<ACadSharp.Objects.XRecord> Records47(ACadSharp.Objects.CadDictionary d,int depth){
+  if(d==null||depth>5)yield break;
+  foreach(var obj in d){
+   if(obj is ACadSharp.Objects.XRecord)yield return (ACadSharp.Objects.XRecord)obj;
+   else if(obj is ACadSharp.Objects.CadDictionary)foreach(var x in Records47((ACadSharp.Objects.CadDictionary)obj,depth+1))yield return x;
+  }
+ }
+ object Graph47(Dynamic47 z){
+  var actual=z.insert.Block.Entities.ToArray();
+  var original=z.source.Entities.ToArray();
+  if(actual.Length!=original.Length||!actual.Select(e=>e.ObjectName).SequenceEqual(original.Select(e=>e.ObjectName)))return null;
+  var ids=original.Select((e,i)=>new{e,i}).ToDictionary(p=>p.e,p=>p.i);
+  Func<Entity,int> index=e=>e!=null&&ids.ContainsKey(e)?ids[e]:-1;
+  var cache=Records47(z.insert.XDictionary,0).GroupBy(x=>x.Name).ToDictionary(g=>g.Key,g=>g.First().Entries.Skip(4).Select(k=>k.Value).ToList());
+  var controls=new List<object>();var actions=new List<object>();var lookup=new List<object>();
+  var nodes48=z.source.EvaluationGraph.Nodes;
+  var handles47=new Dictionary<int,double[]>();
+  var gripPoints=new Dictionary<long,CSMath.XYZ>();
+  foreach(var node in z.source.EvaluationGraph.Nodes){
+   var grip=node.Expression as BlockGrip;
+   if(grip!=null)gripPoints[node.Id]=grip.Location;
+  }
+  int unknown=0;
+  foreach(var node in z.source.EvaluationGraph.Nodes){
+   int id=node.Id;
+   var e=node.Expression;
+   var values=cache.ContainsKey(id.ToString())?cache[id.ToString()]:new List<object>();
+   var points=values.OfType<CSMath.XYZ>().ToArray();
+   var pair=e as Block2PtParameter;
+   var single=e as Block1PtParameter;
+   CSMath.XYZ location;
+   if(single!=null&&gripPoints.TryGetValue(single.GripId,out location))
+    handles47[id]=XY47(location);
+   if(pair!=null&&pair.GripIds!=null){
+    foreach(long gripId in pair.GripIds.Skip(e is BlockLinearParameter?1:0))if(gripId>0&&gripPoints.TryGetValue(gripId,out location)){
+     if(e is BlockLinearParameter&&points.Length>=2){
+      location=location-pair.SecondPoint+points[1];
+     }
+     handles47[id]=XY47(location);
+     break;
+    }
+   }
+   var vis=e as BlockVisibilityParameter;
+   if(vis!=null){
+    var states=vis.States.Values.Select(v=>new{name=v.Name,ids=v.Entities.Select(index).ToArray(),nodes48=nodes48.Where(n=>v.Expressions.Contains(n.Expression)).Select(n=>n.Id).ToArray()}).ToArray();
+    var best=states.OrderByDescending(s=>s.ids.Count(i=>i>=0&&!actual[i].IsInvisible)*2-s.ids.Length).FirstOrDefault();
+    if(best!=null)controls.Add(new{id,kind="state",label=vis.Label,states,value=values.OfType<string>().FirstOrDefault()??best.name});
+   }
+   if(pair!=null){
+    var a=points.Length>=2?points[0]:pair.FirstPoint;var b=points.Length>=2?points[1]:pair.SecondPoint;
+    var p=XY47(a);var q=XY47(b);
+    var lin=e as BlockLinearParameter;
+    var flip=e as BlockFlipParameter;
+    var rot=e as BlockRotationParameter;
+    if(lin!=null)controls.Add(new{id,kind="length",label=lin.Label,p,q,
+     centered48=pair.BaseLocation.ToString()=="MiddlePoint",baseGrip48=pair.GripIds!=null&&pair.GripIds.FirstOrDefault()>0,
+     limits48=lin.ValueSet==null?null:new[]{(double)lin.ValueSet.Type,lin.ValueSet.Minimum,lin.ValueSet.Maximum,lin.ValueSet.Increment},value=Math.Sqrt(Math.Pow(b.X-a.X,2)+Math.Pow(b.Y-a.Y,2)),options=lin.ValueSet==null?null:lin.ValueSet.AllowedValues});
+    if(flip!=null)controls.Add(new{id,kind="flip",label=flip.Label,p,q,value=values.Any(v=>v is short&&(short)v!=0||v is int&&(int)v!=0)});
+    if(rot!=null)controls.Add(new{id,kind="angle",label=rot.Label,p,q,value=Math.Atan2(b.Y-a.Y,b.X-a.X)*180/Math.PI});
+   }
+   var point=e as BlockPointParameter;
+   if(point!=null)controls.Add(new{id,kind="point",label=point.Label,p=XY47(points.Length>0?points[0]:point.Location),value="0,0"});
+   var action=e as BlockAction;
+   if(action==null)continue;
+   var targets=action.Entities.Select(index).Where(i=>i>=0).ToArray();
+   var st=e as BlockStretchAction;var fl=e as BlockFlipAction;var turn=e as BlockRotationAction;var move=e as BlockMoveAction;var table=e as BlockLookupAction;
+   var links48=action.ParametersIds;
+   if(st!=null)actions.Add(new{kind="stretch",id,links48,fromBase48=st.EndXDeltaConnection.Name=="BaseXDelta",
+    nodes48=st.StretchNodes.Select(t=>new{id=t.NodeId,pts=t.PointIndexes}).ToArray(),param=st.EndXDeltaConnection.Id,targets,factor=st.DistanceMultiplier,angle=st.AngleOffset,
+    binds=st.StretchBindings.Select(x=>new{i=index(x.Entity),points=x.PointIndexes}).ToArray(),
+    window=st.Boundary.Select(v=>new[]{v.X,v.Y}).ToArray()});
+   else if(fl!=null)actions.Add(new{kind="flip",id,links48,param=fl.FlipConnection.Id,targets});
+   else if(turn!=null)actions.Add(new{kind="angle",id,links48,param=turn.AngleDeltaConnection.Id,targets,center=XY47(turn.BasePoint)});
+   else if(move!=null)actions.Add(new{kind="move",id,links48,fromBase48=move.XDeltaConnection.Name=="BaseXDelta",param=move.XDeltaConnection.Id,targets,factor=move.DistanceMultiplier,angle=move.AngleOffset});
+   else if(table!=null)lookup.Add(table.Columns.Select(c=>new{id=c.NodeId,rows=c.Rows,output=c.IsLookupProperty}).ToArray());
+   else unknown++;
+  }
+  var alt=new Cad55{global=global,alternatives=true};
+  var extra=new List<object>();
+  for(int i=0;i<actual.Length;i++){
+   var e=actual[i];
+   if(!e.IsInvisible||e.Layer==null||!e.Layer.IsOn||((int)e.Layer.Flags&1)!=0)continue;
+   alt.rows.Clear();alt.notes.Clear();
+   try{
+    alt.Add(e,e.Layer,0,Map.Unit,alt.Style(e,e.Layer,null));
+    if(alt.rows.Count>0||alt.notes.Count>0)extra.Add(new{i,paths=alt.rows.ToArray(),notes=alt.notes.ToArray()});
+   }catch(Exception){unknown++;}
+  }
+  var m=z.map;
+  // INSERT grip 0 addresses the base point of the entire nested instance.
+  var inserts47=actual.Select((e,i)=>e is Insert?i:-1).Where(i=>i>=0).ToArray();
+  var boundaries48=original.Select((e,i)=>new{e,i}).Where(k=>k.e is Hatch)
+   .ToDictionary(k=>k.i.ToString(),k=>((Hatch)k.e).Paths.SelectMany(h=>h.Entities).Select(index).Where(v=>v>=0).Distinct().ToArray());
+  return new{name=z.name,boundaries48,base47=XY47(z.insert.Block.BlockEntity.BasePoint),handles47=handles47.ToDictionary(item=>item.Key.ToString(),item=>item.Value),controls,actions,lookup,unknown,extra,inserts47,pens=alt.pens,spans=z.spans,matrix=new[]{m.a,m.b,m.c,m.d,m.x,m.y}};
+ }
+ IEnumerable<object> Graphs47(HashSet<int> selected){
+  foreach(var z in dynamicRefs){
+   bool complete=true;
+   var spans=z.spans;
+   if(selected!=null){
+    spans=new List<int[]>();
+    foreach(var span in z.spans){
+     for(int k=1;k<=3;k+=2){
+      int first=span[k],end=first+span[k+1],start=first;
+      for(int i=first;i<=end;i++){
+       if(i<end&&selected.Contains(k==1?i:-i))continue;
+       if(start<i)spans.Add(k==1?new[]{span[0],start,i-start,0,0}:new[]{span[0],0,0,start,i-start});
+       if(i<end)complete=false;
+       start=i+1;
+      }
+     }
+    }
+    if(spans.Count==0)continue;
+   }
+   object g=null;
+   if(complete&&z.source.EvaluationGraph!=null){
+    try{g=Graph47(z);}catch(Exception ex){Console.Error.WriteLine("Dynamic "+ex.Message);}
+   }
+   // Ordinary inserts and evaluated representations with unavailable
+   // parameters still own their geometry. Do not silently explode them.
+   var m=z.map;
+   yield return g??new{name=z.name,static47=true,partial47=!complete,spans,matrix=new[]{m.a,m.b,m.c,m.d,m.x,m.y}};
+  }
+ }
+
  void Block(BlockRecord block,Layer layer,int depth,Map t,Pen parent){
 
   if(depth>32)throw new IOException("Слишком глубокая вложенность блоков");
@@ -146,23 +287,62 @@ class Cad55 {
    if(++count>3000000)throw new IOException("Слишком много объектов");
    if(e.IsInvisible||e.Layer!=null&&(!e.Layer.IsOn||((int)e.Layer.Flags&1)!=0))continue;
    Layer l=e.Layer==null||e.Layer.Name=="0"?layer:e.Layer;
-   try{Capture(e,l,depth,t,Style(e,l,parent));}
+   int first=rows.Count,note=notes.Count;
+   try{Capture(e,l,depth,t,Style(e,l,parent));
+    if(!(e is Wipeout)&&currentRef!=null&&currentRef.depth==depth&&currentRef.ids.ContainsKey(e)&&(rows.Count!=first||notes.Count!=note))
+     currentRef.spans.Add(new[]{currentRef.ids[e],first+1,rows.Count-first,note+1,notes.Count-note});
+   }
    catch(IOException){throw;}
    catch(Exception ex){if(failed++<6)Console.Error.WriteLine(e.ObjectName+" "+ex.Message);}
   }
  }
  void Emit(int layer,string kind,List<double> p,int group=0){
-  if(p.Count>=4)rows.Add(new object[]{layer,kind,Pack(p),group});
+  if(p.Count>=4)rows.Add(new object[]{layer,kind,alternatives?CurvePack47(p):Pack(p),group});
  }
  readonly List<object> notes=new List<object>();
  string label=null,measurement="";
- void Group(string kind,int pen,Action action){
+ // Keep editable definition points separately from the display glyphs.
+ object Native47(Entity ent,Map t){
+  var dim=ent as Dimension;
+  if(dim==null)return null;
+  var points=new List<double>();
+  Action<CSMath.XYZ> put=p=>t.Add(points,p.X,p.Y);
+  string type="";
+  var aligned=dim as DimensionAligned;
+  var linear=dim as DimensionLinear;
+  var radius=dim as DimensionRadius;
+  var diameter=dim as DimensionDiameter;
+  var angle=dim as DimensionAngular3Pt;
+  var pair=dim as DimensionAngular2Line;
+  if(aligned!=null){
+   type="aligned";
+   put(aligned.FirstPoint);put(aligned.SecondPoint);put(dim.DefinitionPoint);
+   if(linear!=null){
+    type="linear";
+    put(aligned.FirstPoint+new CSMath.XYZ(Math.Cos(linear.Rotation),Math.Sin(linear.Rotation),0));
+   }
+  }else if(radius!=null){type="radius";put(dim.DefinitionPoint);put(radius.AngleVertex);}
+  else if(diameter!=null){type="diameter";put(diameter.Center);put(diameter.AngleVertex);}
+  else if(angle!=null){type="angle";put(angle.AngleVertex);put(angle.FirstPoint);put(angle.AngleVertex);put(angle.SecondPoint);put(dim.DefinitionPoint);}
+  else if(pair!=null){type="angle";put(pair.FirstPoint);put(pair.SecondPoint);put(pair.AngleVertex);put(dim.DefinitionPoint);put(pair.DimensionArc);}
+  else return null;
+  object format=null;
+  try{
+   var style=dim.GetActiveDimensionStyle();
+   if(style.SuppressFirstDimensionLine&&style.SuppressSecondDimensionLine)
+    format=new{scale=Math.Abs(style.LinearScaleFactor),decimals=(int)style.DecimalPlaces};
+  }catch(Exception){ /* Keep the native references even for a missing style. */ }
+  return new object[]{type,points.ToArray(),dim.Measurement,dim.Text,format};
+ }
+ void Group(string kind,int pen,Action action,Func<object> native){
   if(label!=null){action();return;}
   int start=rows.Count;
   label="";
   try{
    action();
-   if(rows.Count>start)notes.Add(new object[]{kind,label,rows.GetRange(start,rows.Count-start),pen});
+   object meta=null;
+   try{meta=native();}catch(ArithmeticException){}
+   if(rows.Count>start)notes.Add(new object[]{kind,label,rows.GetRange(start,rows.Count-start),pen,meta});
   }finally{rows.RemoveRange(start,rows.Count-start);label=null;measurement="";}
  }
  static string Clean(string raw){
@@ -237,7 +417,12 @@ class Cad55 {
       m.Add(ring,((mirror&2)!=0?-1:1)*(start+dx*pts[j].X+Math.Tan(slant)*y),((mirror&4)!=0?-1:1)*(top-h-i*dy+y));
      }
      if(ring.Count>=6)rings.Add(Pack(ring));
-     if(rings.Count>0)rows.Add(new object[]{id,"GLYPH",rings,0});
+     if(rings.Count>0){
+      var baseline=new List<double>();
+      double left=start+box.Left*dx,up=top-i*dy;
+      m.Add(baseline,left,up);m.Add(baseline,left+box.Width*dx,up);m.Add(baseline,left,up-h);
+      rows.Add(new object[]{id,"GLYPH",rings,0,baseline,lines[i],family,fs==2,slant});
+     }
     }
    }
   }
@@ -262,7 +447,7 @@ class Cad55 {
     points.Add(end);
     var path=new List<double>();
     foreach(var v in points)t.Add(path,v.X,v.Y);
-    Emit(id,"LINE",path);
+    if(path.Count>=4)rows.Add(new object[]{id,"LINE",Pack(path),0,"tip"});
     Arrow(id,t,points[0],points[1],ctx.ArrowheadSize);
    }
    var dir=root.Direction;
@@ -297,7 +482,7 @@ class Cad55 {
    }
    var path=new List<double>();
    foreach(var v in leader.Vertices)t.Add(path,v.X,v.Y);
-   Emit(id,"LINE",path);
+   if(path.Count>=4)rows.Add(new object[]{id,"LINE",Pack(path),0,"tip"});
    if(leader.ArrowHeadEnabled&&leader.Vertices.Count>1)Arrow(id,t,leader.Vertices[0],leader.Vertices[1],leader.Style==null?2.5:leader.Style.ArrowSize*leader.Style.ScaleFactor);
   }else if(ent is MText){
    var mt=(MText)ent;
@@ -321,7 +506,7 @@ class Cad55 {
   dynamic e=ent;
   var p=new List<double>();
   if(ent is Dimension||ent is MultiLeader||ent is Leader||ent is MText||ent is TextEntity){
-   Group(ent is Dimension?"dim":ent is Leader||ent is MultiLeader?"leader":"text",layer,()=>Annotation(ent,source,depth,t,pen));
+   Group(ent is Dimension?"dim":ent is Leader||ent is MultiLeader?"leader":"text",layer,()=>Annotation(ent,source,depth,t,pen),()=>Native47(ent,t));
    return;
   }
   if(ent is ACadSharp.Entities.Point){
@@ -349,11 +534,31 @@ class Cad55 {
     double u=j*ins.ColumnSpacing-o.X*ins.XScale,v=i*ins.RowSpacing-o.Y*ins.YScale;
     var m=new Map{a=c*ins.XScale,b=s*ins.XScale,c=-s*ins.YScale,d=c*ins.YScale,
      x=ins.InsertPoint.X+c*u-s*v,y=ins.InsertPoint.Y+s*u+c*v};
-    Block(ins.Block,source,depth+1,t.Plane(ins.Normal,ins.InsertPoint.Z).Then(m),pen);
-   }
-   foreach(var attr in ins.Attributes)if(!attr.IsInvisible&&attr.Layer.IsOn){
-    var al=attr.Layer.Name=="0"?source:attr.Layer;
-    Capture(attr,al,depth+1,t,Style(attr,al,pen));
+    var map=t.Plane(ins.Normal,ins.InsertPoint.Z).Then(m);
+    var previous=currentRef;
+    if(!alternatives&&currentRef==null&&label==null){
+     var def=ins.Block.Source??ins.Block;
+     if(ins.Block.Entities.Count>0||ins.Attributes.Count>0)currentRef=new Dynamic47{insert=ins,depth=depth+1,map=map,source=def,name=def.Name,ids=ins.Block.Entities.Select((item,ix)=>new{item,ix}).ToDictionary(z=>z.item,z=>z.ix)};
+    }
+    try{
+     Block(ins.Block,source,depth+1,map,pen);
+     if(i==0&&j==0)foreach(var attr in ins.Attributes)if(!attr.IsInvisible&&attr.Layer.IsOn){
+      int first=rows.Count,note=notes.Count;
+      var al=attr.Layer.Name=="0"?source:attr.Layer;
+      Capture(attr,al,depth+1,t,Style(attr,al,pen));
+      if(currentRef!=previous&&(rows.Count!=first||notes.Count!=note))
+       {
+        // ATTRIB belongs to the insertion, but dynamic actions target its ATTDEF.
+        var def=ins.Block.Entities.OfType<AttributeDefinition>().FirstOrDefault(d=>
+         String.Equals(d.Tag,attr.Tag,StringComparison.OrdinalIgnoreCase));
+        currentRef.spans.Add(new[]{def==null?-1:currentRef.ids[def],first+1,rows.Count-first,note+1,notes.Count-note});
+       }
+     }
+    }
+    finally{
+     if(currentRef!=previous&&currentRef.spans.Count>0)dynamicRefs.Add(currentRef);
+     currentRef=previous;
+    }
    }
    return;
   }
@@ -374,7 +579,7 @@ class Cad55 {
     if(h.IsSolid)rows.Add(new object[]{layer,"FILL",rings.Select(Pack).ToArray(),group});
     else if(!preview&&rings.Sum(r=>r.Count)>4096)rows.Add(new object[]{layer,"PAT",new object[0],group,
      h.Pattern.Lines.Select(a=>new object[]{a.Angle,a.BasePoint.X,a.BasePoint.Y,a.LineOffset,a.Shift,a.DashLengths.ToArray(),Scan48(rings,a.Angle,a.BasePoint.X,a.BasePoint.Y,a.LineOffset)}).ToArray(),
-     new double[]{t.a,t.b,t.c,t.d,t.x,t.y}});
+     new double[]{t.a,t.b,t.c,t.d,t.x,t.y},rings.Select(CurvePack47).ToArray()});
     else rows.Add(new object[]{layer,"PAT",rings.Select(Pack).ToArray(),group,
      h.Pattern.Lines.Select(a=>new object[]{a.Angle,a.BasePoint.X,a.BasePoint.Y,a.LineOffset,a.Shift,a.DashLengths.ToArray()}).ToArray(),
      new double[]{t.a,t.b,t.c,t.d,t.x,t.y}});
@@ -418,7 +623,9 @@ class Cad55 {
     a.Add(z);
    }
    if(a.Count>=6&&e.IsClosed){a.Add(a[0]);a.Add(a[1]);a.Add(0);}
+   var knots=new List<int>();
    for(int i=0;i<a.Count;i+=3){
+    knots.Add(p.Count/2);
     double x=a[i],y=a[i+1],b=a[i+2];
     t.Add(p,x,y);
     if(Math.Abs(b)<1e-10||i+3>=a.Count)continue;
@@ -429,6 +636,10 @@ class Cad55 {
      double c=1-Math.Cos(r*j/n),s=Math.Sin(r*j/n);
      t.Add(p,x+u*c+v*s,y+v*c-u*s);
     }
+   }
+   if(!preview&&knots.Count*2<p.Count){
+    rows.Add(new object[]{layer,k,alternatives?CurvePack47(p):Pack(p),0,knots});
+    return;
    }
   }else if(k=="ELLIPSE"||k=="SPLINE"){
    if(ent is Spline){
@@ -501,6 +712,38 @@ class Cad55 {
  }
 
 
+ // Dense circular runs in hatch boundaries and visibility alternatives.
+ // Keep the vertex count and endpoints, checking each reconstructed point.
+ static object CurvePack47(List<double> p){
+  if(p.Count<128)return Pack(p);
+  var stream=new List<double>();
+  int saved=0;
+  for(int i=0;i<p.Count;){
+   double x=p[i],y=p[i+1];
+   if(i+24<p.Count){
+    double dx=p[i+2]-x,dy=p[i+3]-y,u=p[i+4]-p[i+2],v=p[i+5]-p[i+3];
+    double r=dx*dx+dy*dy;
+    if(r>1e-20){
+     double c=(dx*u+dy*v)/r,b=(dx*v-dy*u)/r;
+     if(Math.Abs(c*c+b*b-1)<1e-7){
+      double X=x,Y=y,U=dx,V=dy;
+      int j=i+2;
+      for(;j<p.Count&&j-i<8192;j+=2){
+       X+=U;Y+=V;
+       if(Math.Abs(X-p[j])>1e-8||Math.Abs(Y-p[j+1])>1e-8)break;
+       double a=c*U-b*V;V=b*U+c*V;U=a;
+      }
+      if(j-i>=24){
+       stream.AddRange(new[]{(j-i)/2-1.0,x,y,dx,dy,c,b});
+       i=j-2;saved++;continue;
+      }
+     }
+    }
+   }
+   stream.Add(0);stream.Add(x);stream.Add(y);i+=2;
+  }
+  return saved>0&&stream.Count<p.Count ? (object)new{runs47=Pack(stream)} : Pack(p);
+ }
  static object Pack(List<double> p){
   if(p.Count<4)return p;
   byte[] b=new byte[p.Count*8];Buffer.BlockCopy(p.ToArray(),0,b,0,b.Length);
@@ -560,14 +803,17 @@ class Cad55 {
      if(!PackedRow427(obj,buf))j.Serialize(obj,buf);buf.Append('\n');
      if(buf.Length>=1500000)flush();
     };
+    HashSet<int> selected=null;
     if(preview||!hasSelection){
      for(int i=0;i<rows.Count;i++)send(i+1,rows[i]);
      for(int i=0;i<notes.Count;i++)send(-i-1,notes[i]);
     }else{
+     selected=new HashSet<int>();
      int n=input.ReadInt32();
      byte[] bytes=input.ReadBytes(checked(n*4));
      for(int i=0;i<n;i++){
-      int id=BitConverter.ToInt32(bytes,i*4);
+      if(i*90L/n!=(i-1)*90L/n)Console.Error.WriteLine("GRAN_PCT "+(i*90L/n));
+      int id=BitConverter.ToInt32(bytes,i*4);selected.Add(id);
       try{
        if(id>0)replay[id-1]();else replayNotes[-id-1]();
        foreach(var row in rows)send(id,row);
@@ -577,6 +823,11 @@ class Cad55 {
       rows.Clear();notes.Clear();
      }
     }
+    if(preview){
+     // Preserve ownership during coarse selection. The full graph is only
+     // serialized for the selected instances in the exact pass.
+     foreach(var z in dynamicRefs)send(Int32.MinValue,new{spans=z.spans,static47=true});
+    }else foreach(var graph in Graphs47(selected))send(Int32.MinValue,graph);
     send(0,new object[]{units,skipped,failed,pens,preview});
     flush();output.Write(0);output.Flush();
     if(!preview)return;
@@ -598,6 +849,6 @@ class Cad55 {
   Load(s,dwg);
   var j=new System.Web.Script.Serialization.JavaScriptSerializer();
   j.MaxJsonLength=int.MaxValue;
-  return j.Serialize(new object[]{(int)units,skipped,rows,failed,pens,notes});
+  return j.Serialize(new object[]{(int)units,skipped,rows,failed,pens,notes,Graphs47(null).ToArray()});
  }
 }

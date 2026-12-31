@@ -10,10 +10,31 @@ Cut through a model, pull an assembly apart and link callouts to a parts list. E
 
 | Package | GitHub | GitVerse |
 | --- | --- | --- |
-| Install Gran | [Setup](https://github.com/strifelongue/Gran/releases/download/v0.1.1/Gran-0.1.1-Setup-x64.exe) | [Setup](https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.1/Gran-0.1.1-Setup-x64.exe) |
-| Run from a folder | [Portable](https://github.com/strifelongue/Gran/releases/download/v0.1.1/Gran-0.1.1-windows-x64.zip) | [Portable ZIP](https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.1/Gran-0.1.1-windows-x64.zip) |
+| Install Gran | [Setup](https://github.com/strifelongue/Gran/releases/download/v0.1.2/Gran-0.1.2-Setup-x64.exe) | [Setup](https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.2/Gran-0.1.2-Setup-x64.exe) |
+| Run from a folder | [Portable](https://github.com/strifelongue/Gran/releases/download/v0.1.2/Gran-0.1.2-windows-x64.zip) | [Portable ZIP](https://gitverse.ru/api/repos/strifelongue/Gran/raw/branch/downloads/v0.1.2/Gran-0.1.2-windows-x64.zip) |
 
 Choose **Setup-x64** for installation or extract **windows-x64.zip** to run from a folder. To switch to English, open **Настройки → Оформление → Язык / Language**, choose **English** and click **Сохранить**.
+
+## New in this release · One assembly, several viewpoints
+
+[![K-01 sheet 2 of 3 with a linked 5.7× view of the flywheel and shaft support](brand/agent.png)](brand/agent.png)
+
+Gran built this sheet from the [K‑01 assembly](examples/K-01.obj) through MCP. Move the frame on the overview to change what the enlarged view shows. The views, leaders and captions remain editable.
+
+1. Choose **AI → Create documentation with AI**, select a model and open your assembly. For DWG, choose 2D or 3D.
+2. Choose **Presentation** and multiple details. Leave camera comparison enabled. For vision models you can also share sheet snapshots.
+3. Check labels marked with an asterisk. Gran inferred these names from shape. Adjust the callouts and save your project.
+
+> Show the support, the flywheel connection and the cylinder mount from different angles. Put each detail on its own sheet and place the parts list at the end.
+
+Use LM Studio, Ollama or llama.cpp locally. You can also exchange prompts and JSON replies manually with an external chat. Hosted providers require consent before Gran sends project data. [Assistant and MCP setup →](MCP.md)
+
+## Layers and blocks across sheets
+
+- Assign line colour, weight and pattern by layer. Hide or lock layers across a project.
+- Reuse blocks containing geometry, text, dimensions, leaders and hatches.
+- Break a 2D view into editable drawing objects. Recognised dynamic blocks support grips and visibility states. Complex DWG dependencies can differ from the original.
+- Breaking a 3D view leaves a flat projection. Keep the original view if you still need sections.
 
 ## Edit linework on the sheet
 
@@ -62,7 +83,7 @@ Drag a cutting line on the original view. Release it to update the section, hatc
 - **SSD** (Structural Steel Detailing) adds welds, fasteners, holes, part marks and rows. Place dimensions, labels, symbols or hatches repeatedly until you press Esc or switch tools.
 - **Hatch** a closed region by selecting a pattern and clicking inside the boundary. Set scale, angle, line weight and color or import line patterns from PAT files. Hatch definitions travel with the project. DXF exports hatch strokes as line segments.
 - **Sheet templates** — choose Standard or Custom for ESKD and SPDS, or Standard · ISO for an English title block. The ISO-inspired template uses a 180 mm title block. Check project requirements before issuing drawings. It uses the SPDS parts list by default.
-- **Local automation** — [connect the optional MCP server](MCP.md) to inspect OBJ geometry or generate an exploded mesh. Requires Node.js.
+- **Local automation** — choose **AI** on the model or drawing toolbar to [chat with a local model or generate a drawing](MCP.md). Place views, dimension drawings, generate bills of materials, check sheets and undo edits. An optional MCP server for external agents requires Node.js.
 
 ## Switch languages
 

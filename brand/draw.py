@@ -125,7 +125,7 @@ def hero(splash=False):
     s+=text(79,448,'и 3D-иллюстраций',34,'#c7e4ff',400,.1)
     s+=line('M80 553h36','#ff713a',4,1)
     s+=text(136,560,'ЗАГРУЗКА' if splash else 'WINDOWS  x64',18,'#8bd9ff',600,2)
-    s+=text(329,560,'0.1.1' if splash else 'GPL 3.0',18,'#9bbbdc',500,2)
+    s+=text(329,560,'0.1.2' if splash else 'GPL 3.0',18,'#9bbbdc',500,2)
     return s
 def lockup():
     return mark()+g(147,22,word('#f6fbff'))
@@ -141,22 +141,28 @@ def poster():
     s+=line('M556 264h54','#ff7544',6,1)
     s+=g(362,590,assembly(),1.039)
     s+=text(68,992,'WINDOWS  x64',22,'#bbd5ec',500,2)
-    s+=text(486,992,'0.1.1',24,'#81daff',600,2,'Consolas')
+    s+=text(486,992,'0.1.2',24,'#81daff',600,2,'Consolas')
     return s
 def cover():
     import re
     s=blueprint(1280,640)
     s+='<defs><linearGradient id="veil"><stop stop-color="#051831"/><stop offset="1" stop-color="#051831" stop-opacity="0"/></linearGradient><clipPath id="cut"><path d="M985 0H1280V640H830Z"/></clipPath></defs>'
-    s+='<rect width="700" height="640" fill="url(#veil)"/>'
-    s+=g(72,70,lockup(),.53)
-    s+=text(70,267,'От 3D-модели',72,'white',700,-2.8)
-    s+=text(70,351,'до чертежа',72,'#78d2ff',700,-2.8)
-    s+=text(74,437,'Разрезы   /   Взрыв-схемы',28,'#d0e4fc',500)
-    s+=text(74,478,'Спецификации   /   PDF и DXF',28,'#d0e4fc',500)
-    s+=line('M75 558h31','#ff713a',5,1)
-    s+=text(126,565,'WINDOWS  x64     /     GPL 3.0',19,'#9bdcff',600,2)
-    s+='<rect x="436" y="58" width="147" height="48" rx="24" fill="#102f51" stroke="#477799"/>'
-    s+=text(464,90,'v0.1.1',24,'#9bdcff',600,1,'Consolas')
+    s+='<rect width="780" height="640" fill="url(#veil)"/>'
+    s+=g(64,58,lockup(),.44)
+    s+=line('M350 60v50','#80cfff',1,.5)
+    s+=text(379,94,'v0.1.2',25,'#9bdcff',600,1,'Consolas')
+    s+=text(64,232,'Одна сборка.',68,'white',700,-2.5)
+    s+=text(64,312,'Альбом узлов.',68,'#86e3ff',700,-2.5)
+    s+=line('M68 370H510','#91ceff',1,.46)
+    for i,caption in enumerate(['ИИ-помощник и MCP','Слои и динамические блоки','Чертежи в PDF, SVG и DXF']):
+        y=416+i*44
+        s+=text(68,y,'0'+str(i+1),17,'#7ae3df',600,1,'Consolas')
+        s+=text(112,y,caption,25,'#deefff',500)
+    s+=line('M68 579h32','#ff713a',5,1)
+    s+=text(119,585,'WINDOWS  x64     /     RU + EN     /     GPL 3.0',16,'#a4d8ff',600,1.3)
+    s+=ell(910,321,293,293,'none','#357bbc',1)
+    s+=ell(910,321,271,271,'none','#417db1',1)
+    s+=line('M586 321h650M910 5v630','#b5deff',1,.38,'15 5 2 5')
     model=g(916,337,assembly(),.95)
     wire=re.sub('fill="(?!none)[^"]+"','fill="#0b2a52"',model)
     wire=re.sub('stroke="[^"]+"','stroke="#93dfff"',wire)

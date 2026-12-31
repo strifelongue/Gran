@@ -209,7 +209,11 @@ async function sheetSection10(){
  try{
   const source=await sectionSourceFor10(v)
   if(B!==book||!book.v.includes(v))return
-  await showSection10(source,m,async (planes,T,{params,hatch})=>{
+  await showSection10(source,m,(planes,T,opts)=>insertSection10(book,v,source,planes,T,opts))
+ }catch(e){hint30(e.message)}
+}
+async function insertSection10(book,v,source,planes,T,{params,hatch}){
+   const doc=doc31(v),m=doc.model
    if(book.v.length>=100)throw Error('На листе уже 100 видов.')
    const {model,child}=source?await projectSection10(source,planes,T,params,hatch):{model:planar10(m,planes,v.u30)}
    if(B!==book||!book.v.includes(v))return
@@ -230,8 +234,7 @@ async function sheetSection10(){
    off33=null;touch29();draw29();keep36()
    if(child?.open)hint30('Есть незамкнутые контуры сечения')
    else if(child)hint30('Тяните линию разреза или заголовок. Двойной щелчок — параметры разреза')
-  })
- }catch(e){hint30(e.message)}
+   return view
 }
 const baseSections10=new WeakMap()
 function updateCut10(obj,base,planes,T){
@@ -517,11 +520,15 @@ function profileCut10(host,canvas,source,controls,low,high,position,transform){
 // Every cap lies on a supporting plane of the retained half-spaces. Its
 // front is unobstructed. Only visit its surviving triangles, never the
 // projected outlines of the original bodies or the back of the cut.
-function sectionFrame10({mesh,params:p},model,projection){
+function sectionAxes10(p){
  const a=p.yaw*Math.PI/180,e=p.alt*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e)
  const back=(x,y,z)=>p.up==='X'?[z,y,-x]:p.up==='Y'?[x,z,-y]:[x,y,z]
  const U=back(ca,sa,0),V=back(sa*se,-ca*se,-ce),D=back(sa*ce,-ca*ce,se)
 
+ return {U,V,D}
+}
+function sectionFrame10({mesh,params:p},model,projection){
+ const {U,V,D}=sectionAxes10(p)
  const dot=(pos,i,v)=>pos[i]*v[0]+pos[i+1]*v[1]+pos[i+2]*v[2]
  let l=Infinity,t=l,r=-l,b=-l
  for(const pos of mesh.blocks410||[mesh])for(let i=0;i<pos.length;i+=3){

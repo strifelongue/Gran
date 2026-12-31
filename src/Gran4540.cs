@@ -12,9 +12,9 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Грань — Аксонометрия")]
 [assembly: AssemblyProduct("Грань")]
-[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyVersion("0.1.2.0")]
 class Boot {
-    public static bool test;
+    public static bool test,agent49,hidden49;
     public static string root, assets;
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     public static void Log(string msg) { if(test) File.AppendAllText(Path.Combine(Environment.CurrentDirectory,"selftest.log"),msg+"\r\n"); }
@@ -24,13 +24,16 @@ class Boot {
         if(!test) MessageBox.Show("Проверьте установку Microsoft Edge WebView2 Runtime и доступ к локальным файлам.\r\n"+ex.Message,"Грань");
     }
     [STAThread] static void Main(string[] args){
+        agent49=args.Length>0&&args[0]=="--mcp"&&Console.IsInputRedirected&&Console.IsOutputRedirected;
+        hidden49=agent49&&Array.IndexOf(args,"--show")<0;
         test=args.Length>0 && args[0]=="--smoke";
         try{
             SetProcessDPIAware(); Application.EnableVisualStyles();
             root=test?Path.Combine(Environment.CurrentDirectory,"wvtest"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GranStudio");
             Diagnostic454.Install();Assembly a=Assembly.GetExecutingAssembly();
-            if(!test&&!ProjectLaunch.Start(args))return;
-            if(!test && Array.IndexOf(args,"--no-splash")<0)Splash456.Begin();
+            if(agent49)root=Path.Combine(root,"MCP");
+            if(!test&&!agent49&&!ProjectLaunch.Start(args))return;
+            if(!test && !agent49 && Array.IndexOf(args,"--no-splash")<0)Splash456.Begin();
             assets=Path.Combine(root,a.ManifestModule.ModuleVersionId.ToString("N"));
             Directory.CreateDirectory(assets);
             foreach(string k in a.GetManifestResourceNames()){
@@ -55,7 +58,7 @@ class Boot {
         }catch(Exception e){Fail(e);}
         finally{Splash456.Finish();ProjectLaunch.Stop();}
     }
-    [MethodImpl(MethodImplOptions.NoInlining)] static void Run(){ if(test)Application.Run(new Studio());else Application.Run(new Workbench442()); }
+    [MethodImpl(MethodImplOptions.NoInlining)] static void Run(){ if(test||agent49)Application.Run(new Studio());else Application.Run(new Workbench442()); }
 }
 partial class Studio:Form {
     WebView2 view=new WebView2();
@@ -64,9 +67,9 @@ partial class Studio:Form {
     const string home="https://gran.example/gran.html";
     public Studio(Workbench442 parent=null){
         host442=parent;
-        Text="Грань   /   Аксонометрия     0.1.1"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="Грань   /   Аксонометрия     0.1.2"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Width=1420; Height=900; MinimumSize=new Size(930,640);
-        if(Boot.test){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
+        if(Boot.test||Boot.hidden49){StartPosition=FormStartPosition.Manual;Location=new Point(-16000,-16000);ShowInTaskbar=false;}
         else if(parent==null)WindowState=FormWindowState.Maximized;
         Controls.Add(view);view.Dock=DockStyle.Fill;
         if(parent!=null){
@@ -98,7 +101,7 @@ partial class Studio:Form {
             w.NavigationStarting+=(s,a)=>{Boot.Log(a.Uri);if(a.Uri!=home)a.Cancel=true;};
             w.NewWindowRequested+=(s,a)=>{a.Handled=true;};
             var accel=new Accel411(w,env);await accel.Ready;FormClosed+=(s,e411)=>accel.Stop();recent422=new Recent422(this,w,env);recovery=new Recovery430(w,env);w.WebMessageReceived+=Save;w.DownloadStarting+=(s,a)=>a.Cancel=true;
-            if(host442!=null){Connect443(w);await Connect442(w);}else if(Boot.test) w.NavigationCompleted+=Check;
+            if(Boot.agent49){await w.AddScriptToExecuteOnDocumentCreatedAsync("window.granAgent49=true");AttachAgent49(w);}else if(host442!=null){AttachChat51(w);Connect443(w);await Connect442(w);}else if(Boot.test) w.NavigationCompleted+=Check;
             w.ProcessFailed+=(s,p)=>{
                 Diagnostic454.Write("webview "+p.ProcessFailedKind);Boot.Log("Failure "+p.ProcessFailedKind);
                 if(!Boot.test&&!confirmed&&(p.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited||p.ProcessFailedKind==CoreWebView2ProcessFailedKind.RenderProcessExited)){
@@ -184,6 +187,7 @@ partial class Studio:Form {
         if(a.Source!=home)return;
         string message443=a.TryGetWebMessageAsString()??"";
         const string prefix="diagnostic454:";
+        if(message443.StartsWith("mcp49:",StringComparison.Ordinal)||message443.StartsWith("chat51:",StringComparison.Ordinal))return;
         if(message443.StartsWith(prefix,StringComparison.Ordinal)){Diagnostic454.Receive(this,message443.Substring(prefix.Length));return;}
         // Unrelated WebView messages must not reset a pending file transfer.
         if(saving||message443.Length==0||message443.StartsWith("recent422:")||message443.StartsWith("obj411:")||message443.StartsWith("part416:"))return;
@@ -217,6 +221,10 @@ partial class Studio:Form {
                 target=File442;
                 if(host442!=null&&host442.FindFile(target,this)!=null)
                     throw new IOException("Проект уже открыт в другой вкладке.");
+            }
+            else if(Boot.agent49&&reply49!=null&&(ext==".pdf"||ext==".dxf")){
+                if(agentOutput49!=null)throw new IOException("Export already in progress");
+                target=agentOutput49=Path.Combine(Boot.root,Guid.NewGuid().ToString("N")+ext);
             }
             else if(Boot.test)target=Path.Combine(Boot.root,"smoke"+ext);
             else using(var dialog=new SaveFileDialog()){
@@ -273,7 +281,7 @@ partial class Studio:Form {
             tmp=null;Boot.Log("Save OK "+ext);if(ext==".gran"){recent422.Remember(target);if(host442!=null)host442.Update442();}if(stream416){result416="ok:"+new FileInfo(target).Length;return;}
             await view.ExecuteScriptAsync("window.pdfResult417=true;saved('"+ext.Substring(1)+"')");
         }catch(Exception ex){
-            Diagnostic454.Error("save",ex);Boot.Log(ex.ToString());if(stream416)result416="error:"+ex.Message;else if(!Boot.test)MessageBox.Show(this,ex.Message,"Не удалось сохранить файл");
+            Diagnostic454.Error("save",ex);Boot.Log(ex.ToString());if(stream416)result416="error:"+ex.Message;else if(!Boot.test&&!Boot.agent49)MessageBox.Show(this,ex.Message,"Не удалось сохранить файл");
         }finally{
             saving=false;
             if(tmp!=null&&File.Exists(tmp))try{File.Delete(tmp);}catch{}

@@ -11,6 +11,9 @@ const {pick,cross}=Function('clamp',between('segclip','trim')+between('pickSketc
 const line={v:[0,0,20,0,30,10],w:.25,c:'#234567'}
 const dot={v:[19,-1,21,-1,21,1,19,1],closed:true,fill:'#fff000'}
 const plate={v:[0,-10,50,-10,50,20,0,20],closed:true,fill:'#446688'}
+const hatch={...plate,hatch10:{}}
+assert.equal(pick([line,hatch],[5,0],.25).o,line)
+assert.equal(pick([line,hatch],[5,7],.25).o,hatch)
 const hole={...plate,holes:[dot.v]}
 for(const scale of [.25,.6,1,2,16]){
  const radius=5/scale
